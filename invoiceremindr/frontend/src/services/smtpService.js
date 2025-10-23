@@ -1,15 +1,15 @@
 import api from './api'
 
 const smtpService = {
-  getSmtpSettings() {
+  getSettings() {
     return api.get('/smtp-settings')
   },
 
-  updateSmtpSettings(settingsData) {
+  updateSettings(settingsData) {
     return api.put('/smtp-settings', settingsData)
   },
 
-  testSmtpConnection(settingsData) {
+  testConnection(settingsData) {
     return api.post('/smtp-settings/test', settingsData)
   }
 }

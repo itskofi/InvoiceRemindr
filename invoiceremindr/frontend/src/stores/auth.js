@@ -4,7 +4,7 @@ import authService from '@/services/authService'
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null,
-    token: null,
+    token: localStorage.getItem('authToken'),
     loading: false,
     error: null,
   }),
@@ -79,24 +79,24 @@ export const useAuthStore = defineStore('auth', {
     setAuth(user, token) {
       this.user = user
       this.token = token
-      authService.setUser(user)
-      authService.setToken(token)
+      localStorage.setItem('authToken', token)
+      localStorage.setItem('user', JSON.stringify(user))
     },
 
     clearAuth() {
       this.user = null
       this.token = null
-      authService.removeUser()
-      authService.removeToken()
+      localStorage.removeItem('authToken')
+      localStorage.removeItem('user')
     },
 
-    initializeAuth() {
-      const token = authService.getToken()
-      const user = authService.getUserFromStorage()
-      
-      if (token && user) {
-        this.token = token
-        this.user = user
+    async initializeAuth() {
+      if (this.token) {
+        try {
+          await this.fetchUser()
+        } catch (error) {
+          await this.logout()
+        }
       }
     }
   }

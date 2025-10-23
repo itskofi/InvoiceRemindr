@@ -10,8 +10,8 @@ const auditLogService = {
     if (filters.action) {
       query += `&action=${filters.action}`
     }
-    if (filters.model_type) {
-      query += `&model_type=${filters.model_type}`
+    if (filters.loggable_type) {
+      query += `&loggable_type=${filters.loggable_type}`
     }
     if (filters.date_from) {
       query += `&date_from=${filters.date_from}`

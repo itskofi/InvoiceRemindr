@@ -1,27 +1,27 @@
 import api from './api'
 
 const reminderScheduleService = {
-  fetchReminderSchedules() {
+  fetchSchedules() {
     return api.get('/reminder-schedules')
   },
 
-  getReminderSchedule(id) {
+  getSchedule(id) {
     return api.get(`/reminder-schedules/${id}`)
   },
 
-  createReminderSchedule(scheduleData) {
+  createSchedule(scheduleData) {
     return api.post('/reminder-schedules', scheduleData)
   },
 
-  updateReminderSchedule(id, scheduleData) {
+  updateSchedule(id, scheduleData) {
     return api.put(`/reminder-schedules/${id}`, scheduleData)
   },
 
-  deleteReminderSchedule(id) {
+  deleteSchedule(id) {
     return api.delete(`/reminder-schedules/${id}`)
   },
 
-  toggleReminderSchedule(id) {
+  toggleSchedule(id) {
     return api.patch(`/reminder-schedules/${id}/toggle`)
   }
 }

@@ -15,22 +15,22 @@ export const useClientStore = defineStore('clients', {
   },
 
   actions: {
-    async fetchClients(params = {}) {
+    async fetchClients(page = 1, search = null) {
       this.loading = true
       this.error = null
       try {
-        const response = await clientService.fetchClients(params.page, params.search)
-        this.clients = response.data
+        const response = await clientService.fetchClients(page, search)
+        const data = response.data.data || response.data
+        this.clients = Array.isArray(data) ? data : []
         this.pagination = {
-          current_page: response.current_page,
-          last_page: response.last_page,
-          per_page: response.per_page,
-          total: response.total,
+          current_page: response.data.current_page,
+          last_page: response.data.last_page,
+          per_page: response.data.per_page,
+          total: response.data.total,
         }
         return response
       } catch (error) {
         this.error = error.message || 'An error occurred'
-        throw error
       } finally {
         this.loading = false
       }

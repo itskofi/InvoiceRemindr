@@ -11,12 +11,20 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
   }),
 
   actions: {
-    async fetchTemplates() {
+    async fetchTemplates(language = null) {
       this.loading = true
       this.error = null
       try {
-        const response = await emailTemplateService.fetchEmailTemplates()
-        this.templates = response.data
+        const response = await emailTemplateService.fetchTemplates(language)
+        this.templates = response.data.data || response.data
+        if (response.data.current_page) {
+          this.pagination = {
+            current_page: response.data.current_page,
+            last_page: response.data.last_page,
+            per_page: response.data.per_page,
+            total: response.data.total,
+          }
+        }
         return response.data
       } catch (error) {
         this.error = error.message || 'Failed to fetch templates'
@@ -30,7 +38,7 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
       this.loading = true
       this.error = null
       try {
-        const response = await emailTemplateService.getEmailTemplate(id)
+        const response = await emailTemplateService.getTemplate(id)
         this.currentTemplate = response.data
         return response.data
       } catch (error) {
@@ -45,7 +53,7 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
       this.loading = true
       this.error = null
       try {
-        const response = await emailTemplateService.createEmailTemplate(templateData)
+        const response = await emailTemplateService.createTemplate(templateData)
         this.templates.push(response.data)
         return response.data
       } catch (error) {
@@ -60,7 +68,7 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
       this.loading = true
       this.error = null
       try {
-        const response = await emailTemplateService.updateEmailTemplate(id, templateData)
+        const response = await emailTemplateService.updateTemplate(id, templateData)
         const index = this.templates.findIndex(t => t.id === id)
         if (index !== -1) {
           this.templates[index] = response.data
@@ -81,7 +89,7 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
       this.loading = true
       this.error = null
       try {
-        await emailTemplateService.deleteEmailTemplate(id)
+        await emailTemplateService.deleteTemplate(id)
         this.templates = this.templates.filter(t => t.id !== id)
         if (this.currentTemplate?.id === id) {
           this.currentTemplate = null
@@ -98,7 +106,7 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
       this.loading = true
       this.error = null
       try {
-        const response = await emailTemplateService.previewEmailTemplate(id, data)
+        const response = await emailTemplateService.previewTemplate(id, data)
         return response.data
       } catch (error) {
         this.error = error.message || 'Failed to preview template'

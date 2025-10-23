@@ -1,27 +1,31 @@
 import api from './api'
 
 const emailTemplateService = {
-  fetchEmailTemplates() {
-    return api.get('/email-templates')
+  fetchTemplates(language = null) {
+    let url = '/email-templates'
+    if (language) {
+      url += `?language=${language}`
+    }
+    return api.get(url)
   },
 
-  getEmailTemplate(id) {
+  getTemplate(id) {
     return api.get(`/email-templates/${id}`)
   },
 
-  createEmailTemplate(templateData) {
+  createTemplate(templateData) {
     return api.post('/email-templates', templateData)
   },
 
-  updateEmailTemplate(id, templateData) {
+  updateTemplate(id, templateData) {
     return api.put(`/email-templates/${id}`, templateData)
   },
 
-  deleteEmailTemplate(id) {
+  deleteTemplate(id) {
     return api.delete(`/email-templates/${id}`)
   },
 
-  previewEmailTemplate(id, data) {
+  previewTemplate(id, data) {
     return api.post(`/email-templates/${id}/preview`, data)
   }
 }

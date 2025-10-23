@@ -29,23 +29,22 @@ export const useInvoiceStore = defineStore('invoices', {
   },
 
   actions: {
-    async fetchInvoices(params = {}) {
+    async fetchInvoices(page = 1, filters = {}) {
       this.loading = true
       this.error = null
       try {
-        const queryParams = { ...this.filters, ...params }
-        const response = await invoiceService.fetchInvoices(queryParams.page, queryParams)
-        this.invoices = response.data
+        const response = await invoiceService.fetchInvoices(page, filters)
+        const data = response.data.data || response.data
+        this.invoices = Array.isArray(data) ? data : []
         this.pagination = {
-          current_page: response.current_page,
-          last_page: response.last_page,
-          per_page: response.per_page,
-          total: response.total,
+          current_page: response.data.current_page,
+          last_page: response.data.last_page,
+          per_page: response.data.per_page,
+          total: response.data.total,
         }
         return response
       } catch (error) {
         this.error = error.message || 'An error occurred'
-        throw error
       } finally {
         this.loading = false
       }

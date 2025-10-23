@@ -15,8 +15,16 @@ export const useReminderScheduleStore = defineStore('reminderSchedules', {
       this.loading = true
       this.error = null
       try {
-        const response = await reminderScheduleService.fetchReminderSchedules()
-        this.schedules = response.data
+        const response = await reminderScheduleService.fetchSchedules()
+        this.schedules = response.data.data || response.data
+        if (response.data.current_page) {
+          this.pagination = {
+            current_page: response.data.current_page,
+            last_page: response.data.last_page,
+            per_page: response.data.per_page,
+            total: response.data.total,
+          }
+        }
         return response.data
       } catch (error) {
         this.error = error.message || 'Failed to fetch schedules'
@@ -30,7 +38,7 @@ export const useReminderScheduleStore = defineStore('reminderSchedules', {
       this.loading = true
       this.error = null
       try {
-        const response = await reminderScheduleService.getReminderSchedule(id)
+        const response = await reminderScheduleService.getSchedule(id)
         this.currentSchedule = response.data
         return response.data
       } catch (error) {
@@ -45,7 +53,7 @@ export const useReminderScheduleStore = defineStore('reminderSchedules', {
       this.loading = true
       this.error = null
       try {
-        const response = await reminderScheduleService.createReminderSchedule(scheduleData)
+        const response = await reminderScheduleService.createSchedule(scheduleData)
         this.schedules.push(response.data)
         return response.data
       } catch (error) {
@@ -60,7 +68,7 @@ export const useReminderScheduleStore = defineStore('reminderSchedules', {
       this.loading = true
       this.error = null
       try {
-        const response = await reminderScheduleService.updateReminderSchedule(id, scheduleData)
+        const response = await reminderScheduleService.updateSchedule(id, scheduleData)
         const index = this.schedules.findIndex(s => s.id === id)
         if (index !== -1) {
           this.schedules[index] = response.data
@@ -81,7 +89,7 @@ export const useReminderScheduleStore = defineStore('reminderSchedules', {
       this.loading = true
       this.error = null
       try {
-        await reminderScheduleService.deleteReminderSchedule(id)
+        await reminderScheduleService.deleteSchedule(id)
         this.schedules = this.schedules.filter(s => s.id !== id)
         if (this.currentSchedule?.id === id) {
           this.currentSchedule = null
@@ -98,7 +106,7 @@ export const useReminderScheduleStore = defineStore('reminderSchedules', {
       this.loading = true
       this.error = null
       try {
-        const response = await reminderScheduleService.toggleReminderSchedule(id)
+        const response = await reminderScheduleService.toggleSchedule(id)
         const index = this.schedules.findIndex(s => s.id === id)
         if (index !== -1) {
           this.schedules[index] = response.data
