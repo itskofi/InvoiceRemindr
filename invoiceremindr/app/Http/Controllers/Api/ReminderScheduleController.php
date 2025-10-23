@@ -9,6 +9,7 @@ use Illuminate\Http\Response;
 
 class ReminderScheduleController extends Controller
 {
+
     /**
      * Display a listing of the resource.
      */
@@ -25,7 +26,9 @@ class ReminderScheduleController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
             'is_default' => 'boolean',
+            'is_active' => 'boolean',
             'offsets' => 'required|array|min:1',
             'offsets.*.day_offset' => 'required|integer',
             'offsets.*.template_type' => 'required|string|in:before_due,on_due,overdue',
@@ -38,7 +41,9 @@ class ReminderScheduleController extends Controller
 
         $schedule = $request->user()->reminderSchedules()->create([
             'name' => $request->name,
+            'description' => $request->description,
             'is_default' => $request->boolean('is_default'),
+            'is_active' => $request->boolean('is_active', true),
         ]);
 
         // Create offsets
@@ -54,7 +59,11 @@ class ReminderScheduleController extends Controller
      */
     public function show(Request $request, ReminderSchedule $reminderSchedule)
     {
-        $this->authorize('view', $reminderSchedule);
+        // Check if schedule belongs to user
+        if ($reminderSchedule->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+        
         return response()->json($reminderSchedule->load('offsets'));
     }
 
@@ -63,11 +72,16 @@ class ReminderScheduleController extends Controller
      */
     public function update(Request $request, ReminderSchedule $reminderSchedule)
     {
-        $this->authorize('update', $reminderSchedule);
+        // Check if schedule belongs to user
+        if ($reminderSchedule->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
 
         $request->validate([
             'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
             'is_default' => 'boolean',
+            'is_active' => 'boolean',
             'offsets' => 'required|array|min:1',
             'offsets.*.day_offset' => 'required|integer',
             'offsets.*.template_type' => 'required|string|in:before_due,on_due,overdue',
@@ -80,7 +94,9 @@ class ReminderScheduleController extends Controller
 
         $reminderSchedule->update([
             'name' => $request->name,
+            'description' => $request->description,
             'is_default' => $request->boolean('is_default'),
+            'is_active' => $request->boolean('is_active', true),
         ]);
 
         // Delete existing offsets and create new ones
@@ -95,9 +111,13 @@ class ReminderScheduleController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(ReminderSchedule $reminderSchedule)
+    public function destroy(Request $request, ReminderSchedule $reminderSchedule)
     {
-        $this->authorize('delete', $reminderSchedule);
+        // Check if schedule belongs to user
+        if ($reminderSchedule->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+        
         $reminderSchedule->delete();
 
         return response()->json(null, 204);

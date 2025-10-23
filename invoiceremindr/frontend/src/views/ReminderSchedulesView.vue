@@ -137,24 +137,18 @@
                   <div class="flex-shrink-0">
                     <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
                       <span class="text-sm font-medium text-indigo-700">
-                        {{ offset.offset_days > 0 ? '+' : '' }}{{ offset.offset_days }}
+                        {{ offset.day_offset > 0 ? '+' : '' }}{{ offset.day_offset }}
                       </span>
                     </div>
                   </div>
                   <div>
                     <p class="text-sm font-medium text-gray-900">
-                      {{ formatOffsetDescription(offset.offset_days) }}
+                      {{ formatOffsetDescription(offset.day_offset) }}
                     </p>
                     <p class="text-xs text-gray-500">
-                      Template: {{ offset.email_template?.name || 'Default' }}
+                      Type: {{ formatTemplateType(offset.template_type) }}
                     </p>
                   </div>
-                </div>
-                <div class="flex items-center text-xs text-gray-500">
-                  <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                  </svg>
-                  {{ offset.time_of_day || '09:00' }}
                 </div>
               </div>
             </div>
@@ -245,18 +239,23 @@
                         class="flex items-center space-x-2 p-3 bg-gray-50 rounded-md"
                       >
                         <input
-                          v-model.number="offset.offset_days"
+                          v-model.number="offset.day_offset"
                           type="number"
                           placeholder="Days"
                           required
+                          @input="updateTemplateType(offset)"
                           class="block w-20 border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         />
                         <span class="text-sm text-gray-500">days</span>
-                        <input
-                          v-model="offset.time_of_day"
-                          type="time"
-                          class="block w-28 border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        />
+                        <select
+                          v-model="offset.template_type"
+                          required
+                          class="block flex-1 border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        >
+                          <option value="before_due">Before Due</option>
+                          <option value="on_due">On Due Date</option>
+                          <option value="overdue">Overdue</option>
+                        </select>
                         <button
                           type="button"
                           @click="removeOffset(index)"
@@ -299,6 +298,9 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import AppLayout from '@/components/AppLayout.vue'
+import { useReminderScheduleStore } from '@/stores/reminderSchedules'
+
+const reminderScheduleStore = useReminderScheduleStore()
 
 const schedules = ref([])
 const isLoading = ref(true)
@@ -319,12 +321,27 @@ const formatOffsetDescription = (days) => {
   return `${days} days after due date`
 }
 
+const formatTemplateType = (type) => {
+  const types = {
+    'before_due': 'Before Due',
+    'on_due': 'On Due Date',
+    'overdue': 'Overdue'
+  }
+  return types[type] || type
+}
+
+const getTemplateType = (days) => {
+  if (days < 0) return 'before_due'
+  if (days === 0) return 'on_due'
+  return 'overdue'
+}
+
 const createSchedule = () => {
   editingSchedule.value = null
   scheduleForm.name = ''
   scheduleForm.description = ''
   scheduleForm.is_active = true
-  scheduleForm.offsets = [{ offset_days: -7, time_of_day: '09:00' }]
+  scheduleForm.offsets = [{ day_offset: -7, template_type: 'before_due' }]
   showModal.value = true
 }
 
@@ -334,8 +351,8 @@ const editSchedule = (schedule) => {
   scheduleForm.description = schedule.description || ''
   scheduleForm.is_active = schedule.is_active
   scheduleForm.offsets = schedule.offsets.map(o => ({
-    offset_days: o.offset_days,
-    time_of_day: o.time_of_day || '09:00'
+    day_offset: o.day_offset,
+    template_type: o.template_type
   }))
   showModal.value = true
 }
@@ -346,27 +363,50 @@ const closeModal = () => {
 }
 
 const addOffset = () => {
-  scheduleForm.offsets.push({ offset_days: 0, time_of_day: '09:00' })
+  scheduleForm.offsets.push({ day_offset: 0, template_type: 'on_due' })
 }
 
 const removeOffset = (index) => {
   scheduleForm.offsets.splice(index, 1)
 }
 
+const updateTemplateType = (offset) => {
+  // Auto-update template type based on day_offset
+  if (offset.day_offset < 0) {
+    offset.template_type = 'before_due'
+  } else if (offset.day_offset === 0) {
+    offset.template_type = 'on_due'
+  } else {
+    offset.template_type = 'overdue'
+  }
+}
+
 const saveSchedule = async () => {
   isSaving.value = true
   try {
-    // TODO: Implement API call
-    console.log('Saving schedule:', scheduleForm)
-    
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    if (editingSchedule.value) {
+      // Update existing schedule
+      const updatedSchedule = await reminderScheduleStore.updateSchedule(
+        editingSchedule.value.id,
+        scheduleForm
+      )
+      
+      // Update local schedules list
+      const index = schedules.value.findIndex(s => s.id === editingSchedule.value.id)
+      if (index !== -1) {
+        schedules.value[index] = updatedSchedule
+      }
+    } else {
+      // Create new schedule
+      const newSchedule = await reminderScheduleStore.createSchedule(scheduleForm)
+      schedules.value.push(newSchedule)
+    }
     
     closeModal()
-    // Reload schedules
-    alert('Schedule saved successfully!')
   } catch (error) {
     console.error('Failed to save schedule:', error)
-    alert('Failed to save schedule')
+    const errorMessage = error.response?.data?.message || 'Failed to save schedule'
+    alert(errorMessage)
   } finally {
     isSaving.value = false
   }
@@ -375,52 +415,27 @@ const saveSchedule = async () => {
 const deleteSchedule = async (scheduleId) => {
   if (confirm('Are you sure you want to delete this schedule?')) {
     try {
-      // TODO: Implement API call
-      console.log('Deleting schedule:', scheduleId)
+      await reminderScheduleStore.deleteSchedule(scheduleId)
       schedules.value = schedules.value.filter(s => s.id !== scheduleId)
+      alert('Schedule deleted successfully!')
     } catch (error) {
       console.error('Failed to delete schedule:', error)
-      alert('Failed to delete schedule')
+      const errorMessage = error.response?.data?.message || 'Failed to delete schedule'
+      alert(errorMessage)
     }
   }
 }
 
 onMounted(async () => {
+  isLoading.value = true
   try {
-    // TODO: Fetch schedules from API
-    setTimeout(() => {
-      schedules.value = [
-        {
-          id: 1,
-          name: 'Standard Schedule',
-          description: 'Default reminder schedule for all invoices',
-          is_active: true,
-          is_default: true,
-          offsets: [
-            { id: 1, offset_days: -7, time_of_day: '09:00', email_template: { name: 'Before Due Date' } },
-            { id: 2, offset_days: 0, time_of_day: '09:00', email_template: { name: 'On Due Date' } },
-            { id: 3, offset_days: 7, time_of_day: '09:00', email_template: { name: 'After Due Date' } }
-          ]
-        },
-        {
-          id: 2,
-          name: 'Aggressive Follow-up',
-          description: 'More frequent reminders for high-priority invoices',
-          is_active: true,
-          is_default: false,
-          offsets: [
-            { id: 4, offset_days: -3, time_of_day: '09:00', email_template: { name: 'Before Due Date' } },
-            { id: 5, offset_days: 0, time_of_day: '09:00', email_template: { name: 'On Due Date' } },
-            { id: 6, offset_days: 1, time_of_day: '09:00', email_template: { name: 'After Due Date' } },
-            { id: 7, offset_days: 3, time_of_day: '09:00', email_template: { name: 'After Due Date' } },
-            { id: 8, offset_days: 7, time_of_day: '09:00', email_template: { name: 'After Due Date' } }
-          ]
-        }
-      ]
-      isLoading.value = false
-    }, 1000)
+    // Fetch schedules from API
+    await reminderScheduleStore.fetchSchedules()
+    schedules.value = reminderScheduleStore.schedules
   } catch (error) {
     console.error('Failed to load schedules:', error)
+    alert('Failed to load reminder schedules. Please try again.')
+  } finally {
     isLoading.value = false
   }
 })

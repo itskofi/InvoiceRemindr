@@ -24,7 +24,7 @@ class DefaultReminderScheduleSeeder extends Seeder
 
         // Create default reminder schedule for the user
         $schedule = ReminderSchedule::create([
-            'user_id' => $user->id,
+            'user_id' => null,
             'name' => 'Default Schedule',
             'is_default' => true,
         ]);

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('reminder_schedules', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->nullable()->constrained()->onDelete('cascade');
             $table->string('name');
             $table->boolean('is_default')->default(false);
             $table->timestamps();

@@ -13,11 +13,14 @@ class ReminderSchedule extends Model
     protected $fillable = [
         'user_id',
         'name',
+        'description',
         'is_default',
+        'is_active',
     ];
 
     protected $casts = [
         'is_default' => 'boolean',
+        'is_active' => 'boolean',
     ];
 
     public function user(): BelongsTo
