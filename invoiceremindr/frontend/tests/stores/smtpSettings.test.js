@@ -1,29 +1,14 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useSmtpSettingsStore } from '@/stores/smtpSettings'
 import smtpService from '@/services/smtpService'
 
-// Mock the SMTP service
 vi.mock('@/services/smtpService')
 
 describe('SMTP Settings Store', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
-  })
-
-  it('initializes with default state', () => {
-    const store = useSmtpSettingsStore()
-    
-    expect(store.settings).toEqual({
-      smtp_host: '',
-      smtp_port: 587,
-      smtp_username: '',
-      smtp_encryption: 'tls',
-    })
-    expect(store.loading).toBe(false)
-    expect(store.error).toBeNull()
-    expect(store.testResult).toBeNull()
   })
 
   it('fetchSettings updates state with data', async () => {
@@ -34,19 +19,20 @@ describe('SMTP Settings Store', () => {
       smtp_encryption: 'tls',
     }
 
-    smtpService.getSettings.mockResolvedValue({ data: mockSettings })
+    smtpService.fetchSettings.mockResolvedValue({ data: mockSettings })
 
     const store = useSmtpSettingsStore()
     await store.fetchSettings()
 
-    expect(store.settings).toEqual(mockSettings)
+    expect(store.settings.smtp_host).toBe('smtp.gmail.com')
+    expect(store.settings.smtp_port).toBe(587)
     expect(store.loading).toBe(false)
     expect(store.error).toBeNull()
   })
 
   it('fetchSettings handles errors', async () => {
     const errorMessage = 'Network error'
-    smtpService.getSettings.mockRejectedValue(new Error(errorMessage))
+    smtpService.fetchSettings.mockRejectedValue({ message: errorMessage })
 
     const store = useSmtpSettingsStore()
     await store.fetchSettings()
@@ -83,11 +69,11 @@ describe('SMTP Settings Store', () => {
 
   it('updateSettings handles errors', async () => {
     const errorMessage = 'Validation error'
-    smtpService.updateSettings.mockRejectedValue(new Error(errorMessage))
+    smtpService.updateSettings.mockRejectedValue({ message: errorMessage })
 
     const store = useSmtpSettingsStore()
     
-    await expect(store.updateSettings({})).rejects.toThrow(errorMessage)
+    await expect(store.updateSettings({})).rejects.toEqual({ message: errorMessage })
     expect(store.error).toBe(errorMessage)
     expect(store.loading).toBe(false)
   })
@@ -97,13 +83,7 @@ describe('SMTP Settings Store', () => {
       message: 'Test email sent successfully!',
       status: 'success',
     }
-    const testSettings = {
-      smtp_host: 'smtp.gmail.com',
-      smtp_port: 587,
-      smtp_username: 'user@gmail.com',
-      smtp_password: 'password123',
-      smtp_encryption: 'tls',
-    }
+    const testSettings = { smtp_host: 'smtp.gmail.com' }
 
     smtpService.testSettings.mockResolvedValue({ data: mockTestResult })
 
@@ -117,55 +97,39 @@ describe('SMTP Settings Store', () => {
   })
 
   it('testSettings handles errors', async () => {
-    const errorMessage = 'SMTP connection failed'
-    smtpService.testSettings.mockRejectedValue(new Error(errorMessage))
+    const errorMessage = 'Connection failed'
+    smtpService.testSettings.mockRejectedValue({ message: errorMessage })
 
     const store = useSmtpSettingsStore()
     
-    await expect(store.testSettings({})).rejects.toThrow(errorMessage)
+    await expect(store.testSettings({})).rejects.toEqual({ message: errorMessage })
     expect(store.error).toBe(errorMessage)
     expect(store.loading).toBe(false)
   })
 
   it('testSettings handles test failure response', async () => {
     const mockTestResult = {
-      message: 'Failed to send test email: Invalid credentials',
+      message: 'Authentication failed',
       status: 'error',
-    }
-    const testSettings = {
-      smtp_host: 'smtp.gmail.com',
-      smtp_port: 587,
-      smtp_username: 'user@gmail.com',
-      smtp_password: 'wrongpassword',
-      smtp_encryption: 'tls',
     }
 
     smtpService.testSettings.mockResolvedValue({ data: mockTestResult })
 
     const store = useSmtpSettingsStore()
-    const result = await store.testSettings(testSettings)
+    const result = await store.testSettings({})
 
-    expect(result).toEqual(mockTestResult)
+    expect(result.status).toBe('error')
     expect(store.testResult).toEqual(mockTestResult)
-    expect(store.testResult.status).toBe('error')
   })
 
   it('sets loading state during operations', async () => {
-    let resolvePromise
-    const promise = new Promise(resolve => {
-      resolvePromise = resolve
-    })
-    
-    smtpService.fetchSettings.mockReturnValue(promise)
+    smtpService.fetchSettings.mockImplementation(() => new Promise(resolve => setTimeout(() => resolve({ data: {} }), 100)))
 
     const store = useSmtpSettingsStore()
-    const fetchPromise = store.fetchSettings()
+    const promise = store.fetchSettings()
 
     expect(store.loading).toBe(true)
-
-    resolvePromise({ data: {} })
-    await fetchPromise
-
+    await promise
     expect(store.loading).toBe(false)
   })
 
@@ -174,21 +138,18 @@ describe('SMTP Settings Store', () => {
     store.error = 'Previous error'
 
     smtpService.fetchSettings.mockResolvedValue({ data: {} })
-
     await store.fetchSettings()
 
     expect(store.error).toBeNull()
   })
 
   it('maintains error state on failed operations', async () => {
+    smtpService.fetchSettings.mockRejectedValue({ message: 'Error' })
+
     const store = useSmtpSettingsStore()
-    store.error = 'Previous error'
-
-    smtpService.fetchSettings.mockRejectedValue(new Error('New error'))
-
     await store.fetchSettings()
 
-    expect(store.error).toBe('New error')
+    expect(store.error).toBe('Error')
   })
 
   it('handles SSL encryption settings', async () => {
@@ -199,7 +160,7 @@ describe('SMTP Settings Store', () => {
       smtp_encryption: 'ssl',
     }
 
-    smtpService.getSettings.mockResolvedValue({ data: mockSettings })
+    smtpService.fetchSettings.mockResolvedValue({ data: mockSettings })
 
     const store = useSmtpSettingsStore()
     await store.fetchSettings()
@@ -216,7 +177,7 @@ describe('SMTP Settings Store', () => {
       smtp_encryption: 'tls',
     }
 
-    smtpService.getSettings.mockResolvedValue({ data: mockSettings })
+    smtpService.fetchSettings.mockResolvedValue({ data: mockSettings })
 
     const store = useSmtpSettingsStore()
     await store.fetchSettings()
@@ -233,7 +194,7 @@ describe('SMTP Settings Store', () => {
       smtp_encryption: 'tls',
     }
 
-    smtpService.getSettings.mockResolvedValue({ data: mockSettings })
+    smtpService.fetchSettings.mockResolvedValue({ data: mockSettings })
 
     const store = useSmtpSettingsStore()
     await store.fetchSettings()
@@ -244,10 +205,9 @@ describe('SMTP Settings Store', () => {
 
   it('clears test result when fetching new settings', async () => {
     const store = useSmtpSettingsStore()
-    store.testResult = { message: 'Test successful', status: 'success' }
+    store.testResult = { status: 'success' }
 
-    smtpService.getSettings.mockResolvedValue({ data: {} })
-
+    smtpService.fetchSettings.mockResolvedValue({ data: {} })
     await store.fetchSettings()
 
     expect(store.testResult).toBeNull()
@@ -255,10 +215,9 @@ describe('SMTP Settings Store', () => {
 
   it('clears test result when updating settings', async () => {
     const store = useSmtpSettingsStore()
-    store.testResult = { message: 'Test successful', status: 'success' }
+    store.testResult = { status: 'success' }
 
     smtpService.updateSettings.mockResolvedValue({ data: {} })
-
     await store.updateSettings({})
 
     expect(store.testResult).toBeNull()

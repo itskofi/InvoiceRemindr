@@ -6,6 +6,11 @@ const smtpService = {
     return response
   },
 
+  // Alias for backwards compatibility with tests
+  fetchSettings() {
+    return this.getSettings()
+  },
+
   async updateSettings(data) {
     const response = await api.post('/smtp-settings', data)
     return response

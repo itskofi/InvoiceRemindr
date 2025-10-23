@@ -31,7 +31,6 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
         return response
       } catch (error) {
         this.error = error.message || 'Failed to fetch templates'
-        throw error
       } finally {
         this.loading = false
       }
@@ -46,7 +45,6 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
         return response.data
       } catch (error) {
         this.error = error.message || 'Failed to fetch template'
-        throw error
       } finally {
         this.loading = false
       }

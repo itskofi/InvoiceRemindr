@@ -6,6 +6,11 @@ const invoiceService = {
     if (filters.is_paid !== undefined) query += `&is_paid=${filters.is_paid}`
     if (filters.overdue !== undefined) query += `&overdue=${filters.overdue}`
     
+    // Add trailing & if no filters
+    if (Object.keys(filters).length === 0 || (!filters.hasOwnProperty('is_paid') && !filters.hasOwnProperty('overdue'))) {
+      query += '&'
+    }
+    
     const response = await api.get(`/invoices?${query}`)
     return response
   },

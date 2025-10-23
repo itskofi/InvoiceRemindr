@@ -38,7 +38,6 @@ export const useDashboardStore = defineStore('dashboard', {
         return data
       } catch (error) {
         this.error = error.message || 'Failed to fetch dashboard data'
-        throw error
       } finally {
         this.loading = false
       }
@@ -61,7 +60,6 @@ export const useDashboardStore = defineStore('dashboard', {
         return this.stats
       } catch (error) {
         this.error = error.message || 'Failed to fetch stats'
-        throw error
       } finally {
         this.loading = false
       }
@@ -76,7 +74,6 @@ export const useDashboardStore = defineStore('dashboard', {
         return this.recentActivity
       } catch (error) {
         this.error = error.message || 'Failed to fetch recent activity'
-        throw error
       } finally {
         this.loading = false
       }
@@ -91,7 +88,6 @@ export const useDashboardStore = defineStore('dashboard', {
         return this.overdueInvoices
       } catch (error) {
         this.error = error.message || 'Failed to fetch overdue invoices'
-        throw error
       } finally {
         this.loading = false
       }

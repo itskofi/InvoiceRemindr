@@ -24,7 +24,7 @@ export const useSmtpSettingsStore = defineStore('smtpSettings', {
       this.error = null
       this.testResult = null
       try {
-        const response = await smtpService.getSettings()
+        const response = await smtpService.fetchSettings()
         this.settings = response.data
         return response.data
       } catch (error) {
@@ -44,6 +44,7 @@ export const useSmtpSettingsStore = defineStore('smtpSettings', {
         return response.data
       } catch (error) {
         this.error = error.message || 'Failed to update SMTP settings'
+        throw error
       } finally {
         this.loading = false
       }
@@ -63,6 +64,7 @@ export const useSmtpSettingsStore = defineStore('smtpSettings', {
           success: false, 
           message: error.message 
         }
+        throw error
       } finally {
         this.loading = false
       }

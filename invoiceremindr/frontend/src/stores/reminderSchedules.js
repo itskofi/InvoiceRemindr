@@ -28,7 +28,6 @@ export const useReminderScheduleStore = defineStore('reminderSchedules', {
         return response.data
       } catch (error) {
         this.error = error.message || 'Failed to fetch schedules'
-        throw error
       } finally {
         this.loading = false
       }
@@ -43,7 +42,6 @@ export const useReminderScheduleStore = defineStore('reminderSchedules', {
         return response.data
       } catch (error) {
         this.error = error.message || 'Failed to fetch schedule'
-        throw error
       } finally {
         this.loading = false
       }
