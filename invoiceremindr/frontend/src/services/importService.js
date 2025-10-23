@@ -1,6 +1,6 @@
 import api from './api'
 
-export const importService = {
+const importService = {
   async validateCsv(file) {
     const formData = new FormData()
     formData.append('csv_file', file)
@@ -10,10 +10,10 @@ export const importService = {
         'Content-Type': 'multipart/form-data',
       },
     })
-    return response.data
+    return response
   },
 
-  async executeImport(file) {
+  async executeCsvImport(file) {
     const formData = new FormData()
     formData.append('csv_file', file)
     
@@ -22,6 +22,8 @@ export const importService = {
         'Content-Type': 'multipart/form-data',
       },
     })
-    return response.data
+    return response
   }
 }
+
+export default importService

@@ -1,69 +1,78 @@
 import { defineStore } from 'pinia'
-import { authService } from '@/services/authService'
+import authService from '@/services/authService'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null,
     token: null,
-    isLoading: false,
+    loading: false,
+    error: null,
   }),
 
   getters: {
     isAuthenticated: (state) => !!state.token,
+    isLoading: (state) => state.loading,
     userName: (state) => state.user?.name || '',
     userEmail: (state) => state.user?.email || '',
   },
 
   actions: {
     async login(credentials) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
         const response = await authService.login(credentials)
-        this.setAuth(response.user, response.token)
-        return response
+        this.setAuth(response.data.user, response.data.token)
+        return response.data
       } catch (error) {
+        this.error = error.message || 'Login failed'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async register(userData) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
         const response = await authService.register(userData)
-        this.setAuth(response.user, response.token)
-        return response
+        this.setAuth(response.data.user, response.data.token)
+        return response.data
       } catch (error) {
+        this.error = error.message || 'Registration failed'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async logout() {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
         await authService.logout()
       } catch (error) {
         console.error('Logout error:', error)
       } finally {
         this.clearAuth()
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async fetchUser() {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
-        const user = await authService.getUser()
-        this.user = user
-        return user
+        const response = await authService.getUser()
+        this.user = response.data
+        return response.data
       } catch (error) {
         this.clearAuth()
+        this.error = error.message || 'Failed to fetch user'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 

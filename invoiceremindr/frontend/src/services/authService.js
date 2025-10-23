@@ -1,24 +1,24 @@
 import api from './api'
 
-export const authService = {
+const authService = {
   async register(userData) {
-    const response = await api.post('/auth/register', userData)
-    return response.data
+    const response = await api.post('/register', userData)
+    return response
   },
 
   async login(credentials) {
-    const response = await api.post('/auth/login', credentials)
-    return response.data
+    const response = await api.post('/login', credentials)
+    return response
   },
 
   async logout() {
-    const response = await api.post('/auth/logout')
-    return response.data
+    const response = await api.post('/logout')
+    return response
   },
 
   async getUser() {
-    const response = await api.get('/auth/user')
-    return response.data
+    const response = await api.get('/user')
+    return response
   },
 
   setToken(token) {
@@ -50,3 +50,5 @@ export const authService = {
     return !!this.getToken()
   }
 }
+
+export default authService

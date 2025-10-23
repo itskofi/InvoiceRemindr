@@ -1,18 +1,19 @@
 import { defineStore } from 'pinia'
-import { invoiceService } from '@/services/invoiceService'
+import invoiceService from '@/services/invoiceService'
 
 export const useInvoiceStore = defineStore('invoices', {
   state: () => ({
     invoices: [],
     currentInvoice: null,
-    pagination: null,
+    pagination: {},
     filters: {
       is_paid: null,
       overdue: false,
       upcoming: false,
       search: '',
     },
-    isLoading: false,
+    loading: false,
+    error: null,
   }),
 
   getters: {
@@ -29,10 +30,11 @@ export const useInvoiceStore = defineStore('invoices', {
 
   actions: {
     async fetchInvoices(params = {}) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
         const queryParams = { ...this.filters, ...params }
-        const response = await invoiceService.getInvoices(queryParams)
+        const response = await invoiceService.fetchInvoices(queryParams.page, queryParams)
         this.invoices = response.data
         this.pagination = {
           current_page: response.current_page,
@@ -42,59 +44,67 @@ export const useInvoiceStore = defineStore('invoices', {
         }
         return response
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async fetchInvoice(id) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
-        const invoice = await invoiceService.getInvoice(id)
-        this.currentInvoice = invoice
-        return invoice
+        const response = await invoiceService.getInvoice(id)
+        this.currentInvoice = response.data
+        return response.data
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async createInvoice(invoiceData) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
-        const invoice = await invoiceService.createInvoice(invoiceData)
-        this.invoices.unshift(invoice)
-        return invoice
+        const response = await invoiceService.createInvoice(invoiceData)
+        this.invoices.unshift(response.data)
+        return response.data
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async updateInvoice(id, invoiceData) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
-        const invoice = await invoiceService.updateInvoice(id, invoiceData)
+        const response = await invoiceService.updateInvoice(id, invoiceData)
         const index = this.invoices.findIndex(i => i.id === id)
         if (index !== -1) {
-          this.invoices[index] = invoice
+          this.invoices[index] = response.data
         }
         if (this.currentInvoice?.id === id) {
-          this.currentInvoice = invoice
+          this.currentInvoice = response.data
         }
-        return invoice
+        return response.data
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async deleteInvoice(id) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
         await invoiceService.deleteInvoice(id)
         this.invoices = this.invoices.filter(i => i.id !== id)
@@ -102,28 +112,31 @@ export const useInvoiceStore = defineStore('invoices', {
           this.currentInvoice = null
         }
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
-    async markPaid(id) {
-      this.isLoading = true
+    async markInvoiceAsPaid(id) {
+      this.loading = true
+      this.error = null
       try {
-        const invoice = await invoiceService.markPaid(id)
+        const response = await invoiceService.markPaid(id)
         const index = this.invoices.findIndex(i => i.id === id)
         if (index !== -1) {
-          this.invoices[index] = invoice
+          this.invoices[index] = response.data
         }
         if (this.currentInvoice?.id === id) {
-          this.currentInvoice = invoice
+          this.currentInvoice = response.data
         }
-        return invoice
+        return response.data
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 

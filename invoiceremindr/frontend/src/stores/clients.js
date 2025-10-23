@@ -1,19 +1,25 @@
 import { defineStore } from 'pinia'
-import { clientService } from '@/services/clientService'
+import clientService from '@/services/clientService'
 
 export const useClientStore = defineStore('clients', {
   state: () => ({
     clients: [],
     currentClient: null,
-    pagination: null,
-    isLoading: false,
+    pagination: {},
+    loading: false,
+    error: null,
   }),
+
+  getters: {
+    isLoading: (state) => state.loading,
+  },
 
   actions: {
     async fetchClients(params = {}) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
-        const response = await clientService.getClients(params)
+        const response = await clientService.fetchClients(params.page, params.search)
         this.clients = response.data
         this.pagination = {
           current_page: response.current_page,
@@ -23,59 +29,67 @@ export const useClientStore = defineStore('clients', {
         }
         return response
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async fetchClient(id) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
-        const client = await clientService.getClient(id)
-        this.currentClient = client
-        return client
+        const response = await clientService.getClient(id)
+        this.currentClient = response.data
+        return response.data
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async createClient(clientData) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
-        const client = await clientService.createClient(clientData)
-        this.clients.unshift(client)
-        return client
+        const response = await clientService.createClient(clientData)
+        this.clients.unshift(response.data)
+        return response.data
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async updateClient(id, clientData) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
-        const client = await clientService.updateClient(id, clientData)
+        const response = await clientService.updateClient(id, clientData)
         const index = this.clients.findIndex(c => c.id === id)
         if (index !== -1) {
-          this.clients[index] = client
+          this.clients[index] = response.data
         }
         if (this.currentClient?.id === id) {
-          this.currentClient = client
+          this.currentClient = response.data
         }
-        return client
+        return response.data
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     },
 
     async deleteClient(id) {
-      this.isLoading = true
+      this.loading = true
+      this.error = null
       try {
         await clientService.deleteClient(id)
         this.clients = this.clients.filter(c => c.id !== id)
@@ -83,9 +97,10 @@ export const useClientStore = defineStore('clients', {
           this.currentClient = null
         }
       } catch (error) {
+        this.error = error.message || 'An error occurred'
         throw error
       } finally {
-        this.isLoading = false
+        this.loading = false
       }
     }
   }

@@ -233,7 +233,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import { dashboardService } from '@/services/dashboardService'
+import dashboardService from '@/services/dashboardService'
 import AppLayout from '@/components/AppLayout.vue'
 
 const authStore = useAuthStore()

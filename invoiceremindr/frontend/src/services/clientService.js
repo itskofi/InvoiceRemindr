@@ -1,28 +1,30 @@
 import api from './api'
 
-export const clientService = {
-  async getClients(params = {}) {
-    const response = await api.get('/clients', { params })
-    return response.data
+const clientService = {
+  async fetchClients(page = 1, search = '') {
+    const response = await api.get(`/clients?page=${page}&search=${search}`)
+    return response
   },
 
   async getClient(id) {
     const response = await api.get(`/clients/${id}`)
-    return response.data
+    return response
   },
 
   async createClient(clientData) {
     const response = await api.post('/clients', clientData)
-    return response.data
+    return response
   },
 
   async updateClient(id, clientData) {
     const response = await api.put(`/clients/${id}`, clientData)
-    return response.data
+    return response
   },
 
   async deleteClient(id) {
     const response = await api.delete(`/clients/${id}`)
-    return response.data
+    return response
   }
 }
+
+export default clientService
