@@ -39,7 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Invoices routes
     Route::apiResource('invoices', \App\Http\Controllers\Api\InvoiceController::class);
-    Route::post('/invoices/{invoice}/mark-paid', [\App\Http\Controllers\Api\InvoiceController::class, 'markPaid']);
+    Route::patch('/invoices/{invoice}/mark-paid', [\App\Http\Controllers\Api\InvoiceController::class, 'markPaid']);
 
     // Import routes
     Route::prefix('import')->group(function () {

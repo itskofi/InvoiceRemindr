@@ -51,7 +51,7 @@ class InvoiceController extends Controller
         $request->validate([
             'client_id' => 'required|exists:clients,id',
             'reminder_schedule_id' => 'nullable|exists:reminder_schedules,id',
-            'invoice_number' => 'required|string|max:255',
+            'invoice_number' => 'required|string|max:255|unique:invoices,invoice_number,NULL,id,user_id,' . $request->user()->id,
             'invoice_date' => 'required|date',
             'due_date' => 'required|date|after:invoice_date',
             'amount' => 'required|numeric|min:0',
@@ -76,8 +76,12 @@ class InvoiceController extends Controller
      */
     public function show(Request $request, Invoice $invoice)
     {
-        $this->authorize('view', $invoice);
-        return response()->json($invoice->load(['client', 'reminderSchedule', 'remindersSent']));
+        // Check if invoice belongs to user
+        if ($invoice->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+        
+        return response()->json($invoice->load(['client', 'reminderSchedule']));
     }
 
     /**
@@ -85,12 +89,15 @@ class InvoiceController extends Controller
      */
     public function update(Request $request, Invoice $invoice)
     {
-        $this->authorize('update', $invoice);
+        // Check if invoice belongs to user
+        if ($invoice->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
 
         $request->validate([
             'client_id' => 'required|exists:clients,id',
             'reminder_schedule_id' => 'nullable|exists:reminder_schedules,id',
-            'invoice_number' => 'required|string|max:255',
+            'invoice_number' => 'required|string|max:255|unique:invoices,invoice_number,' . $invoice->id . ',id,user_id,' . $request->user()->id,
             'invoice_date' => 'required|date',
             'due_date' => 'required|date|after:invoice_date',
             'amount' => 'required|numeric|min:0',
@@ -113,9 +120,13 @@ class InvoiceController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Invoice $invoice)
+    public function destroy(Request $request, Invoice $invoice)
     {
-        $this->authorize('delete', $invoice);
+        // Check if invoice belongs to user
+        if ($invoice->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+        
         $invoice->delete();
 
         return response()->json(null, 204);
@@ -126,7 +137,10 @@ class InvoiceController extends Controller
      */
     public function markPaid(Request $request, Invoice $invoice)
     {
-        $this->authorize('update', $invoice);
+        // Check if invoice belongs to user
+        if ($invoice->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
 
         if ($invoice->is_paid) {
             return response()->json(['message' => 'Invoice is already marked as paid'], 400);
