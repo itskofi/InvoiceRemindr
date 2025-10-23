@@ -6,15 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Client;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+
 
 class ClientController extends Controller
 {
+    use AuthorizesRequests;
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        $clients = $request->user()->clients()->paginate(15);
+        $clients = $request->user()->clients()->withCount('invoices')->paginate(15);
         return response()->json($clients);
     }
 
@@ -26,8 +29,15 @@ class ClientController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:255',
             'company_name' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:255',
+            'state' => 'nullable|string|max:255',
+            'zip' => 'nullable|string|max:255',
+            'country' => 'nullable|string|max:255',
             'language' => 'required|string|in:en,de',
+            'notes' => 'nullable|string',
         ]);
 
         $client = $request->user()->clients()->create($request->all());
@@ -54,8 +64,15 @@ class ClientController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:255',
             'company_name' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:255',
+            'state' => 'nullable|string|max:255',
+            'zip' => 'nullable|string|max:255',
+            'country' => 'nullable|string|max:255',
             'language' => 'required|string|in:en,de',
+            'notes' => 'nullable|string',
         ]);
 
         $client->update($request->all());

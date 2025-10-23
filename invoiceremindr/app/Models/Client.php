@@ -14,8 +14,15 @@ class Client extends Model
         'user_id',
         'name',
         'email',
+        'phone',
         'company_name',
+        'address',
+        'city',
+        'state',
+        'zip',
+        'country',
         'language',
+        'notes',
     ];
 
     public function user(): BelongsTo

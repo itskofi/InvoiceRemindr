@@ -177,10 +177,10 @@
                   <span class="font-medium text-gray-900">{{ client.invoices_count || 0 }}</span> invoices
                 </div>
                 <router-link
-                  :to="`/clients/${client.id}`"
+                  :to="`/clients/${client.id}/edit`"
                   class="text-indigo-600 hover:text-indigo-900 font-medium"
                 >
-                  View Details →
+                  Edit →
                 </router-link>
               </div>
             </div>
@@ -251,6 +251,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import AppLayout from '@/components/AppLayout.vue'
+import { useClientStore } from '@/stores/clients'
+
+const clientStore = useClientStore()
 
 const clients = ref([])
 const isLoading = ref(true)
@@ -284,69 +287,74 @@ const toggleMenu = (clientId) => {
   openMenuId.value = openMenuId.value === clientId ? null : clientId
 }
 
-const handleSearch = () => {
-  // TODO: Implement API search
-  console.log('Searching for:', searchQuery.value)
+const handleSearch = async () => {
+  isLoading.value = true
+  try {
+    await clientStore.fetchClients(1, searchQuery.value)
+    clients.value = clientStore.clients
+    pagination.value = clientStore.pagination
+  } catch (error) {
+    console.error('Error searching clients:', error)
+  } finally {
+    isLoading.value = false
+  }
 }
 
-const handleSort = () => {
-  // TODO: Implement API sorting
-  console.log('Sorting by:', sortBy.value)
+const handleSort = async () => {
+  // Note: Client sorting might need backend support
+  // For now, we'll do local sorting
+  const sorted = [...clients.value]
+  switch (sortBy.value) {
+    case 'name':
+      sorted.sort((a, b) => a.name.localeCompare(b.name))
+      break
+    case 'name_desc':
+      sorted.sort((a, b) => b.name.localeCompare(a.name))
+      break
+    case 'created_at':
+      sorted.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      break
+    case 'created_at_desc':
+      sorted.sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+      break
+  }
+  clients.value = sorted
 }
 
 const handleDelete = async (clientId) => {
   if (confirm('Are you sure you want to delete this client? This will also delete all associated invoices.')) {
     try {
-      // TODO: Implement API delete
-      console.log('Deleting client:', clientId)
-      clients.value = clients.value.filter(c => c.id !== clientId)
+      await clientStore.deleteClient(clientId)
+      clients.value = clientStore.clients
     } catch (error) {
       console.error('Failed to delete client:', error)
+      alert(error.response?.data?.message || 'Failed to delete client')
     }
   }
   openMenuId.value = null
 }
 
-const loadPage = (page) => {
-  // TODO: Implement API pagination
-  console.log('Loading page:', page)
+const loadPage = async (page) => {
+  if (page < 1 || page > pagination.value.last_page) return
+  
+  isLoading.value = true
+  try {
+    await clientStore.fetchClients(page, searchQuery.value)
+    clients.value = clientStore.clients
+    pagination.value = clientStore.pagination
+  } catch (error) {
+    console.error('Error loading page:', error)
+  } finally {
+    isLoading.value = false
+  }
 }
 
 onMounted(async () => {
   try {
-    // TODO: Replace with actual API call
-    // Simulating API response
-    setTimeout(() => {
-      clients.value = [
-        {
-          id: 1,
-          name: 'John Doe',
-          email: 'john@example.com',
-          phone: '+1 234 567 890',
-          company: 'Acme Corp',
-          address: '123 Main St',
-          city: 'New York',
-          state: 'NY',
-          zip: '10001',
-          country: 'USA',
-          invoices_count: 12
-        },
-        {
-          id: 2,
-          name: 'Jane Smith',
-          email: 'jane@example.com',
-          phone: '+1 234 567 891',
-          company: 'Tech Solutions',
-          address: '456 Oak Ave',
-          city: 'San Francisco',
-          state: 'CA',
-          zip: '94102',
-          country: 'USA',
-          invoices_count: 8
-        }
-      ]
-      isLoading.value = false
-    }, 1000)
+    await clientStore.fetchClients()
+    clients.value = clientStore.clients
+    pagination.value = clientStore.pagination
+    isLoading.value = false
   } catch (error) {
     console.error('Failed to load clients:', error)
     isLoading.value = false

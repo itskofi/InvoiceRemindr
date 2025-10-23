@@ -65,6 +65,25 @@
               <p v-if="errors.email" class="mt-1 text-sm text-red-600">{{ errors.email }}</p>
             </div>
 
+            <!-- Language -->
+            <div>
+              <label for="language" class="block text-sm font-medium text-gray-700">
+                Language <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="language"
+                v-model="form.language"
+                required
+                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              >
+                <option value="">Select a language</option>
+                <option v-for="lang in languageOptions" :key="lang.value" :value="lang.value">
+                  {{ lang.label }}
+                </option>
+              </select>
+              <p v-if="errors.language" class="mt-1 text-sm text-red-600">{{ errors.language }}</p>
+            </div>
+
             <!-- Phone -->
             <div>
               <label for="phone" class="block text-sm font-medium text-gray-700">
@@ -87,7 +106,7 @@
               </label>
               <input
                 id="company"
-                v-model="form.company"
+                v-model="form.company_name"
                 type="text"
                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 placeholder="Acme Corporation"
@@ -171,16 +190,9 @@
                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               >
                 <option value="">Select a country</option>
-                <option value="USA">United States</option>
-                <option value="CAN">Canada</option>
-                <option value="GBR">United Kingdom</option>
-                <option value="DEU">Germany</option>
-                <option value="FRA">France</option>
-                <option value="ESP">Spain</option>
-                <option value="ITA">Italy</option>
-                <option value="NLD">Netherlands</option>
-                <option value="AUT">Austria</option>
-                <option value="CHE">Switzerland</option>
+                <option v-for="country in countryOptions" :key="country.value" :value="country.value">
+                  {{ country.label }}
+                </option>
               </select>
             </div>
           </div>
@@ -253,20 +265,71 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLayout from '@/components/AppLayout.vue'
+import { useClientStore } from '@/stores/clients'
 
 const route = useRoute()
 const router = useRouter()
+const clientStore = useClientStore()
 
 const isEdit = ref(false)
 const isSubmitting = ref(false)
 const formError = ref('')
 const errors = ref({})
 
+const languageOptions = [
+  { value: 'en', label: 'English' },
+  { value: 'de', label: 'German (Deutsch)' },
+  /*{ value: 'fr', label: 'French (Français)' },
+  { value: 'es', label: 'Spanish (Español)' },
+  { value: 'it', label: 'Italian (Italiano)' },
+  { value: 'pt', label: 'Portuguese (Português)' },
+  { value: 'nl', label: 'Dutch (Nederlands)' },
+  { value: 'pl', label: 'Polish (Polski)' },
+  { value: 'ru', label: 'Russian (Русский)' },
+  { value: 'zh', label: 'Chinese (中文)' },
+  { value: 'ja', label: 'Japanese (日本語)' },
+  { value: 'ko', label: 'Korean (한국어)' }*/
+]
+
+const countryOptions = [
+  { value: 'USA', label: 'United States' },
+  { value: 'CAN', label: 'Canada' },
+  { value: 'GBR', label: 'United Kingdom' },
+  { value: 'DEU', label: 'Germany' },
+  { value: 'FRA', label: 'France' },
+  { value: 'ESP', label: 'Spain' },
+  { value: 'ITA', label: 'Italy' },
+  { value: 'NLD', label: 'Netherlands' },
+  { value: 'AUT', label: 'Austria' },
+  { value: 'CHE', label: 'Switzerland' },
+  { value: 'BEL', label: 'Belgium' },
+  { value: 'SWE', label: 'Sweden' },
+  { value: 'NOR', label: 'Norway' },
+  { value: 'DNK', label: 'Denmark' },
+  { value: 'FIN', label: 'Finland' },
+  { value: 'POL', label: 'Poland' },
+  { value: 'IRL', label: 'Ireland' },
+  { value: 'PRT', label: 'Portugal' },
+  { value: 'GRC', label: 'Greece' },
+  { value: 'CZE', label: 'Czech Republic' },
+  { value: 'AUS', label: 'Australia' },
+  { value: 'NZL', label: 'New Zealand' },
+  { value: 'JPN', label: 'Japan' },
+  { value: 'KOR', label: 'South Korea' },
+  { value: 'CHN', label: 'China' },
+  { value: 'IND', label: 'India' },
+  { value: 'BRA', label: 'Brazil' },
+  { value: 'MEX', label: 'Mexico' },
+  { value: 'ARG', label: 'Argentina' },
+  { value: 'ZAF', label: 'South Africa' }
+]
+
 const form = ref({
   name: '',
   email: '',
+  language: 'en',
   phone: '',
-  company: '',
+  company_name: '',
   address: '',
   city: '',
   state: '',
@@ -275,23 +338,21 @@ const form = ref({
   notes: ''
 })
 
+
+
 const handleSubmit = async () => {
   isSubmitting.value = true
   formError.value = ''
   errors.value = {}
 
   try {
-    // TODO: Implement API call
     if (isEdit.value) {
       // Update client
-      console.log('Updating client:', form.value)
+      await clientStore.updateClient(route.params.id, form.value)
     } else {
       // Create client
-      console.log('Creating client:', form.value)
+      await clientStore.createClient(form.value)
     }
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000))
     
     // Redirect to clients list
     router.push('/clients')
@@ -314,22 +375,24 @@ onMounted(async () => {
     isEdit.value = true
     
     try {
-      // TODO: Fetch client data from API
-      // Simulating API response
-      setTimeout(() => {
+      await clientStore.fetchClient(clientId)
+      const client = clientStore.currentClient
+      
+      if (client) {
         form.value = {
-          name: 'John Doe',
-          email: 'john@example.com',
-          phone: '+1 234 567 890',
-          company: 'Acme Corp',
-          address: '123 Main St',
-          city: 'New York',
-          state: 'NY',
-          zip: '10001',
-          country: 'USA',
-          notes: 'Important client'
+          name: client.name || '',
+          email: client.email || '',
+          language: client.language || 'en',
+          phone: client.phone || '',
+          company_name: client.company_name || '',
+          address: client.address || '',
+          city: client.city || '',
+          state: client.state || '',
+          zip: client.zip || '',
+          country: client.country || '',
+          notes: client.notes || ''
         }
-      }, 500)
+      }
     } catch (error) {
       console.error('Failed to load client:', error)
       formError.value = 'Failed to load client data'
