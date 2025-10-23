@@ -60,7 +60,7 @@ describe('InvoiceCard', () => {
       amount: 1500.00,
       currency: 'EUR',
       due_date: '2025-12-15',
-      status: 'paid'
+      is_paid: true  // Changed from status: 'paid' to is_paid: true
     }
 
     const wrapper = mount(InvoiceCard, {
