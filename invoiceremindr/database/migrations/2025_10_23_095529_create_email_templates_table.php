@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('email_templates', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('language', 2); // de, en
+            $table->foreignId('user_id')->nullable()->constrained()->onDelete('cascade');
+            $table->string('language', 2)->default('en'); // de, en
             $table->string('template_type'); // before_due, on_due, overdue
             $table->string('subject');
             $table->text('body');

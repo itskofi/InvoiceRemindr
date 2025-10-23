@@ -21,9 +21,9 @@ class SendReminderEmailJob implements ShouldQueue
     public $tries = 3;
     public $backoff = [60, 300, 900]; // 1 min, 5 min, 15 min
 
-    protected $invoice;
-    protected $dayOffset;
-    protected $templateType;
+    public $invoice;
+    public $dayOffset;
+    public $templateType;
 
     /**
      * Create a new job instance.

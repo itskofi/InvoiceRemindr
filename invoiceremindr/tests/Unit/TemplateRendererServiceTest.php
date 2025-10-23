@@ -15,6 +15,12 @@ class TemplateRendererServiceTest extends TestCase
         $this->templateRenderer = new TemplateRendererService();
     }
 
+    protected function tearDown(): void
+    {
+        \Mockery::close();
+        parent::tearDown();
+    }
+
     public function test_render_replaces_single_placeholder()
     {
         $template = 'Hello {{name}}!';

@@ -12,7 +12,12 @@ class TemplateRendererService
         $rendered = $template;
 
         foreach ($data as $key => $value) {
-            $rendered = str_replace("{{$key}}", $value, $rendered);
+            // Handle null values
+            $value = $value ?? '';
+            
+            // Replace {{key}} with value
+            $placeholder = '{{' . $key . '}}';
+            $rendered = str_replace($placeholder, $value, $rendered);
         }
 
         return $rendered;

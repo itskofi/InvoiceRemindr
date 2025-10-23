@@ -22,21 +22,53 @@ class CsvImportService
         'currency',
     ];
 
+    protected $optionalColumns = [
+        'reminder_schedule_name',
+    ];
+
     public function validate(UploadedFile $file, User $user): array
     {
-        $data = $this->parseCsv($file);
+        try {
+            $data = $this->parseCsv($file);
+        } catch (\Exception $e) {
+            // Check if it's a header validation error
+            if (strpos($e->getMessage(), 'Missing required columns') !== false) {
+                return [
+                    'valid' => false,
+                    'errors' => [
+                        'headers' => [$e->getMessage()],
+                    ],
+                    'preview' => [],
+                    'total_rows' => 0,
+                    'valid_rows' => 0,
+                ];
+            }
+            
+            return [
+                'valid' => false,
+                'errors' => [
+                    'file' => [$e->getMessage()],
+                ],
+                'preview' => [],
+                'total_rows' => 0,
+                'valid_rows' => 0,
+            ];
+        }
+
         $errors = [];
         $preview = [];
         $validRows = 0;
 
         foreach ($data as $rowIndex => $row) {
-            $rowErrors = $this->validateRow($row, $rowIndex + 1, $user);
+            // Row number is rowIndex + 2 because row 1 is the header
+            $rowNumber = $rowIndex + 2;
+            $rowErrors = $this->validateRow($row, $rowNumber, $user);
             
             if (empty($rowErrors)) {
                 $validRows++;
                 $preview[] = $row;
             } else {
-                $errors["row_" . ($rowIndex + 1)] = $rowErrors;
+                $errors["row_" . $rowNumber] = $rowErrors;
             }
         }
 
@@ -59,11 +91,15 @@ class CsvImportService
 
         DB::transaction(function () use ($data, $user, &$importedClients, &$importedInvoices, &$skippedInvoices, &$errors) {
             foreach ($data as $rowIndex => $row) {
+                // Row number is rowIndex + 2 because row 1 is the header
+                $rowNumber = $rowIndex + 2;
+                
                 try {
-                    $rowErrors = $this->validateRow($row, $rowIndex + 1, $user);
+                    // Validate row without checking for duplicates (we'll handle that separately)
+                    $rowErrors = $this->validateRow($row, $rowNumber, $user, false);
                     
                     if (!empty($rowErrors)) {
-                        $errors["row_" . ($rowIndex + 1)] = $rowErrors;
+                        $errors["row_" . $rowNumber] = $rowErrors;
                         continue;
                     }
 
@@ -74,7 +110,25 @@ class CsvImportService
 
                     if ($existingInvoice) {
                         $skippedInvoices++;
-                        continue;
+                        continue; // Skip without adding to errors for duplicates
+                    }
+
+                    // Handle reminder schedule if provided
+                    $reminderScheduleId = null;
+                    if (!empty($row['reminder_schedule_name'])) {
+                        $reminderSchedule = $user->reminderSchedules()
+                            ->where('name', $row['reminder_schedule_name'])
+                            ->first();
+                        
+                        if (!$reminderSchedule) {
+                            $skippedInvoices++;
+                            $errors["row_" . $rowNumber] = [
+                                'reminder_schedule_name' => ['The specified reminder schedule does not exist.']
+                            ];
+                            continue;
+                        }
+                        
+                        $reminderScheduleId = $reminderSchedule->id;
                     }
 
                     // Find or create client
@@ -86,7 +140,7 @@ class CsvImportService
                         $client = $user->clients()->create([
                             'name' => $row['client_name'],
                             'email' => $row['client_email'],
-                            'language' => $user->language,
+                            'language' => 'en', // Default language
                         ]);
                         $importedClients++;
                     }
@@ -99,14 +153,15 @@ class CsvImportService
                         'due_date' => $row['due_date'],
                         'amount' => $row['amount'],
                         'currency' => $row['currency'],
+                        'reminder_schedule_id' => $reminderScheduleId,
                     ]);
                     $importedInvoices++;
 
                 } catch (\Exception $e) {
-                    $errors["row_" . ($rowIndex + 1)] = ['import' => ['Failed to import row: ' . $e->getMessage()]];
+                    $errors["row_" . $rowNumber] = ['import' => ['Failed to import row: ' . $e->getMessage()]];
                     Log::error('CSV import error', [
                         'user_id' => $user->id,
-                        'row' => $rowIndex + 1,
+                        'row' => $rowNumber,
                         'error' => $e->getMessage(),
                     ]);
                 }
@@ -140,18 +195,20 @@ class CsvImportService
         $handle = fopen($file->getPathname(), 'r');
         
         if (!$handle) {
-            throw new \Exception('Could not open CSV file');
+            throw new \Exception('Failed to process CSV file: Could not open CSV file');
         }
 
         // Read header row
         $header = fgetcsv($handle);
-        if (!$header) {
-            throw new \Exception('CSV file is empty');
+        if (!$header || empty($header[0])) {
+            fclose($handle);
+            throw new \Exception('Failed to process CSV file: CSV file is empty');
         }
 
         // Validate headers
         $missingColumns = array_diff($this->expectedColumns, $header);
         if (!empty($missingColumns)) {
+            fclose($handle);
             throw new \Exception('Missing required columns: ' . implode(', ', $missingColumns));
         }
 
@@ -168,7 +225,7 @@ class CsvImportService
         return $data;
     }
 
-    protected function validateRow(array $row, int $rowNumber, User $user): array
+    protected function validateRow(array $row, int $rowNumber, User $user, bool $checkDuplicates = true): array
     {
         $errors = [];
 
@@ -207,13 +264,15 @@ class CsvImportService
             $errors['currency'] = ['The currency must be a 3-character code.'];
         }
 
-        // Check for duplicate invoice number
-        $existingInvoice = $user->invoices()
-            ->where('invoice_number', $row['invoice_number'])
-            ->first();
+        // Check for duplicate invoice number (only during validation phase, not import)
+        if ($checkDuplicates) {
+            $existingInvoice = $user->invoices()
+                ->where('invoice_number', $row['invoice_number'])
+                ->first();
 
-        if ($existingInvoice) {
-            $errors['invoice_number'] = ['An invoice with this number already exists.'];
+            if ($existingInvoice) {
+                $errors['invoice_number'] = ['An invoice with this number already exists.'];
+            }
         }
 
         return $errors;

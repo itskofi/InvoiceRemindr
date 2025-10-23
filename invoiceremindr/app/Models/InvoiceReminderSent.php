@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InvoiceReminderSent extends Model
 {
+    use HasFactory;
+    
+    protected $table = 'invoice_reminders_sent';
+    
     protected $fillable = [
         'invoice_id',
         'day_offset',

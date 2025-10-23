@@ -22,7 +22,7 @@ class ImportController extends Controller
     public function validate(Request $request): JsonResponse
     {
         $request->validate([
-            'csv_file' => 'required|file|mimes:csv,txt|max:2048',
+            'csv_file' => 'required|file|mimes:csv|max:2048',
         ]);
 
         try {
@@ -42,7 +42,7 @@ class ImportController extends Controller
                 'preview' => [],
                 'total_rows' => 0,
                 'valid_rows' => 0,
-            ], 400);
+            ], 200);
         }
     }
 
@@ -52,7 +52,7 @@ class ImportController extends Controller
     public function execute(Request $request): JsonResponse
     {
         $request->validate([
-            'csv_file' => 'required|file|mimes:csv,txt|max:2048',
+            'csv_file' => 'required|file|mimes:csv|max:2048',
         ]);
 
         try {
@@ -68,8 +68,12 @@ class ImportController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
+                'imported_clients' => 0,
+                'imported_invoices' => 0,
+                'skipped_invoices' => 0,
+                'errors' => [],
                 'message' => 'Import failed: ' . $e->getMessage(),
-            ], 400);
+            ], 200);
         }
     }
 }

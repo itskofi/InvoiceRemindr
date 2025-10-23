@@ -42,8 +42,9 @@ class SendReminders extends Command
         foreach ($invoices as $invoice) {
             $processedCount++;
             
-            // Calculate day offset (today - due_date)
-            $dayOffset = now()->diffInDays($invoice->due_date, false);
+            // Calculate day offset (negative = before due, 0 = on due date, positive = overdue)
+            // dayOffset = (today - due_date) in days, then negate it
+            $dayOffset = $invoice->due_date->startOfDay()->diffInDays(now()->startOfDay(), false);
             
             // Determine template type based on day offset
             $templateType = $this->getTemplateType($dayOffset);
