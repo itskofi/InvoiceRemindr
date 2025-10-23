@@ -26,7 +26,7 @@ describe('Auth Service', () => {
 
     const result = await authService.login(credentials)
 
-    expect(api.post).toHaveBeenCalledWith('/login', credentials)
+    expect(api.post).toHaveBeenCalledWith('/auth/login', credentials)
     expect(result).toEqual(mockResponse)
   })
 
@@ -50,7 +50,7 @@ describe('Auth Service', () => {
 
     const result = await authService.register(userData)
 
-    expect(api.post).toHaveBeenCalledWith('/register', userData)
+    expect(api.post).toHaveBeenCalledWith('/auth/register', userData)
     expect(result).toEqual(mockResponse)
   })
 
@@ -65,7 +65,7 @@ describe('Auth Service', () => {
 
     const result = await authService.logout()
 
-    expect(api.post).toHaveBeenCalledWith('/logout')
+    expect(api.post).toHaveBeenCalledWith('/auth/logout')
     expect(result).toEqual(mockResponse)
   })
 
@@ -82,7 +82,7 @@ describe('Auth Service', () => {
 
     const result = await authService.getUser()
 
-    expect(api.get).toHaveBeenCalledWith('/user')
+    expect(api.get).toHaveBeenCalledWith('/auth/user')
     expect(result).toEqual(mockResponse)
   })
 

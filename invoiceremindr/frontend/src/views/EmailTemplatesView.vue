@@ -1,16 +1,350 @@
 <template>
   <AppLayout>
     <div class="space-y-6">
-      <h1 class="text-2xl font-bold text-gray-900">Email Templates</h1>
-      <p class="mt-1 text-sm text-gray-500">Customize your reminder email templates</p>
-      
-      <div class="bg-white shadow rounded-lg p-6">
-        <p class="text-gray-500">Email templates will be implemented here</p>
+      <!-- Header -->
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Email Templates</h1>
+        <p class="mt-1 text-sm text-gray-500">
+          Customize your reminder email templates with placeholders
+        </p>
+      </div>
+
+      <!-- Available Placeholders Info -->
+      <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-blue-800">Available Placeholders</h3>
+            <div class="mt-2 text-sm text-blue-700">
+              <p class="mb-1">Use these placeholders in your templates:</p>
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                <code class="bg-blue-100 px-2 py-1 rounded text-xs">{{client_name}}</code>
+                <code class="bg-blue-100 px-2 py-1 rounded text-xs">{{invoice_number}}</code>
+                <code class="bg-blue-100 px-2 py-1 rounded text-xs">{{invoice_amount}}</code>
+                <code class="bg-blue-100 px-2 py-1 rounded text-xs">{{due_date}}</code>
+                <code class="bg-blue-100 px-2 py-1 rounded text-xs">{{company_name}}</code>
+                <code class="bg-blue-100 px-2 py-1 rounded text-xs">{{days_overdue}}</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div v-if="isLoading" class="bg-white shadow rounded-lg p-8">
+        <div class="flex justify-center items-center">
+          <svg class="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="ml-3 text-gray-600">Loading templates...</span>
+        </div>
+      </div>
+
+      <!-- Templates List -->
+      <div v-else class="space-y-4">
+        <div
+          v-for="template in templates"
+          :key="template.id"
+          class="bg-white shadow rounded-lg overflow-hidden"
+        >
+          <div class="px-6 py-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-medium text-gray-900">{{ template.name }}</h3>
+                <p class="mt-1 text-sm text-gray-500">{{ template.description }}</p>
+              </div>
+              <button
+                @click="toggleEdit(template.id)"
+                class="ml-4 inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                <svg v-if="editingId !== template.id" class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                <svg v-else class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+                {{ editingId === template.id ? 'Cancel' : 'Edit' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- View Mode -->
+          <div v-if="editingId !== template.id" class="px-6 py-5">
+            <div class="space-y-4">
+              <div>
+                <dt class="text-sm font-medium text-gray-500 mb-1">Subject</dt>
+                <dd class="text-sm text-gray-900 bg-gray-50 p-3 rounded">{{ template.subject }}</dd>
+              </div>
+              <div>
+                <dt class="text-sm font-medium text-gray-500 mb-1">Email Body</dt>
+                <dd class="text-sm text-gray-900 bg-gray-50 p-3 rounded whitespace-pre-wrap">{{ template.body }}</dd>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Mode -->
+          <form v-else @submit.prevent="saveTemplate(template.id)" class="px-6 py-5">
+            <div class="space-y-4">
+              <div>
+                <label :for="`subject-${template.id}`" class="block text-sm font-medium text-gray-700 mb-1">
+                  Subject <span class="text-red-500">*</span>
+                </label>
+                <input
+                  :id="`subject-${template.id}`"
+                  v-model="editForms[template.id].subject"
+                  type="text"
+                  required
+                  class="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  placeholder="Payment Reminder: Invoice {{invoice_number}}"
+                />
+              </div>
+              <div>
+                <label :for="`body-${template.id}`" class="block text-sm font-medium text-gray-700 mb-1">
+                  Email Body <span class="text-red-500">*</span>
+                </label>
+                <textarea
+                  :id="`body-${template.id}`"
+                  v-model="editForms[template.id].body"
+                  rows="12"
+                  required
+                  class="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono text-xs"
+                  placeholder="Dear {{client_name}}..."
+                ></textarea>
+                <p class="mt-1 text-xs text-gray-500">Use placeholders like {{client_name}}, {{invoice_number}}, etc.</p>
+              </div>
+              <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                <button
+                  type="button"
+                  @click="cancelEdit"
+                  class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  @click="previewTemplate(template.id)"
+                  class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                  Preview
+                </button>
+                <button
+                  type="submit"
+                  :disabled="isSaving"
+                  class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+                >
+                  <svg v-if="isSaving" class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  {{ isSaving ? 'Saving...' : 'Save Changes' }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Preview Modal -->
+      <div v-if="previewData" class="fixed z-10 inset-0 overflow-y-auto">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="closePreview"></div>
+          
+          <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+              <div class="sm:flex sm:items-start">
+                <div class="w-full mt-3 text-center sm:mt-0 sm:text-left">
+                  <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                    Email Preview
+                  </h3>
+                  <div class="border border-gray-300 rounded-lg overflow-hidden">
+                    <div class="bg-gray-50 px-4 py-3 border-b border-gray-300">
+                      <div class="text-sm">
+                        <span class="font-medium text-gray-700">Subject:</span>
+                        <span class="ml-2 text-gray-900">{{ previewData.subject }}</span>
+                      </div>
+                    </div>
+                    <div class="bg-white px-4 py-4">
+                      <div class="text-sm text-gray-900 whitespace-pre-wrap">{{ previewData.body }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+              <button
+                @click="closePreview"
+                type="button"
+                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </AppLayout>
 </template>
 
 <script setup>
+import { ref, reactive, onMounted } from 'vue'
 import AppLayout from '@/components/AppLayout.vue'
+
+const templates = ref([])
+const isLoading = ref(true)
+const isSaving = ref(false)
+const editingId = ref(null)
+const editForms = reactive({})
+const previewData = ref(null)
+
+const toggleEdit = (templateId) => {
+  if (editingId.value === templateId) {
+    editingId.value = null
+  } else {
+    editingId.value = templateId
+    const template = templates.value.find(t => t.id === templateId)
+    if (template) {
+      editForms[templateId] = {
+        subject: template.subject,
+        body: template.body
+      }
+    }
+  }
+}
+
+const cancelEdit = () => {
+  editingId.value = null
+}
+
+const saveTemplate = async (templateId) => {
+  isSaving.value = true
+  try {
+    // TODO: Implement API call
+    console.log('Saving template:', templateId, editForms[templateId])
+    
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    
+    // Update local data
+    const template = templates.value.find(t => t.id === templateId)
+    if (template) {
+      template.subject = editForms[templateId].subject
+      template.body = editForms[templateId].body
+    }
+    
+    editingId.value = null
+    alert('Template saved successfully!')
+  } catch (error) {
+    console.error('Failed to save template:', error)
+    alert('Failed to save template')
+  } finally {
+    isSaving.value = false
+  }
+}
+
+const previewTemplate = (templateId) => {
+  const formData = editForms[templateId]
+  
+  // Sample data for preview
+  const sampleData = {
+    client_name: 'John Doe',
+    invoice_number: 'INV-2024-001',
+    invoice_amount: '$1,500.00',
+    due_date: 'February 15, 2024',
+    company_name: 'Your Company Name',
+    days_overdue: '5'
+  }
+  
+  let subject = formData.subject
+  let body = formData.body
+  
+  // Replace placeholders
+  Object.keys(sampleData).forEach(key => {
+    const placeholder = `{{${key}}}`
+    subject = subject.replace(new RegExp(placeholder, 'g'), sampleData[key])
+    body = body.replace(new RegExp(placeholder, 'g'), sampleData[key])
+  })
+  
+  previewData.value = { subject, body }
+}
+
+const closePreview = () => {
+  previewData.value = null
+}
+
+onMounted(async () => {
+  try {
+    // TODO: Fetch templates from API
+    // Simulating API response
+    setTimeout(() => {
+      templates.value = [
+        {
+          id: 1,
+          name: 'Before Due Date',
+          description: 'Sent before the invoice is due',
+          subject: 'Reminder: Invoice {{invoice_number}} due soon',
+          body: `Dear {{client_name}},
+
+This is a friendly reminder that invoice {{invoice_number}} for {{invoice_amount}} is due on {{due_date}}.
+
+Please ensure payment is made by the due date to avoid any late fees.
+
+If you have already made the payment, please disregard this message.
+
+Thank you for your business!
+
+Best regards,
+{{company_name}}`
+        },
+        {
+          id: 2,
+          name: 'On Due Date',
+          description: 'Sent on the day the invoice is due',
+          subject: 'Payment Due Today: Invoice {{invoice_number}}',
+          body: `Dear {{client_name}},
+
+This is a reminder that invoice {{invoice_number}} for {{invoice_amount}} is due today ({{due_date}}).
+
+Please process the payment at your earliest convenience.
+
+If you have any questions or concerns, please don't hesitate to contact us.
+
+Best regards,
+{{company_name}}`
+        },
+        {
+          id: 3,
+          name: 'After Due Date',
+          description: 'Sent after the invoice is overdue',
+          subject: 'Overdue Payment: Invoice {{invoice_number}}',
+          body: `Dear {{client_name}},
+
+We noticed that invoice {{invoice_number}} for {{invoice_amount}} is now {{days_overdue}} days overdue (due date was {{due_date}}).
+
+Please make the payment as soon as possible to avoid any further action.
+
+If there are any issues preventing payment, please contact us immediately so we can work together to resolve them.
+
+Thank you for your prompt attention to this matter.
+
+Best regards,
+{{company_name}}`
+        }
+      ]
+      isLoading.value = false
+    }, 1000)
+  } catch (error) {
+    console.error('Failed to load templates:', error)
+    isLoading.value = false
+  }
+})
 </script>
