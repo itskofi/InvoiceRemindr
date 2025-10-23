@@ -30,6 +30,9 @@ class User extends Authenticatable
         'smtp_username',
         'smtp_password',
         'smtp_encryption',
+        'smtp_from_address',
+        'smtp_from_name',
+        'company_name',
     ];
 
     /**

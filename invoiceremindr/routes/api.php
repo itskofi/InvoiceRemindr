@@ -54,11 +54,24 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('email-templates', \App\Http\Controllers\Api\EmailTemplateController::class);
     Route::post('/email-templates/preview', [\App\Http\Controllers\Api\EmailTemplateController::class, 'preview']);
 
-    // SMTP settings routes
-    Route::prefix('settings/smtp')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Api\SmtpSettingsController::class, 'index']);
-        Route::put('/', [\App\Http\Controllers\Api\SmtpSettingsController::class, 'update']);
-        Route::post('/test', [\App\Http\Controllers\Api\SmtpSettingsController::class, 'test']);
+    // User settings routes
+    Route::prefix('settings')->group(function () {
+        // Profile
+        Route::get('/profile', [\App\Http\Controllers\Api\UserSettingsController::class, 'profile']);
+        Route::put('/profile', [\App\Http\Controllers\Api\UserSettingsController::class, 'updateProfile']);
+        
+        // Password
+        Route::put('/password', [\App\Http\Controllers\Api\UserSettingsController::class, 'updatePassword']);
+        
+        // Company
+        Route::put('/company', [\App\Http\Controllers\Api\UserSettingsController::class, 'updateCompany']);
+        
+        // SMTP
+        Route::prefix('smtp')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Api\SmtpSettingsController::class, 'index']);
+            Route::put('/', [\App\Http\Controllers\Api\SmtpSettingsController::class, 'update']);
+            Route::post('/test', [\App\Http\Controllers\Api\SmtpSettingsController::class, 'test']);
+        });
     });
 
     // Audit logs routes

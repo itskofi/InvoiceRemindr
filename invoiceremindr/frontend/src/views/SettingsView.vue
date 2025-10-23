@@ -244,33 +244,6 @@
                   placeholder="••••••••"
                 />
               </div>
-
-              <div class="sm:col-span-2">
-                <label for="smtp_from_address" class="block text-sm font-medium text-gray-700">
-                  From Address <span class="text-red-500">*</span>
-                </label>
-                <input
-                  id="smtp_from_address"
-                  v-model="smtpForm.smtp_from_address"
-                  type="email"
-                  required
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  placeholder="noreply@example.com"
-                />
-              </div>
-
-              <div class="sm:col-span-2">
-                <label for="smtp_from_name" class="block text-sm font-medium text-gray-700">
-                  From Name
-                </label>
-                <input
-                  id="smtp_from_name"
-                  v-model="smtpForm.smtp_from_name"
-                  type="text"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  placeholder="Your Company Name"
-                />
-              </div>
             </div>
 
             <div class="flex items-center justify-between pt-4 border-t border-gray-200">
@@ -304,17 +277,47 @@
           </div>
           
           <form @submit.prevent="saveCompany" class="px-6 py-5 space-y-6">
-            <div>
-              <label for="company_name" class="block text-sm font-medium text-gray-700">
-                Company Name
-              </label>
-              <input
-                id="company_name"
-                v-model="companyForm.company_name"
-                type="text"
-                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                placeholder="Your Company Name"
-              />
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="company_name" class="block text-sm font-medium text-gray-700">
+                  Company Name
+                </label>
+                <input
+                  id="company_name"
+                  v-model="companyForm.company_name"
+                  type="text"
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  placeholder="Your Company Name"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="company_from_address" class="block text-sm font-medium text-gray-700">
+                  Email From Address
+                </label>
+                <input
+                  id="company_from_address"
+                  v-model="companyForm.smtp_from_address"
+                  type="email"
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  placeholder="noreply@example.com"
+                />
+                <p class="mt-1 text-xs text-gray-500">This will be used as the sender address for all emails</p>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="company_from_name" class="block text-sm font-medium text-gray-700">
+                  Email From Name
+                </label>
+                <input
+                  id="company_from_name"
+                  v-model="companyForm.smtp_from_name"
+                  type="text"
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  placeholder="Your Company Name"
+                />
+                <p class="mt-1 text-xs text-gray-500">This will be displayed as the sender name in emails</p>
+              </div>
             </div>
 
             <div class="flex justify-end">
@@ -343,6 +346,19 @@
           </div>
         </div>
       </div>
+
+      <div v-if="errorMessage" class="rounded-md bg-red-50 p-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <p class="text-sm font-medium text-red-800">{{ errorMessage }}</p>
+          </div>
+        </div>
+      </div>
     </div>
   </AppLayout>
 </template>
@@ -350,6 +366,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import AppLayout from '@/components/AppLayout.vue'
+import settingsApi from '@/services/settings'
 
 const isLoading = ref(true)
 const isSavingProfile = ref(false)
@@ -358,6 +375,7 @@ const isSavingSmtp = ref(false)
 const isTestingSmtp = ref(false)
 const isSavingCompany = ref(false)
 const successMessage = ref('')
+const errorMessage = ref('')
 
 const profileForm = reactive({
   name: '',
@@ -377,32 +395,45 @@ const smtpForm = reactive({
   smtp_port: 587,
   smtp_encryption: 'tls',
   smtp_username: '',
-  smtp_password: '',
+  smtp_password: ''
+})
+
+const companyForm = reactive({
+  company_name: '',
   smtp_from_address: '',
   smtp_from_name: ''
 })
 
-const companyForm = reactive({
-  company_name: ''
-})
-
 const showSuccess = (message) => {
   successMessage.value = message
+  errorMessage.value = ''
   setTimeout(() => {
     successMessage.value = ''
+  }, 5000)
+}
+
+const showError = (message) => {
+  errorMessage.value = message
+  successMessage.value = ''
+  setTimeout(() => {
+    errorMessage.value = ''
   }, 5000)
 }
 
 const saveProfile = async () => {
   isSavingProfile.value = true
   try {
-    // TODO: Implement API call
-    console.log('Saving profile:', profileForm)
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    showSuccess('Profile updated successfully!')
+    const response = await settingsApi.updateProfile({
+      name: profileForm.name,
+      email: profileForm.email,
+      timezone: profileForm.timezone,
+      language: profileForm.language
+    })
+    showSuccess(response.data.message)
   } catch (error) {
     console.error('Failed to save profile:', error)
-    alert('Failed to save profile')
+    const message = error.response?.data?.message || 'Failed to save profile'
+    showError(message)
   } finally {
     isSavingProfile.value = false
   }
@@ -410,25 +441,28 @@ const saveProfile = async () => {
 
 const changePassword = async () => {
   if (passwordForm.new_password !== passwordForm.new_password_confirmation) {
-    alert('New passwords do not match')
+    showError('New passwords do not match')
     return
   }
 
   isSavingPassword.value = true
   try {
-    // TODO: Implement API call
-    console.log('Changing password')
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    const response = await settingsApi.updatePassword({
+      current_password: passwordForm.current_password,
+      new_password: passwordForm.new_password,
+      new_password_confirmation: passwordForm.new_password_confirmation
+    })
     
     // Clear form
     passwordForm.current_password = ''
     passwordForm.new_password = ''
     passwordForm.new_password_confirmation = ''
     
-    showSuccess('Password changed successfully!')
+    showSuccess(response.data.message)
   } catch (error) {
     console.error('Failed to change password:', error)
-    alert('Failed to change password')
+    const message = error.response?.data?.message || error.response?.data?.errors?.current_password?.[0] || 'Failed to change password'
+    showError(message)
   } finally {
     isSavingPassword.value = false
   }
@@ -437,13 +471,20 @@ const changePassword = async () => {
 const testSmtp = async () => {
   isTestingSmtp.value = true
   try {
-    // TODO: Implement API call
-    console.log('Testing SMTP connection')
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    alert('SMTP connection successful!')
+    const response = await settingsApi.testSmtpConnection({
+      smtp_host: smtpForm.smtp_host,
+      smtp_port: smtpForm.smtp_port,
+      smtp_username: smtpForm.smtp_username,
+      smtp_password: smtpForm.smtp_password,
+      smtp_encryption: smtpForm.smtp_encryption,
+      smtp_from_address: companyForm.smtp_from_address,
+      smtp_from_name: companyForm.smtp_from_name
+    })
+    showSuccess(response.data.message)
   } catch (error) {
     console.error('SMTP test failed:', error)
-    alert('SMTP connection failed. Please check your settings.')
+    const message = error.response?.data?.message || 'SMTP connection failed. Please check your settings.'
+    showError(message)
   } finally {
     isTestingSmtp.value = false
   }
@@ -452,13 +493,20 @@ const testSmtp = async () => {
 const saveSmtp = async () => {
   isSavingSmtp.value = true
   try {
-    // TODO: Implement API call
-    console.log('Saving SMTP settings:', smtpForm)
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    showSuccess('SMTP settings saved successfully!')
+    const response = await settingsApi.updateSmtpSettings({
+      smtp_host: smtpForm.smtp_host,
+      smtp_port: smtpForm.smtp_port,
+      smtp_username: smtpForm.smtp_username,
+      smtp_password: smtpForm.smtp_password,
+      smtp_encryption: smtpForm.smtp_encryption,
+      smtp_from_address: companyForm.smtp_from_address,
+      smtp_from_name: companyForm.smtp_from_name
+    })
+    showSuccess(response.data.message)
   } catch (error) {
     console.error('Failed to save SMTP settings:', error)
-    alert('Failed to save SMTP settings')
+    const message = error.response?.data?.message || 'Failed to save SMTP settings'
+    showError(message)
   } finally {
     isSavingSmtp.value = false
   }
@@ -467,41 +515,54 @@ const saveSmtp = async () => {
 const saveCompany = async () => {
   isSavingCompany.value = true
   try {
-    // TODO: Implement API call
-    console.log('Saving company info:', companyForm)
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    showSuccess('Company information saved successfully!')
+    const response = await settingsApi.updateCompany({
+      company_name: companyForm.company_name,
+      smtp_from_address: companyForm.smtp_from_address,
+      smtp_from_name: companyForm.smtp_from_name
+    })
+    showSuccess(response.data.message)
   } catch (error) {
     console.error('Failed to save company info:', error)
-    alert('Failed to save company information')
+    const message = error.response?.data?.message || 'Failed to save company information'
+    showError(message)
   } finally {
     isSavingCompany.value = false
   }
 }
 
 onMounted(async () => {
+  isLoading.value = true
   try {
-    // TODO: Fetch settings from API
-    setTimeout(() => {
-      profileForm.name = 'John Doe'
-      profileForm.email = 'john@example.com'
-      profileForm.timezone = 'Europe/Berlin'
-      profileForm.language = 'en'
-      
-      smtpForm.smtp_host = 'smtp.example.com'
-      smtpForm.smtp_port = 587
-      smtpForm.smtp_encryption = 'tls'
-      smtpForm.smtp_username = 'user@example.com'
-      smtpForm.smtp_password = '••••••••'
-      smtpForm.smtp_from_address = 'noreply@example.com'
-      smtpForm.smtp_from_name = 'InvoiceRemindr'
-      
-      companyForm.company_name = 'Your Company'
-      
-      isLoading.value = false
-    }, 1000)
+    // Fetch profile and SMTP settings
+    const [profileResponse, smtpResponse] = await Promise.all([
+      settingsApi.getProfile(),
+      settingsApi.getSmtpSettings()
+    ])
+    
+    // Populate profile form
+    const profile = profileResponse.data
+    profileForm.name = profile.name || ''
+    profileForm.email = profile.email || ''
+    profileForm.timezone = profile.timezone || 'UTC'
+    profileForm.language = profile.language || 'en'
+    
+    // Populate SMTP form
+    const smtp = smtpResponse.data
+    smtpForm.smtp_host = smtp.smtp_host || ''
+    smtpForm.smtp_port = smtp.smtp_port || 587
+    smtpForm.smtp_encryption = smtp.smtp_encryption || 'tls'
+    smtpForm.smtp_username = smtp.smtp_username || ''
+    smtpForm.smtp_password = ''
+    
+    // Populate company form (from both profile and smtp response)
+    companyForm.company_name = profile.company_name || ''
+    companyForm.smtp_from_address = profile.smtp_from_address || smtp.smtp_from_address || ''
+    companyForm.smtp_from_name = profile.smtp_from_name || smtp.smtp_from_name || ''
+    
   } catch (error) {
     console.error('Failed to load settings:', error)
+    showError('Failed to load settings')
+  } finally {
     isLoading.value = false
   }
 })

@@ -21,6 +21,8 @@ class SmtpSettingsController extends Controller
             'smtp_port' => $user->smtp_port,
             'smtp_username' => $user->smtp_username,
             'smtp_encryption' => $user->smtp_encryption,
+            'smtp_from_address' => $user->smtp_from_address,
+            'smtp_from_name' => $user->smtp_from_name,
             // Don't return password for security
         ]);
     }
@@ -35,7 +37,9 @@ class SmtpSettingsController extends Controller
             'smtp_port' => 'required|integer|min:1|max:65535',
             'smtp_username' => 'required|string|max:255',
             'smtp_password' => 'required|string',
-            'smtp_encryption' => 'required|string|in:tls,ssl',
+            'smtp_encryption' => 'required|string|in:tls,ssl,',
+            'smtp_from_address' => 'required|email|max:255',
+            'smtp_from_name' => 'nullable|string|max:255',
         ]);
 
         $user = $request->user();
@@ -45,6 +49,8 @@ class SmtpSettingsController extends Controller
             'smtp_username' => $request->smtp_username,
             'smtp_password' => $request->smtp_password,
             'smtp_encryption' => $request->smtp_encryption,
+            'smtp_from_address' => $request->smtp_from_address,
+            'smtp_from_name' => $request->smtp_from_name,
         ]);
 
         return response()->json([
@@ -53,6 +59,8 @@ class SmtpSettingsController extends Controller
             'smtp_port' => $user->smtp_port,
             'smtp_username' => $user->smtp_username,
             'smtp_encryption' => $user->smtp_encryption,
+            'smtp_from_address' => $user->smtp_from_address,
+            'smtp_from_name' => $user->smtp_from_name,
         ]);
     }
 
@@ -66,7 +74,9 @@ class SmtpSettingsController extends Controller
             'smtp_port' => 'required|integer|min:1|max:65535',
             'smtp_username' => 'required|string|max:255',
             'smtp_password' => 'required|string',
-            'smtp_encryption' => 'required|string|in:tls,ssl',
+            'smtp_encryption' => 'required|string|in:tls,ssl,',
+            'smtp_from_address' => 'required|email|max:255',
+            'smtp_from_name' => 'nullable|string|max:255',
         ]);
 
         try {
@@ -85,6 +95,7 @@ class SmtpSettingsController extends Controller
             // Send test email
             Mail::raw('This is a test email from InvoiceRemindr.', function ($message) use ($request) {
                 $message->to($request->user()->email)
+                        ->from($request->smtp_from_address, $request->smtp_from_name ?? 'InvoiceRemindr')
                         ->subject('InvoiceRemindr SMTP Test');
             });
 
