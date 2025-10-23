@@ -22,7 +22,7 @@ class AuthTest extends TestCase
             'language' => 'en',
         ];
 
-        $response = $this->postJson('/api/register', $userData);
+        $response = $this->postJson('/api/auth/register', $userData);
 
         $response->assertStatus(201)
                 ->assertJsonStructure([
@@ -55,7 +55,7 @@ class AuthTest extends TestCase
             'password' => 'password123',
         ];
 
-        $response = $this->postJson('/api/login', $loginData);
+        $response = $this->postJson('/api/auth/login', $loginData);
 
         $response->assertStatus(200)
                 ->assertJsonStructure([
@@ -77,7 +77,7 @@ class AuthTest extends TestCase
             'password' => 'wrongpassword',
         ];
 
-        $response = $this->postJson('/api/login', $loginData);
+        $response = $this->postJson('/api/auth/login', $loginData);
 
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['email']);
@@ -90,7 +90,7 @@ class AuthTest extends TestCase
 
         $response = $this->withHeaders([
             'Authorization' => 'Bearer ' . $token,
-        ])->postJson('/api/logout');
+        ])->postJson('/api/auth/logout');
 
         $response->assertStatus(200)
                 ->assertJson(['message' => 'Successfully logged out']);
@@ -107,7 +107,7 @@ class AuthTest extends TestCase
 
         $response = $this->withHeaders([
             'Authorization' => 'Bearer ' . $token,
-        ])->getJson('/api/user');
+        ])->getJson('/api/auth/user');
 
         $response->assertStatus(200)
                 ->assertJson([
@@ -128,7 +128,7 @@ class AuthTest extends TestCase
             'language' => 'en',
         ];
 
-        $response = $this->postJson('/api/register', $userData);
+        $response = $this->postJson('/api/auth/register', $userData);
 
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['email']);
@@ -145,7 +145,7 @@ class AuthTest extends TestCase
             'language' => 'en',
         ];
 
-        $response = $this->postJson('/api/register', $userData);
+        $response = $this->postJson('/api/auth/register', $userData);
 
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['password']);
@@ -164,7 +164,7 @@ class AuthTest extends TestCase
             'language' => 'en',
         ];
 
-        $response = $this->postJson('/api/register', $userData);
+        $response = $this->postJson('/api/auth/register', $userData);
 
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['email']);
@@ -181,7 +181,7 @@ class AuthTest extends TestCase
             'language' => 'invalid',
         ];
 
-        $response = $this->postJson('/api/register', $userData);
+        $response = $this->postJson('/api/auth/register', $userData);
 
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['language']);
