@@ -54,7 +54,7 @@ class InvoiceController extends Controller
             'invoice_number' => 'required|string|max:255|unique:invoices,invoice_number,NULL,id,user_id,' . $request->user()->id,
             'invoice_date' => 'required|date',
             'due_date' => 'required|date|after:invoice_date',
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|min:0|max:999999999.99',
             'currency' => 'required|string|size:3',
         ]);
 
@@ -100,7 +100,7 @@ class InvoiceController extends Controller
             'invoice_number' => 'required|string|max:255|unique:invoices,invoice_number,' . $invoice->id . ',id,user_id,' . $request->user()->id,
             'invoice_date' => 'required|date',
             'due_date' => 'required|date|after:invoice_date',
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|min:0|max:999999999.99',
             'currency' => 'required|string|size:3',
         ]);
 

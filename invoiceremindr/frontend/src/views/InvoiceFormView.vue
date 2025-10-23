@@ -122,6 +122,7 @@
                     type="number"
                     step="0.01"
                     min="0"
+                    max="999999999.99"
                     required
                     class="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 pr-12 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                     placeholder="0.00"
@@ -130,6 +131,7 @@
                     <span class="text-gray-500 sm:text-sm">{{ form.currency }}</span>
                   </div>
                 </div>
+                <p class="mt-1 text-xs text-gray-500">Maximum: 999,999,999.99</p>
                 <p v-if="errors.amount" class="mt-1 text-sm text-red-600">{{ errors.amount }}</p>
               </div>
 
@@ -284,10 +286,17 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useInvoiceStore } from '@/stores/invoices'
+import { useClientStore } from '@/stores/clients'
+import { useReminderScheduleStore } from '@/stores/reminderSchedules'
 import AppLayout from '@/components/AppLayout.vue'
 
 const route = useRoute()
 const router = useRouter()
+
+const invoiceStore = useInvoiceStore()
+const clientStore = useClientStore()
+const reminderScheduleStore = useReminderScheduleStore()
 
 const isEdit = ref(false)
 const isSubmitting = ref(false)
@@ -317,15 +326,31 @@ const handleSubmit = async () => {
   errors.value = {}
 
   try {
-    // TODO: Implement API call
-    if (isEdit.value) {
-      console.log('Updating invoice:', form.value)
-    } else {
-      console.log('Creating invoice:', form.value)
+    // Prepare the data for submission
+    const invoiceData = {
+      client_id: form.value.client_id,
+      invoice_number: form.value.invoice_number,
+      invoice_date: form.value.invoice_date,
+      due_date: form.value.due_date,
+      amount: parseFloat(form.value.amount),
+      currency: form.value.currency,
+      description: form.value.description,
+      reminder_schedule_id: form.value.reminder_schedule_id || null,
     }
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000))
+
+    // Add is_paid and paid_date only for edit mode
+    if (isEdit.value) {
+      invoiceData.is_paid = form.value.is_paid
+      if (form.value.is_paid && form.value.paid_date) {
+        invoiceData.paid_at = form.value.paid_date
+      }
+    }
+
+    if (isEdit.value) {
+      await invoiceStore.updateInvoice(route.params.id, invoiceData)
+    } else {
+      await invoiceStore.createInvoice(invoiceData)
+    }
     
     // Redirect to invoices list
     router.push('/invoices')
@@ -346,23 +371,16 @@ onMounted(async () => {
   
   // Load clients
   try {
-    // TODO: Fetch from API
-    clients.value = [
-      { id: 1, name: 'John Doe', email: 'john@example.com' },
-      { id: 2, name: 'Jane Smith', email: 'jane@example.com' }
-    ]
+    await clientStore.fetchClients(1, null)
+    clients.value = clientStore.clients
   } catch (error) {
     console.error('Failed to load clients:', error)
   }
 
   // Load reminder schedules
   try {
-    // TODO: Fetch from API
-    reminderSchedules.value = [
-      { id: 1, name: 'Standard (7 days before, on due date, 7 days after)' },
-      { id: 2, name: 'Aggressive (3 days before, daily after due date)' },
-      { id: 3, name: 'Gentle (on due date only)' }
-    ]
+    await reminderScheduleStore.fetchSchedules()
+    reminderSchedules.value = reminderScheduleStore.schedules
   } catch (error) {
     console.error('Failed to load reminder schedules:', error)
   }
@@ -371,22 +389,20 @@ onMounted(async () => {
     isEdit.value = true
     
     try {
-      // TODO: Fetch invoice data from API
-      setTimeout(() => {
-        form.value = {
-          client_id: 1,
-          invoice_number: 'INV-2024-001',
-          invoice_date: '2024-01-15',
-          due_date: '2024-02-15',
-          amount: 1500.00,
-          currency: 'EUR',
-          description: 'Web development services',
-          is_paid: false,
-          paid_date: null,
-          reminder_schedule_id: 1,
-          reminders_enabled: true
-        }
-      }, 500)
+      const invoice = await invoiceStore.fetchInvoice(invoiceId)
+      form.value = {
+        client_id: invoice.client_id,
+        invoice_number: invoice.invoice_number,
+        invoice_date: invoice.invoice_date,
+        due_date: invoice.due_date,
+        amount: invoice.amount,
+        currency: invoice.currency,
+        description: invoice.description || '',
+        is_paid: invoice.is_paid,
+        paid_date: invoice.paid_at ? invoice.paid_at.split('T')[0] : null,
+        reminder_schedule_id: invoice.reminder_schedule_id,
+        reminders_enabled: invoice.reminders_enabled !== false
+      }
     } catch (error) {
       console.error('Failed to load invoice:', error)
       formError.value = 'Failed to load invoice data'
