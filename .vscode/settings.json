@@ -1,0 +1,9 @@
+{
+    "php.validate.executablePath": "/usr/bin/php",
+    "php.debug.executablePath": "/usr/bin/php",
+    "php.suggest.basic": false,
+    "[php]": {
+        "editor.defaultFormatter": null,
+        "editor.formatOnSave": false
+    }
+}
