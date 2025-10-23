@@ -237,13 +237,13 @@ const formatCurrency = (amount, currency) => {
 
 const applyFilters = () => {
   invoiceStore.setFilters(filters.value)
-  invoiceStore.fetchInvoices()
+  invoiceStore.fetchInvoices(1, filters.value)
 }
 
 const markAsPaid = async (id) => {
   if (confirm('Mark this invoice as paid?')) {
     try {
-      await invoiceStore.markPaid(id)
+      await invoiceStore.markInvoiceAsPaid(id)
     } catch (error) {
       alert('Failed to mark invoice as paid')
     }

@@ -32,9 +32,9 @@ class InvoiceController extends Controller
         if ($request->has('search')) {
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
-                $q->where('invoice_number', 'like', "%{$search}%")
+                $q->where('invoice_number', 'ILIKE', "%{$search}%")
                   ->orWhereHas('client', function ($q) use ($search) {
-                      $q->where('name', 'like', "%{$search}%");
+                      $q->where('name', 'ILIKE', "%{$search}%");
                   });
             });
         }
