@@ -227,7 +227,7 @@ class EmailJobTest extends TestCase
 
         $this->assertDatabaseHas('invoice_reminders_sent', [
             'invoice_id' => $invoice->id,
-            'subject' => 'Custom Subject: INV-2024-001',
+            'subject' => 'Custom Subject: ' . $invoice->invoice_number,
             'body' => 'Custom body for ' . $client->name,
         ]);
     }
@@ -262,7 +262,7 @@ class EmailJobTest extends TestCase
 
         $this->assertDatabaseHas('invoice_reminders_sent', [
             'invoice_id' => $invoice->id,
-            'subject' => 'System Subject: INV-2024-001',
+            'subject' => 'System Subject: ' . $invoice->invoice_number,
             'body' => 'System body for ' . $client->name,
         ]);
     }
