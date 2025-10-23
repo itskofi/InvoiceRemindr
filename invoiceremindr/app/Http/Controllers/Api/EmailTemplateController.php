@@ -6,22 +6,49 @@ use App\Http\Controllers\Controller;
 use App\Models\EmailTemplate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class EmailTemplateController extends Controller
 {
+    use AuthorizesRequests;
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        $query = $request->user()->emailTemplates();
+        $language = $request->get('language', $request->user()->language ?? 'en');
 
-        if ($request->has('language')) {
-            $query->where('language', $request->get('language'));
+        // Get user's own templates
+        $userTemplates = $request->user()->emailTemplates()
+            ->where('language', $language)
+            ->get()
+            ->keyBy('template_type');
+
+        // Get all template types that should exist
+        $requiredTypes = ['before_due', 'on_due', 'overdue'];
+        
+        // Find missing template types
+        $missingTypes = array_diff($requiredTypes, $userTemplates->keys()->toArray());
+
+        // If user is missing templates, get system defaults for missing types
+        if (!empty($missingTypes)) {
+            $defaultTemplates = EmailTemplate::whereNull('user_id')
+                ->where('language', $language)
+                ->whereIn('template_type', $missingTypes)
+                ->get();
+            
+            // Merge user templates with defaults
+            $templates = $userTemplates->merge($defaultTemplates->keyBy('template_type'));
+        } else {
+            $templates = $userTemplates;
         }
 
-        $templates = $query->orderBy('template_type')->paginate(15);
-        return response()->json($templates);
+        // Sort by template_type
+        $templates = $templates->sortBy('template_type')->values();
+
+        return response()->json([
+            'data' => $templates
+        ]);
     }
 
     /**
@@ -55,16 +82,42 @@ class EmailTemplateController extends Controller
      */
     public function update(Request $request, EmailTemplate $emailTemplate)
     {
-        $this->authorize('update', $emailTemplate);
-
         $request->validate([
-            'language' => 'required|string|in:en,de',
-            'template_type' => 'required|string|in:before_due,on_due,overdue',
             'subject' => 'required|string|max:255',
             'body' => 'required|string',
         ]);
 
-        $emailTemplate->update($request->all());
+        // If this is a system default template (user_id is null), create a copy for the user
+        if ($emailTemplate->user_id === null) {
+            // Check if user already has this template type
+            $existingUserTemplate = $request->user()->emailTemplates()
+                ->where('language', $emailTemplate->language)
+                ->where('template_type', $emailTemplate->template_type)
+                ->first();
+
+            if ($existingUserTemplate) {
+                // Update existing user template
+                $existingUserTemplate->update($request->only(['subject', 'body']));
+                return response()->json($existingUserTemplate);
+            } else {
+                // Create new user template based on default
+                $userTemplate = $request->user()->emailTemplates()->create([
+                    'language' => $emailTemplate->language,
+                    'template_type' => $emailTemplate->template_type,
+                    'subject' => $request->subject,
+                    'body' => $request->body,
+                ]);
+                return response()->json($userTemplate);
+            }
+        }
+
+        // Otherwise, check if user owns this template
+        if ($emailTemplate->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        // Update user's own template
+        $emailTemplate->update($request->only(['subject', 'body']));
 
         return response()->json($emailTemplate);
     }
@@ -106,8 +159,9 @@ class EmailTemplateController extends Controller
 
         // Replace placeholders
         foreach ($sampleData as $key => $value) {
-            $subject = str_replace("{{$key}}", $value, $subject);
-            $body = str_replace("{{$key}}", $value, $body);
+            $placeholder = '{{' . $key . '}}';
+            $subject = str_replace($placeholder, $value, $subject);
+            $body = str_replace($placeholder, $value, $body);
         }
 
         return response()->json([

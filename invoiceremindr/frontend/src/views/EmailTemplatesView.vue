@@ -21,7 +21,7 @@
             <h3 class="text-sm font-medium text-blue-800">Available Placeholders</h3>
             <div class="mt-2 text-sm text-blue-700">
               <p class="mb-1">Use these placeholders in your templates:</p>
-              <div class="grid grid-cols-2 gap-2 mt-2">
+              <div class="grid grid-cols-2 gap-2 mt-2" v-pre>
                 <code class="bg-blue-100 px-2 py-1 rounded text-xs">{{client_name}}</code>
                 <code class="bg-blue-100 px-2 py-1 rounded text-xs">{{invoice_number}}</code>
                 <code class="bg-blue-100 px-2 py-1 rounded text-xs">{{invoice_amount}}</code>
@@ -115,7 +115,7 @@
                   class="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono text-xs"
                   placeholder="Dear {{client_name}}..."
                 ></textarea>
-                <p class="mt-1 text-xs text-gray-500">Use placeholders like {{client_name}}, {{invoice_number}}, etc.</p>
+                <p class="mt-1 text-xs text-gray-500" v-pre>Use placeholders like {{client_name}}, {{invoice_number}}, etc.</p>
               </div>
               <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
                 <button
@@ -198,6 +198,11 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import AppLayout from '@/components/AppLayout.vue'
+import { useEmailTemplateStore } from '@/stores/emailTemplates'
+import { useAuthStore } from '@/stores/auth'
+
+const emailTemplateStore = useEmailTemplateStore()
+const authStore = useAuthStore()
 
 const templates = ref([])
 const isLoading = ref(true)
@@ -228,53 +233,68 @@ const cancelEdit = () => {
 const saveTemplate = async (templateId) => {
   isSaving.value = true
   try {
-    // TODO: Implement API call
-    console.log('Saving template:', templateId, editForms[templateId])
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    // Update template via API
+    const updatedTemplate = await emailTemplateStore.updateTemplate(templateId, editForms[templateId])
     
     // Update local data
     const template = templates.value.find(t => t.id === templateId)
     if (template) {
-      template.subject = editForms[templateId].subject
-      template.body = editForms[templateId].body
+      template.subject = updatedTemplate.subject
+      template.body = updatedTemplate.body
     }
     
     editingId.value = null
-    alert('Template saved successfully!')
   } catch (error) {
     console.error('Failed to save template:', error)
-    alert('Failed to save template')
+    const errorMessage = error.response?.data?.message || 'Failed to save template'
+    alert(errorMessage)
   } finally {
     isSaving.value = false
   }
 }
 
-const previewTemplate = (templateId) => {
-  const formData = editForms[templateId]
-  
-  // Sample data for preview
-  const sampleData = {
-    client_name: 'John Doe',
-    invoice_number: 'INV-2024-001',
-    invoice_amount: '$1,500.00',
-    due_date: 'February 15, 2024',
-    company_name: 'Your Company Name',
-    days_overdue: '5'
+const previewTemplate = async (templateId) => {
+  try {
+    const formData = editForms[templateId]
+    const template = templates.value.find(t => t.id === templateId)
+    
+    // Call the preview API endpoint
+    const preview = await emailTemplateStore.previewTemplate({
+      language: template?.language || 'en',
+      template_type: template?.template_type || 'before_due',
+      subject: formData.subject,
+      body: formData.body
+    })
+    
+    previewData.value = preview
+  } catch (error) {
+    console.error('Failed to preview template:', error)
+    
+    // Fallback to local preview if API fails
+    const formData = editForms[templateId]
+    
+    // Sample data for preview
+    const sampleData = {
+      client_name: 'John Doe',
+      invoice_number: 'INV-2024-001',
+      invoice_amount: '$1,500.00',
+      due_date: 'February 15, 2024',
+      company_name: 'Your Company Name',
+      days_overdue: '5'
+    }
+    
+    let subject = formData.subject
+    let body = formData.body
+    
+    // Replace placeholders
+    Object.keys(sampleData).forEach(key => {
+      const placeholder = `{{${key}}}`
+      subject = subject.replace(new RegExp(placeholder, 'g'), sampleData[key])
+      body = body.replace(new RegExp(placeholder, 'g'), sampleData[key])
+    })
+    
+    previewData.value = { subject, body }
   }
-  
-  let subject = formData.subject
-  let body = formData.body
-  
-  // Replace placeholders
-  Object.keys(sampleData).forEach(key => {
-    const placeholder = `{{${key}}}`
-    subject = subject.replace(new RegExp(placeholder, 'g'), sampleData[key])
-    body = body.replace(new RegExp(placeholder, 'g'), sampleData[key])
-  })
-  
-  previewData.value = { subject, body }
 }
 
 const closePreview = () => {
@@ -282,68 +302,51 @@ const closePreview = () => {
 }
 
 onMounted(async () => {
+  isLoading.value = true
   try {
-    // TODO: Fetch templates from API
-    // Simulating API response
-    setTimeout(() => {
-      templates.value = [
-        {
-          id: 1,
-          name: 'Before Due Date',
-          description: 'Sent before the invoice is due',
-          subject: 'Reminder: Invoice {{invoice_number}} due soon',
-          body: `Dear {{client_name}},
+    // Ensure user is loaded
+    if (!authStore.user) {
+      await authStore.fetchUser()
+    }
 
-This is a friendly reminder that invoice {{invoice_number}} for {{invoice_amount}} is due on {{due_date}}.
-
-Please ensure payment is made by the due date to avoid any late fees.
-
-If you have already made the payment, please disregard this message.
-
-Thank you for your business!
-
-Best regards,
-{{company_name}}`
-        },
-        {
-          id: 2,
-          name: 'On Due Date',
-          description: 'Sent on the day the invoice is due',
-          subject: 'Payment Due Today: Invoice {{invoice_number}}',
-          body: `Dear {{client_name}},
-
-This is a reminder that invoice {{invoice_number}} for {{invoice_amount}} is due today ({{due_date}}).
-
-Please process the payment at your earliest convenience.
-
-If you have any questions or concerns, please don't hesitate to contact us.
-
-Best regards,
-{{company_name}}`
-        },
-        {
-          id: 3,
-          name: 'After Due Date',
-          description: 'Sent after the invoice is overdue',
-          subject: 'Overdue Payment: Invoice {{invoice_number}}',
-          body: `Dear {{client_name}},
-
-We noticed that invoice {{invoice_number}} for {{invoice_amount}} is now {{days_overdue}} days overdue (due date was {{due_date}}).
-
-Please make the payment as soon as possible to avoid any further action.
-
-If there are any issues preventing payment, please contact us immediately so we can work together to resolve them.
-
-Thank you for your prompt attention to this matter.
-
-Best regards,
-{{company_name}}`
-        }
-      ]
-      isLoading.value = false
-    }, 1000)
+    // Get user's language preference (default to 'en' if not set)
+    const userLanguage = authStore.user?.language || 'en'
+    
+    // Fetch templates from API
+    await emailTemplateStore.fetchTemplates(userLanguage)
+    
+    templates.value = emailTemplateStore.templates
+    
+    // Map template types to friendly names and descriptions
+    const templateTypeMap = {
+      'before_due': {
+        name: 'Before Due Date',
+        description: 'Sent before the invoice is due'
+      },
+      'on_due': {
+        name: 'On Due Date',
+        description: 'Sent on the day the invoice is due'
+      },
+      'overdue': {
+        name: 'After Due Date',
+        description: 'Sent after the invoice is overdue'
+      }
+    }
+    
+    // Enhance templates with friendly names and set language if missing
+    templates.value = templates.value.map(template => {
+      const enhancedTemplate = {
+        ...template,
+        language: template.language || userLanguage,
+        name: templateTypeMap[template.template_type]?.name || template.template_type,
+        description: templateTypeMap[template.template_type]?.description || ''
+      }
+      return enhancedTemplate
+    })
   } catch (error) {
     console.error('Failed to load templates:', error)
+    alert('Failed to load email templates. Please try again.')
+  } finally {
     isLoading.value = false
   }
 })

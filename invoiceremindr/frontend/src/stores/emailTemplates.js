@@ -103,11 +103,11 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
       }
     },
 
-    async previewTemplate(id, data) {
+    async previewTemplate(data) {
       this.loading = true
       this.error = null
       try {
-        const response = await emailTemplateService.previewTemplate(id, data)
+        const response = await emailTemplateService.previewTemplate(data)
         return response.data
       } catch (error) {
         this.error = error.message || 'Failed to preview template'
