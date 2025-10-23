@@ -2,9 +2,9 @@ import api from './api'
 
 const emailTemplateService = {
   fetchTemplates(language = null) {
-    let url = '/email-templates'
+    let url = '/email-templates?language='
     if (language) {
-      url += `?language=${language}`
+      url += language
     }
     return api.get(url)
   },
@@ -25,8 +25,8 @@ const emailTemplateService = {
     return api.delete(`/email-templates/${id}`)
   },
 
-  previewTemplate(id, data) {
-    return api.post(`/email-templates/${id}/preview`, data)
+  previewTemplate(data) {
+    return api.post('/email-templates/preview', data)
   }
 }
 

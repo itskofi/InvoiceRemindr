@@ -54,7 +54,7 @@ export const useSmtpSettingsStore = defineStore('smtpSettings', {
       this.error = null
       this.testResult = null
       try {
-        const response = await smtpService.testConnection(settings)
+        const response = await smtpService.testSettings(settings)
         this.testResult = response.data
         return response.data
       } catch (error) {

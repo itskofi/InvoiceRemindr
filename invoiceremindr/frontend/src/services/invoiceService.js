@@ -2,9 +2,9 @@ import api from './api'
 
 const invoiceService = {
   async fetchInvoices(page = 1, filters = {}) {
-    let query = `page=${page}&`
-    if (filters.is_paid !== undefined) query += `is_paid=${filters.is_paid}&`
-    if (filters.overdue !== undefined) query += `overdue=${filters.overdue}&`
+    let query = `page=${page}`
+    if (filters.is_paid !== undefined) query += `&is_paid=${filters.is_paid}`
+    if (filters.overdue !== undefined) query += `&overdue=${filters.overdue}`
     
     const response = await api.get(`/invoices?${query}`)
     return response

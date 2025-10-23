@@ -1,16 +1,24 @@
 import api from './api'
 
 const smtpService = {
-  getSettings() {
-    return api.get('/smtp-settings')
+  async getSettings() {
+    const response = await api.get('/smtp-settings')
+    return response
   },
 
-  updateSettings(settingsData) {
-    return api.put('/smtp-settings', settingsData)
+  async updateSettings(data) {
+    const response = await api.post('/smtp-settings', data)
+    return response
   },
 
-  testConnection(settingsData) {
-    return api.post('/smtp-settings/test', settingsData)
+  async testSettings(data) {
+    const response = await api.post('/smtp-settings/test', data)
+    return response
+  },
+
+  // Alias for backwards compatibility
+  async testConnection(data) {
+    return this.testSettings(data)
   }
 }
 

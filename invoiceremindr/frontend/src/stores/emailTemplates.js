@@ -16,7 +16,9 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
       this.error = null
       try {
         const response = await emailTemplateService.fetchTemplates(language)
-        this.templates = response.data.data || response.data
+        const data = response.data.data || response.data
+        this.templates = Array.isArray(data) ? data : []
+        
         if (response.data.current_page) {
           this.pagination = {
             current_page: response.data.current_page,
@@ -25,7 +27,8 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
             total: response.data.total,
           }
         }
-        return response.data
+        
+        return response
       } catch (error) {
         this.error = error.message || 'Failed to fetch templates'
         throw error
