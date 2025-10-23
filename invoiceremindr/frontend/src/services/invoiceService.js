@@ -34,6 +34,16 @@ const invoiceService = {
   async markPaid(id) {
     const response = await api.patch(`/invoices/${id}/mark-paid`)
     return response
+  },
+
+  async sendReminder(id) {
+    const response = await api.post(`/invoices/${id}/send-reminder`)
+    return response
+  },
+
+  async getReminders(id) {
+    const response = await api.get(`/invoices/${id}/reminders`)
+    return response
   }
 }
 

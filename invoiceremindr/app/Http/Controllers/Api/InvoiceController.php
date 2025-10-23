@@ -153,4 +153,39 @@ class InvoiceController extends Controller
 
         return response()->json($invoice);
     }
+    
+    /**
+     * Send a reminder email for the invoice.
+     */
+    public function sendReminder(Request $request, Invoice $invoice)
+    {
+        // Check if invoice belongs to user
+        if ($invoice->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        if ($invoice->is_paid) {
+            return response()->json(['message' => 'Cannot send reminder for paid invoice'], 400);
+        }
+
+        // Dispatch the reminder job
+        \App\Jobs\SendReminderEmailJob::dispatch($invoice, 'manual');
+
+        return response()->json(['message' => 'Reminder sent successfully']);
+    }
+    
+    /**
+     * Get reminder history for the invoice.
+     */
+    public function getReminders(Request $request, Invoice $invoice)
+    {
+        // Check if invoice belongs to user
+        if ($invoice->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        $reminders = $invoice->remindersSent()->orderBy('sent_at', 'desc')->get();
+
+        return response()->json(['data' => $reminders]);
+    }
 }

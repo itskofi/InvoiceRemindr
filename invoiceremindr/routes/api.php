@@ -20,18 +20,9 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     // Dashboard routes
     Route::prefix('dashboard')->group(function () {
-        Route::get('/stats', function () {
-            // TODO: Implement dashboard stats
-            return response()->json(['message' => 'Dashboard stats endpoint']);
-        });
-        Route::get('/recent-activity', function () {
-            // TODO: Implement recent activity
-            return response()->json(['message' => 'Recent activity endpoint']);
-        });
-        Route::get('/overdue-invoices', function () {
-            // TODO: Implement overdue invoices
-            return response()->json(['message' => 'Overdue invoices endpoint']);
-        });
+        Route::get('/stats', [\App\Http\Controllers\Api\DashboardController::class, 'stats']);
+        Route::get('/recent-activity', [\App\Http\Controllers\Api\DashboardController::class, 'recentActivity']);
+        Route::get('/overdue-invoices', [\App\Http\Controllers\Api\DashboardController::class, 'overdueInvoices']);
     });
 
     // Clients routes
@@ -40,6 +31,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Invoices routes
     Route::apiResource('invoices', \App\Http\Controllers\Api\InvoiceController::class);
     Route::patch('/invoices/{invoice}/mark-paid', [\App\Http\Controllers\Api\InvoiceController::class, 'markPaid']);
+    Route::post('/invoices/{invoice}/send-reminder', [\App\Http\Controllers\Api\InvoiceController::class, 'sendReminder']);
+    Route::get('/invoices/{invoice}/reminders', [\App\Http\Controllers\Api\InvoiceController::class, 'getReminders']);
 
     // Import routes
     Route::prefix('import')->group(function () {

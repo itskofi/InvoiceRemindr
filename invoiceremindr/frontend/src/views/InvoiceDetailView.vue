@@ -282,9 +282,11 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLayout from '@/components/AppLayout.vue'
+import { useInvoiceStore } from '@/stores/invoices'
 
 const route = useRoute()
 const router = useRouter()
+const invoiceStore = useInvoiceStore()
 
 const invoice = ref(null)
 const reminderHistory = ref([])
@@ -356,13 +358,12 @@ const formatAddress = (client) => {
 const markAsPaid = async () => {
   if (confirm('Mark this invoice as paid?')) {
     try {
-      // TODO: Implement API call
-      console.log('Marking invoice as paid')
-      invoice.value.is_paid = true
-      invoice.value.paid_date = new Date().toISOString().split('T')[0]
+      await invoiceStore.markInvoiceAsPaid(invoice.value.id)
+      invoice.value = invoiceStore.currentInvoice
+      alert('Invoice marked as paid successfully!')
     } catch (error) {
       console.error('Failed to mark invoice as paid:', error)
-      alert('Failed to mark invoice as paid')
+      alert(error.response?.data?.message || 'Failed to mark invoice as paid')
     }
   }
 }
@@ -370,16 +371,14 @@ const markAsPaid = async () => {
 const sendReminder = async () => {
   isSendingReminder.value = true
   try {
-    // TODO: Implement API call
-    console.log('Sending reminder email')
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    await invoiceStore.sendReminder(invoice.value.id)
     alert('Reminder sent successfully!')
     
     // Reload reminder history
-    // TODO: Fetch from API
+    await fetchReminderHistory()
   } catch (error) {
     console.error('Failed to send reminder:', error)
-    alert('Failed to send reminder')
+    alert(error.response?.data?.message || 'Failed to send reminder')
   } finally {
     isSendingReminder.value = false
   }
@@ -388,13 +387,21 @@ const sendReminder = async () => {
 const deleteInvoice = async () => {
   if (confirm('Are you sure you want to delete this invoice? This action cannot be undone.')) {
     try {
-      // TODO: Implement API call
-      console.log('Deleting invoice')
+      await invoiceStore.deleteInvoice(invoice.value.id)
       router.push('/invoices')
     } catch (error) {
       console.error('Failed to delete invoice:', error)
-      alert('Failed to delete invoice')
+      alert(error.response?.data?.message || 'Failed to delete invoice')
     }
+  }
+}
+
+const fetchReminderHistory = async () => {
+  try {
+    const response = await invoiceStore.getReminders(invoice.value.id)
+    reminderHistory.value = response.data || response
+  } catch (error) {
+    console.error('Failed to fetch reminder history:', error)
   }
 }
 
@@ -402,57 +409,18 @@ onMounted(async () => {
   const invoiceId = route.params.id
   
   try {
-    // TODO: Fetch invoice data from API
-    // Simulating API response
-    setTimeout(() => {
-      invoice.value = {
-        id: invoiceId,
-        invoice_number: 'INV-2024-001',
-        invoice_date: '2024-01-15',
-        due_date: '2024-02-15',
-        amount: 1500.00,
-        currency: 'EUR',
-        description: 'Web development services for Q1 2024',
-        is_paid: false,
-        paid_date: null,
-        reminders_enabled: true,
-        client: {
-          id: 1,
-          name: 'John Doe',
-          email: 'john@example.com',
-          phone: '+1 234 567 890',
-          company: 'Acme Corp',
-          address: '123 Main St',
-          city: 'New York',
-          state: 'NY',
-          zip: '10001',
-          country: 'USA'
-        },
-        reminder_schedule: {
-          id: 1,
-          name: 'Standard Schedule'
-        }
-      }
-      
-      reminderHistory.value = [
-        {
-          id: 1,
-          type: '7 days before due date',
-          sent_at: '2024-02-08T10:00:00Z',
-          status: 'sent'
-        },
-        {
-          id: 2,
-          type: 'On due date',
-          sent_at: '2024-02-15T10:00:00Z',
-          status: 'sent'
-        }
-      ]
-      
-      isLoading.value = false
-    }, 1000)
+    await invoiceStore.fetchInvoice(invoiceId)
+    invoice.value = invoiceStore.currentInvoice
+    
+    // Fetch reminder history if invoice is loaded
+    if (invoice.value) {
+      await fetchReminderHistory()
+    }
+    
+    isLoading.value = false
   } catch (error) {
     console.error('Failed to load invoice:', error)
+    invoice.value = null
     isLoading.value = false
   }
 })

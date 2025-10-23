@@ -35,6 +35,12 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: '/invoices/:id/edit',
+      name: 'invoice-edit',
+      component: () => import('../views/InvoiceFormView.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
       path: '/invoices/:id',
       name: 'invoice-detail',
       component: () => import('../views/InvoiceDetailView.vue'),
@@ -49,6 +55,12 @@ const router = createRouter({
     {
       path: '/clients/new',
       name: 'client-new',
+      component: () => import('../views/ClientFormView.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/clients/:id/edit',
+      name: 'client-edit',
       component: () => import('../views/ClientFormView.vue'),
       meta: { requiresAuth: true }
     },
