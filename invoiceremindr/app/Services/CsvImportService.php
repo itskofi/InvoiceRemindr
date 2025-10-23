@@ -24,6 +24,7 @@ class CsvImportService
 
     protected $optionalColumns = [
         'reminder_schedule_name',
+        'description',
     ];
 
     public function validate(UploadedFile $file, User $user): array
@@ -64,18 +65,25 @@ class CsvImportService
             $rowNumber = $rowIndex + 2;
             $rowErrors = $this->validateRow($row, $rowNumber, $user);
             
+            // Add validation status to the row
+            $rowWithStatus = $row;
+            $rowWithStatus['valid'] = empty($rowErrors);
+            $rowWithStatus['row_errors'] = $rowErrors;
+            
             if (empty($rowErrors)) {
                 $validRows++;
-                $preview[] = $row;
             } else {
                 $errors["row_" . $rowNumber] = $rowErrors;
             }
+            
+            // Add to preview (include both valid and invalid rows for preview)
+            $preview[] = $rowWithStatus;
         }
 
         return [
             'valid' => empty($errors),
             'errors' => $errors,
-            'preview' => array_slice($preview, 0, 10), // Show first 10 valid rows
+            'preview' => array_slice($preview, 0, 10), // Show first 10 rows (valid and invalid)
             'total_rows' => count($data),
             'valid_rows' => $validRows,
         ];
@@ -146,7 +154,7 @@ class CsvImportService
                     }
 
                     // Create invoice
-                    $user->invoices()->create([
+                    $invoiceData = [
                         'client_id' => $client->id,
                         'invoice_number' => $row['invoice_number'],
                         'invoice_date' => $row['invoice_date'],
@@ -154,7 +162,14 @@ class CsvImportService
                         'amount' => $row['amount'],
                         'currency' => $row['currency'],
                         'reminder_schedule_id' => $reminderScheduleId,
-                    ]);
+                    ];
+                    
+                    // Add description if provided
+                    if (!empty($row['description'])) {
+                        $invoiceData['description'] = $row['description'];
+                    }
+                    
+                    $user->invoices()->create($invoiceData);
                     $importedInvoices++;
 
                 } catch (\Exception $e) {
@@ -192,36 +207,80 @@ class CsvImportService
     protected function parseCsv(UploadedFile $file): array
     {
         $data = [];
-        $handle = fopen($file->getPathname(), 'r');
         
-        if (!$handle) {
-            throw new \Exception('Failed to process CSV file: Could not open CSV file');
+        // Read file content and detect encoding
+        $content = file_get_contents($file->getPathname());
+        
+        // Check if file contains HTML instead of CSV
+        if (stripos($content, '<!DOCTYPE') !== false || stripos($content, '<html') !== false) {
+            throw new \Exception('The uploaded file appears to be an HTML file, not a CSV file. Please ensure you upload a valid CSV file.');
+        }
+        
+        // Convert to UTF-8 if needed
+        if (!mb_check_encoding($content, 'UTF-8')) {
+            $content = mb_convert_encoding($content, 'UTF-8', mb_detect_encoding($content));
+        }
+        
+        // Normalize line endings
+        $content = str_replace(["\r\n", "\r"], "\n", $content);
+        
+        // Split into lines
+        $lines = explode("\n", $content);
+        
+        if (empty($lines) || empty(trim($lines[0]))) {
+            throw new \Exception('The CSV file is empty');
         }
 
-        // Read header row
-        $header = fgetcsv($handle);
+        // Parse header row
+        $header = str_getcsv(trim($lines[0]));
+        
         if (!$header || empty($header[0])) {
-            fclose($handle);
-            throw new \Exception('Failed to process CSV file: CSV file is empty');
+            throw new \Exception('Could not read CSV header');
         }
 
-        // Validate headers
+        // Normalize headers (trim whitespace and remove BOM)
+        $header = array_map(function($h) {
+            // Remove UTF-8 BOM if present
+            $h = trim($h);
+            $h = str_replace("\xEF\xBB\xBF", '', $h);
+            return $h;
+        }, $header);
+        
+        // Debug: log the headers
+        Log::info('CSV Headers:', $header);
+
+        // Validate that all required columns are present
         $missingColumns = array_diff($this->expectedColumns, $header);
         if (!empty($missingColumns)) {
-            fclose($handle);
-            throw new \Exception('Missing required columns: ' . implode(', ', $missingColumns));
+            throw new \Exception('Missing required columns: ' . implode(', ', $missingColumns) . '. Found: ' . implode(', ', $header));
         }
 
         // Read data rows
-        while (($row = fgetcsv($handle)) !== false) {
+        for ($i = 1; $i < count($lines); $i++) {
+            $line = trim($lines[$i]);
+            
+            // Skip empty lines
+            if (empty($line)) {
+                continue;
+            }
+            
+            $row = str_getcsv($line);
+            
             if (count($row) !== count($header)) {
+                Log::warning("Row " . ($i + 1) . " has " . count($row) . " columns, expected " . count($header));
                 continue; // Skip malformed rows
             }
 
-            $data[] = array_combine($header, $row);
+            $rowData = array_combine($header, $row);
+            
+            // Trim all values
+            $rowData = array_map(function($value) {
+                return is_string($value) ? trim($value) : $value;
+            }, $rowData);
+            
+            $data[] = $rowData;
         }
 
-        fclose($handle);
         return $data;
     }
 

@@ -19,6 +19,7 @@ class Invoice extends Model
         'due_date',
         'amount',
         'currency',
+        'description',
         'is_paid',
         'paid_at',
     ];

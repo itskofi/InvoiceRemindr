@@ -75,7 +75,7 @@
                     </ul>
                   </div>
                   <div class="mt-4">
-                    <a href="#" class="text-sm font-medium text-blue-800 hover:text-blue-900">
+                    <a href="/sample-import-template.csv" download="invoice-import-template.csv" class="text-sm font-medium text-blue-800 hover:text-blue-900">
                       Download sample CSV template →
                     </a>
                   </div>
@@ -255,10 +255,24 @@
             </svg>
             <h3 class="mt-4 text-lg font-medium text-gray-900">Import Complete!</h3>
             <p class="mt-2 text-sm text-gray-500">
-              Successfully imported {{ importResult.success }} invoices
+              Successfully imported {{ importResult.imported_invoices }} invoice{{ importResult.imported_invoices !== 1 ? 's' : '' }}
             </p>
-            <div v-if="importResult.errors > 0" class="mt-2 text-sm text-red-600">
-              {{ importResult.errors }} invoices failed to import
+            <p v-if="importResult.imported_clients > 0" class="mt-1 text-sm text-gray-500">
+              Created {{ importResult.imported_clients }} new client{{ importResult.imported_clients !== 1 ? 's' : '' }}
+            </p>
+            <div v-if="importResult.skipped_invoices > 0" class="mt-2 text-sm text-amber-600">
+              {{ importResult.skipped_invoices }} invoice{{ importResult.skipped_invoices !== 1 ? 's' : '' }} skipped
+            </div>
+            <div v-if="importResult.errors && importResult.errors.length > 0" class="mt-4 max-w-md mx-auto">
+              <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-left">
+                <h4 class="text-sm font-medium text-red-800 mb-2">Errors:</h4>
+                <ul class="text-xs text-red-700 list-disc list-inside space-y-1">
+                  <li v-for="(error, index) in importResult.errors.slice(0, 5)" :key="index">{{ error }}</li>
+                  <li v-if="importResult.errors.length > 5" class="font-medium">
+                    ... and {{ importResult.errors.length - 5 }} more
+                  </li>
+                </ul>
+              </div>
             </div>
             <div class="mt-6">
               <router-link
@@ -307,17 +321,21 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLayout from '@/components/AppLayout.vue'
+import { useImportStore } from '@/stores/imports'
 
 const router = useRouter()
+const importStore = useImportStore()
 
 const currentStep = ref(0)
 const dragOver = ref(false)
 const selectedFile = ref(null)
 const csvColumns = ref([])
+const csvData = ref([])
 const previewData = ref([])
-const isImporting = ref(false)
 const importProgress = ref(0)
-const importResult = ref({ success: 0, errors: 0 })
+
+const isImporting = computed(() => importStore.isLoading && currentStep.value === 3)
+const importResult = computed(() => importStore.importResult || { imported_invoices: 0, skipped_invoices: 0, errors: [] })
 
 const steps = [
   { id: 1, name: 'Upload File' },
@@ -378,13 +396,79 @@ const handleFileDrop = (event) => {
 const removeFile = () => {
   selectedFile.value = null
   csvColumns.value = []
+  csvData.value = []
   previewData.value = []
+  columnMapping.value = {}
+  importStore.reset()
 }
 
-const parseCSV = (file) => {
-  // TODO: Implement actual CSV parsing
-  // For now, simulate with mock data
-  csvColumns.value = ['Client Name', 'Email', 'Invoice Number', 'Invoice Date', 'Due Date', 'Amount', 'Currency']
+const parseCSV = async (file) => {
+  try {
+    // Use the backend validation endpoint to parse and validate CSV
+    const result = await importStore.validateCsv(file)
+    
+    // Always extract column names and preview data
+    if (result.preview && result.preview.length > 0) {
+      csvColumns.value = Object.keys(result.preview[0]).filter(key => key !== 'valid' && key !== 'row_errors')
+      
+      // Auto-map columns
+      csvColumns.value.forEach(column => {
+        const lowerColumn = column.toLowerCase().replace(/[_\s]/g, '')
+        requiredFields.forEach(field => {
+          const fieldName = field.key.toLowerCase().replace(/[_\s]/g, '')
+          if (lowerColumn === fieldName || lowerColumn.includes(fieldName)) {
+            columnMapping.value[field.key] = column
+          }
+        })
+      })
+      
+      // Store the preview data
+      previewData.value = result.preview
+    }
+    
+    // Check if there are validation errors at file/header level
+    if (!result.valid && (result.errors.file || result.errors.headers)) {
+      // Show detailed error message
+      let errorMsg = 'CSV validation failed:\n\n'
+      if (result.errors) {
+        if (result.errors.file) {
+          errorMsg += result.errors.file.join('\n')
+        } else if (result.errors.headers) {
+          errorMsg += result.errors.headers.join('\n')
+        } else {
+          errorMsg += JSON.stringify(result.errors, null, 2)
+        }
+      }
+      alert(errorMsg)
+      removeFile()
+    }
+  } catch (error) {
+    console.error('Error validating CSV:', error)
+    
+    // Build a detailed error message
+    let errorMsg = 'Failed to validate CSV file:\n\n'
+    
+    if (error.response?.data?.errors) {
+      // Handle structured errors from backend
+      const errors = error.response.data.errors
+      if (errors.file) {
+        errorMsg += errors.file.join('\n')
+      } else if (errors.headers) {
+        errorMsg += errors.headers.join('\n')
+      } else {
+        errorMsg += JSON.stringify(errors, null, 2)
+      }
+    } else if (error.response?.data?.message) {
+      errorMsg += error.response.data.message
+    } else if (error.message) {
+      errorMsg += error.message
+    } else {
+      errorMsg += 'An unknown error occurred'
+    }
+    
+    alert(errorMsg)
+    removeFile()
+  }
 }
 
 const formatFileSize = (bytes) => {
@@ -400,7 +484,12 @@ const nextStep = async () => {
     await startImport()
   } else {
     if (currentStep.value === 1) {
-      generatePreview()
+      // Preview is already generated from backend validation
+      // Just verify we have the data
+      if (!previewData.value || previewData.value.length === 0) {
+        alert('No data to preview. Please go back and upload a file.')
+        return
+      }
     }
     currentStep.value++
   }
@@ -412,46 +501,33 @@ const previousStep = () => {
   }
 }
 
-const generatePreview = () => {
-  // TODO: Generate actual preview from mapped columns
-  previewData.value = [
-    {
-      client_name: 'John Doe',
-      client_email: 'john@example.com',
-      invoice_number: 'INV-001',
-      amount: '1500.00',
-      currency: 'EUR',
-      due_date: '2024-02-15',
-      valid: true
-    },
-    {
-      client_name: 'Jane Smith',
-      client_email: 'jane@example.com',
-      invoice_number: 'INV-002',
-      amount: '2500.00',
-      currency: 'EUR',
-      due_date: '2024-02-20',
-      valid: true
-    }
-  ]
-}
-
 const startImport = async () => {
+  if (!selectedFile.value) {
+    alert('No file selected')
+    return
+  }
+  
   currentStep.value = 3
-  isImporting.value = true
   importProgress.value = 0
-
-  // Simulate import progress
-  const interval = setInterval(() => {
-    importProgress.value += 10
-    if (importProgress.value >= 100) {
-      clearInterval(interval)
-      isImporting.value = false
-      importResult.value = {
-        success: validRows.value,
-        errors: invalidRows.value
+  
+  try {
+    // Simulate progress while importing
+    const progressInterval = setInterval(() => {
+      if (importProgress.value < 90) {
+        importProgress.value += 10
       }
-    }
-  }, 300)
+    }, 200)
+    
+    const result = await importStore.executeCsvImport(selectedFile.value)
+    
+    clearInterval(progressInterval)
+    importProgress.value = 100
+    
+    console.log('Import completed:', result)
+  } catch (error) {
+    console.error('Import failed:', error)
+    alert(`Import failed: ${error.message || 'Unknown error'}`)
+    importProgress.value = 100
+  }
 }
 </script>

@@ -16,9 +16,16 @@ export default defineConfig({
     },
   },
   server: {
+    port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost',
+        target: 'http://localhost:80',
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path,
+      },
+      '/sample-import-template.csv': {
+        target: 'http://localhost:80',
         changeOrigin: true,
         secure: false,
       }
