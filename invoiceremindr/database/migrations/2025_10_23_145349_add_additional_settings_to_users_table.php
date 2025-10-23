@@ -12,13 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('timezone')->nullable()->after('email');
-            $table->string('language', 10)->default('en')->after('timezone');
-            $table->string('smtp_host')->nullable()->after('language');
-            $table->integer('smtp_port')->nullable()->after('smtp_host');
-            $table->string('smtp_username')->nullable()->after('smtp_port');
-            $table->text('smtp_password')->nullable()->after('smtp_username');
-            $table->string('smtp_encryption')->nullable()->after('smtp_password');
+            // Only add columns that don't exist yet
             $table->string('smtp_from_address')->nullable()->after('smtp_encryption');
             $table->string('smtp_from_name')->nullable()->after('smtp_from_address');
             $table->string('company_name')->nullable()->after('smtp_from_name');
@@ -32,13 +26,6 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->dropColumn([
-                'timezone',
-                'language',
-                'smtp_host',
-                'smtp_port',
-                'smtp_username',
-                'smtp_password',
-                'smtp_encryption',
                 'smtp_from_address',
                 'smtp_from_name',
                 'company_name',
