@@ -14,9 +14,17 @@ class DefaultReminderScheduleSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create default reminder schedule for new users
+        // Get user from parameters or create a default one
+        $user = $this->command->parameters['user'] ?? \App\Models\User::first();
+        
+        if (!$user) {
+            $this->command->error('No user available to create default reminder schedule');
+            return;
+        }
+
+        // Create default reminder schedule for the user
         $schedule = ReminderSchedule::create([
-            'user_id' => null, // System default
+            'user_id' => $user->id,
             'name' => 'Default Schedule',
             'is_default' => true,
         ]);

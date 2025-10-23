@@ -15,15 +15,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Create a test user first
+        $user = User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+        ]);
+
         $this->call([
-            DefaultReminderScheduleSeeder::class,
             DefaultEmailTemplateSeeder::class,
         ]);
 
-        // Create a test user
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Create default reminder schedule for the test user
+        $this->call(DefaultReminderScheduleSeeder::class, false, ['user' => $user]);
     }
 }

@@ -2,22 +2,22 @@ import api from './api'
 
 const authService = {
   async register(userData) {
-    const response = await api.post('/register', userData)
+    const response = await api.post('/auth/register', userData)
     return response
   },
 
   async login(credentials) {
-    const response = await api.post('/login', credentials)
+    const response = await api.post('/auth/login', credentials)
     return response
   },
 
   async logout() {
-    const response = await api.post('/logout')
+    const response = await api.post('/auth/logout')
     return response
   },
 
   async getUser() {
-    const response = await api.get('/user')
+    const response = await api.get('/auth/user')
     return response
   },
 
