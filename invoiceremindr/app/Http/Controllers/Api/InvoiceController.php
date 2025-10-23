@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Invoice;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+class InvoiceController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $query = $request->user()->invoices()->with(['client', 'reminderSchedule']);
+
+        // Apply filters
+        if ($request->has('is_paid')) {
+            $query->where('is_paid', $request->boolean('is_paid'));
+        }
+
+        if ($request->has('overdue')) {
+            $query->overdue();
+        }
+
+        if ($request->has('upcoming')) {
+            $query->upcoming();
+        }
+
+        if ($request->has('search')) {
+            $search = $request->get('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('invoice_number', 'like', "%{$search}%")
+                  ->orWhereHas('client', function ($q) use ($search) {
+                      $q->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $invoices = $query->orderBy('due_date', 'desc')->paginate(15);
+        return response()->json($invoices);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'client_id' => 'required|exists:clients,id',
+            'reminder_schedule_id' => 'nullable|exists:reminder_schedules,id',
+            'invoice_number' => 'required|string|max:255',
+            'invoice_date' => 'required|date',
+            'due_date' => 'required|date|after:invoice_date',
+            'amount' => 'required|numeric|min:0',
+            'currency' => 'required|string|size:3',
+        ]);
+
+        // Check if client belongs to user
+        $client = $request->user()->clients()->findOrFail($request->client_id);
+
+        // Check if reminder schedule belongs to user (if provided)
+        if ($request->reminder_schedule_id) {
+            $request->user()->reminderSchedules()->findOrFail($request->reminder_schedule_id);
+        }
+
+        $invoice = $request->user()->invoices()->create($request->all());
+
+        return response()->json($invoice->load(['client', 'reminderSchedule']), 201);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Request $request, Invoice $invoice)
+    {
+        $this->authorize('view', $invoice);
+        return response()->json($invoice->load(['client', 'reminderSchedule', 'remindersSent']));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Invoice $invoice)
+    {
+        $this->authorize('update', $invoice);
+
+        $request->validate([
+            'client_id' => 'required|exists:clients,id',
+            'reminder_schedule_id' => 'nullable|exists:reminder_schedules,id',
+            'invoice_number' => 'required|string|max:255',
+            'invoice_date' => 'required|date',
+            'due_date' => 'required|date|after:invoice_date',
+            'amount' => 'required|numeric|min:0',
+            'currency' => 'required|string|size:3',
+        ]);
+
+        // Check if client belongs to user
+        $request->user()->clients()->findOrFail($request->client_id);
+
+        // Check if reminder schedule belongs to user (if provided)
+        if ($request->reminder_schedule_id) {
+            $request->user()->reminderSchedules()->findOrFail($request->reminder_schedule_id);
+        }
+
+        $invoice->update($request->all());
+
+        return response()->json($invoice->load(['client', 'reminderSchedule']));
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Invoice $invoice)
+    {
+        $this->authorize('delete', $invoice);
+        $invoice->delete();
+
+        return response()->json(null, 204);
+    }
+
+    /**
+     * Mark invoice as paid.
+     */
+    public function markPaid(Request $request, Invoice $invoice)
+    {
+        $this->authorize('update', $invoice);
+
+        if ($invoice->is_paid) {
+            return response()->json(['message' => 'Invoice is already marked as paid'], 400);
+        }
+
+        $invoice->update([
+            'is_paid' => true,
+            'paid_at' => now(),
+        ]);
+
+        return response()->json($invoice);
+    }
+}
