@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Mail\InvoiceReminder;
+use App\Models\Invoice;
+use App\Models\InvoiceReminderSent;
+use App\Models\EmailTemplate;
+use App\Models\AuditLog;
+use App\Services\TemplateRendererService;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+class SendReminderEmailJob implements ShouldQueue
+{
+    use Queueable;
+
+    public $tries = 3;
+    public $backoff = [60, 300, 900]; // 1 min, 5 min, 15 min
+
+    protected $invoice;
+    protected $dayOffset;
+    protected $templateType;
+
+    /**
+     * Create a new job instance.
+     */
+    public function __construct(Invoice $invoice, int $dayOffset, string $templateType)
+    {
+        $this->invoice = $invoice;
+        $this->dayOffset = $dayOffset;
+        $this->templateType = $templateType;
+    }
+
+    /**
+     * Execute the job.
+     */
+    public function handle(): void
+    {
+        try {
+            // Check if reminder already sent (idempotency)
+            $existingReminder = InvoiceReminderSent::where('invoice_id', $this->invoice->id)
+                ->where('day_offset', $this->dayOffset)
+                ->first();
+
+            if ($existingReminder) {
+                Log::info('Reminder already sent, skipping', [
+                    'invoice_id' => $this->invoice->id,
+                    'day_offset' => $this->dayOffset,
+                ]);
+                return;
+            }
+
+            // Load user and client
+            $this->invoice->load(['user', 'client']);
+
+            // Configure mail with user's SMTP settings
+            $this->configureUserMail($this->invoice->user);
+
+            // Get email template
+            $template = $this->getEmailTemplate($this->invoice->user, $this->templateType);
+
+            if (!$template) {
+                throw new \Exception("No email template found for type: {$this->templateType}");
+            }
+
+            // Render template with invoice data
+            $templateRenderer = new TemplateRendererService();
+            $renderedSubject = $templateRenderer->render($template->subject, $this->getTemplateData());
+            $renderedBody = $templateRenderer->render($template->body, $this->getTemplateData());
+
+            // Send email
+            Mail::to($this->invoice->client->email)->send(
+                new InvoiceReminder($renderedSubject, $renderedBody)
+            );
+
+            // Log successful reminder
+            InvoiceReminderSent::create([
+                'invoice_id' => $this->invoice->id,
+                'day_offset' => $this->dayOffset,
+                'template_type' => $this->templateType,
+                'sent_at' => now(),
+                'email_to' => $this->invoice->client->email,
+                'subject' => $renderedSubject,
+                'body' => $renderedBody,
+                'status' => 'sent',
+            ]);
+
+            // Create audit log
+            $this->invoice->user->auditLogs()->create([
+                'loggable_type' => 'invoice',
+                'loggable_id' => $this->invoice->id,
+                'action' => 'email_sent',
+                'metadata' => [
+                    'day_offset' => $this->dayOffset,
+                    'template_type' => $this->templateType,
+                    'email_to' => $this->invoice->client->email,
+                ],
+            ]);
+
+            Log::info('Reminder email sent successfully', [
+                'invoice_id' => $this->invoice->id,
+                'day_offset' => $this->dayOffset,
+                'email_to' => $this->invoice->client->email,
+            ]);
+
+        } catch (\Exception $e) {
+            // Log failed reminder
+            InvoiceReminderSent::create([
+                'invoice_id' => $this->invoice->id,
+                'day_offset' => $this->dayOffset,
+                'template_type' => $this->templateType,
+                'sent_at' => now(),
+                'email_to' => $this->invoice->client->email ?? 'unknown',
+                'subject' => '',
+                'body' => '',
+                'status' => 'failed',
+                'error_message' => $e->getMessage(),
+            ]);
+
+            // Create audit log
+            $this->invoice->user->auditLogs()->create([
+                'loggable_type' => 'invoice',
+                'loggable_id' => $this->invoice->id,
+                'action' => 'email_failed',
+                'metadata' => [
+                    'day_offset' => $this->dayOffset,
+                    'template_type' => $this->templateType,
+                    'error' => $e->getMessage(),
+                ],
+            ]);
+
+            Log::error('Failed to send reminder email', [
+                'invoice_id' => $this->invoice->id,
+                'day_offset' => $this->dayOffset,
+                'error' => $e->getMessage(),
+            ]);
+
+            throw $e; // Re-throw to trigger retry
+        }
+    }
+
+    protected function configureUserMail($user): void
+    {
+        if (!$user->smtp_host) {
+            throw new \Exception('User has not configured SMTP settings');
+        }
+
+        Config::set('mail.mailers.smtp', [
+            'transport' => 'smtp',
+            'host' => $user->smtp_host,
+            'port' => $user->smtp_port,
+            'encryption' => $user->smtp_encryption,
+            'username' => $user->smtp_username,
+            'password' => $user->smtp_password,
+            'timeout' => null,
+            'auth_mode' => null,
+        ]);
+    }
+
+    protected function getEmailTemplate($user, string $templateType): ?EmailTemplate
+    {
+        // Try to get user's custom template first
+        $template = $user->emailTemplates()
+            ->where('language', $user->language)
+            ->where('template_type', $templateType)
+            ->first();
+
+        if ($template) {
+            return $template;
+        }
+
+        // Fallback to system default template
+        return EmailTemplate::where('user_id', null)
+            ->where('language', $user->language)
+            ->where('template_type', $templateType)
+            ->first();
+    }
+
+    protected function getTemplateData(): array
+    {
+        return [
+            'invoice_number' => $this->invoice->invoice_number,
+            'amount' => number_format($this->invoice->amount, 2),
+            'currency' => $this->invoice->currency,
+            'due_date' => $this->invoice->due_date->format('Y-m-d'),
+            'client_name' => $this->invoice->client->name,
+        ];
+    }
+}
