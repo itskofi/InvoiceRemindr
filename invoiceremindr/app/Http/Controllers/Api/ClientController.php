@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Client;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -42,6 +43,18 @@ class ClientController extends Controller
 
         $client = $request->user()->clients()->create($request->all());
 
+        // Log the activity
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'loggable_type' => Client::class,
+            'loggable_id' => $client->id,
+            'action' => 'client_created',
+            'metadata' => [
+                'name' => $client->name,
+                'email' => $client->email,
+            ],
+        ]);
+
         return response()->json($client, 201);
     }
 
@@ -77,15 +90,42 @@ class ClientController extends Controller
 
         $client->update($request->all());
 
+        // Log the activity
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'loggable_type' => Client::class,
+            'loggable_id' => $client->id,
+            'action' => 'client_updated',
+            'metadata' => [
+                'name' => $client->name,
+                'email' => $client->email,
+            ],
+        ]);
+
         return response()->json($client);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Client $client)
+    public function destroy(Request $request, Client $client)
     {
         $this->authorize('delete', $client);
+        
+        // Log the activity with full client data before deletion
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'loggable_type' => Client::class,
+            'loggable_id' => $client->id,
+            'action' => 'client_deleted',
+            'metadata' => [
+                'name' => $client->name,
+                'email' => $client->email,
+                'company_name' => $client->company_name,
+                'phone' => $client->phone,
+            ],
+        ]);
+        
         $client->delete();
 
         return response()->json(null, 204);

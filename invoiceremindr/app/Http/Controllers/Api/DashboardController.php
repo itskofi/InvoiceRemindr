@@ -91,13 +91,54 @@ class DashboardController extends Controller
             ->limit(10)
             ->get()
             ->map(function ($log) {
+                $description = $this->getActivityDescription($log);
+                
+                // Load related data if available
+                $relatedData = null;
+                if ($log->loggable_type === 'App\\Models\\Invoice') {
+                    $invoice = Invoice::with('client')->find($log->loggable_id);
+                    if ($invoice) {
+                        // Invoice still exists
+                        $relatedData = [
+                            'invoice_number' => $invoice->invoice_number,
+                            'client_name' => $invoice->client->name ?? 'Unknown',
+                            'amount' => $invoice->amount,
+                            'currency' => $invoice->currency,
+                        ];
+                    } else {
+                        // Invoice was deleted, use metadata
+                        $relatedData = [
+                            'invoice_number' => $log->metadata['invoice_number'] ?? 'Unknown',
+                            'client_name' => $log->metadata['client_name'] ?? 'Unknown',
+                            'amount' => $log->metadata['amount'] ?? 0,
+                            'currency' => $log->metadata['currency'] ?? 'USD',
+                        ];
+                    }
+                } elseif ($log->loggable_type === 'App\\Models\\Client') {
+                    $client = Client::find($log->loggable_id);
+                    if ($client) {
+                        // Client still exists
+                        $relatedData = [
+                            'client_name' => $client->name,
+                            'client_email' => $client->email,
+                        ];
+                    } else {
+                        // Client was deleted, use metadata
+                        $relatedData = [
+                            'client_name' => $log->metadata['name'] ?? 'Unknown',
+                            'client_email' => $log->metadata['email'] ?? 'Unknown',
+                        ];
+                    }
+                }
+                
                 return [
                     'id' => $log->id,
                     'action' => $log->action,
-                    'description' => $this->getActivityDescription($log),
+                    'description' => $description,
                     'loggable_type' => $log->loggable_type,
                     'loggable_id' => $log->loggable_id,
                     'metadata' => $log->metadata,
+                    'related_data' => $relatedData,
                     'created_at' => $log->created_at,
                 ];
             });

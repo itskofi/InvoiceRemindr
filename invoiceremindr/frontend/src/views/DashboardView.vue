@@ -227,18 +227,61 @@
                   <div v-if="index !== recentActivity.length - 1" class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></div>
                   <div class="relative flex space-x-3">
                     <div>
-                      <span class="h-8 w-8 rounded-full bg-gray-400 flex items-center justify-center ring-8 ring-white">
+                      <span 
+                        :class="getActivityIconClass(activity.action)"
+                        class="h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white"
+                      >
                         <svg class="h-5 w-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                           <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
                         </svg>
                       </span>
                     </div>
-                    <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                      <div>
-                        <p class="text-sm text-gray-500">{{ activity.description }}</p>
-                      </div>
-                      <div class="text-right text-sm whitespace-nowrap text-gray-500">
-                        <time>{{ formatDate(activity.created_at) }}</time>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex justify-between space-x-4">
+                        <div class="flex-1">
+                          <p class="text-sm font-medium text-gray-900">{{ activity.description }}</p>
+                          
+                          <!-- Invoice details -->
+                          <div v-if="activity.related_data && activity.related_data.invoice_number" class="mt-1 text-sm text-gray-500 space-y-1">
+                            <div class="flex items-center">
+                              <span class="font-medium mr-2">Invoice:</span>
+                              <span>{{ activity.related_data.invoice_number }}</span>
+                            </div>
+                            <div class="flex items-center">
+                              <span class="font-medium mr-2">Client:</span>
+                              <span>{{ activity.related_data.client_name }}</span>
+                            </div>
+                            <div class="flex items-center">
+                              <span class="font-medium mr-2">Amount:</span>
+                              <span class="font-semibold">{{ formatCurrency(activity.related_data.amount, activity.related_data.currency) }}</span>
+                            </div>
+                          </div>
+                          
+                          <!-- Client details -->
+                          <div v-else-if="activity.related_data && activity.related_data.client_name" class="mt-1 text-sm text-gray-500 space-y-1">
+                            <div class="flex items-center">
+                              <span class="font-medium mr-2">Client:</span>
+                              <span>{{ activity.related_data.client_name }}</span>
+                            </div>
+                            <div v-if="activity.related_data.client_email" class="flex items-center">
+                              <span class="font-medium mr-2">Email:</span>
+                              <span>{{ activity.related_data.client_email }}</span>
+                            </div>
+                          </div>
+                          
+                          <!-- Metadata from import -->
+                          <div v-else-if="activity.metadata" class="mt-1 text-sm text-gray-500">
+                            <div v-if="activity.metadata.imported_clients" class="space-y-1">
+                              <div>Imported {{ activity.metadata.imported_clients }} clients</div>
+                              <div>Imported {{ activity.metadata.imported_invoices }} invoices</div>
+                              <div v-if="activity.metadata.skipped_invoices > 0">Skipped {{ activity.metadata.skipped_invoices }} invoices</div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                          <time>{{ formatDate(activity.created_at) }}</time>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -275,6 +318,28 @@ const error = computed(() => dashboardStore.error)
 
 const formatDate = (dateString) => {
   return new Date(dateString).toLocaleDateString()
+}
+
+const formatCurrency = (amount, currency = 'USD') => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: currency
+  }).format(amount)
+}
+
+const getActivityIconClass = (action) => {
+  const classMap = {
+    'invoice_created': 'bg-blue-500',
+    'invoice_updated': 'bg-indigo-500',
+    'invoice_deleted': 'bg-red-500',
+    'invoice_paid': 'bg-green-500',
+    'client_created': 'bg-blue-400',
+    'client_updated': 'bg-indigo-400',
+    'client_deleted': 'bg-red-400',
+    'email_sent': 'bg-purple-500',
+    'import_success': 'bg-teal-500',
+  }
+  return classMap[action] || 'bg-gray-400'
 }
 
 onMounted(async () => {

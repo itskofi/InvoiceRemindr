@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -68,6 +69,19 @@ class InvoiceController extends Controller
 
         $invoice = $request->user()->invoices()->create($request->all());
 
+        // Log the activity
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'loggable_type' => Invoice::class,
+            'loggable_id' => $invoice->id,
+            'action' => 'invoice_created',
+            'metadata' => [
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => $invoice->amount,
+                'client_id' => $invoice->client_id,
+            ],
+        ]);
+
         return response()->json($invoice->load(['client', 'reminderSchedule']), 201);
     }
 
@@ -114,6 +128,19 @@ class InvoiceController extends Controller
 
         $invoice->update($request->all());
 
+        // Log the activity
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'loggable_type' => Invoice::class,
+            'loggable_id' => $invoice->id,
+            'action' => 'invoice_updated',
+            'metadata' => [
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => $invoice->amount,
+                'client_id' => $invoice->client_id,
+            ],
+        ]);
+
         return response()->json($invoice->load(['client', 'reminderSchedule']));
     }
 
@@ -126,6 +153,27 @@ class InvoiceController extends Controller
         if ($invoice->user_id !== $request->user()->id) {
             return response()->json(['message' => 'Forbidden'], 403);
         }
+        
+        // Load client data before deletion
+        $invoice->load('client');
+        
+        // Log the activity with full invoice data before deletion
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'loggable_type' => Invoice::class,
+            'loggable_id' => $invoice->id,
+            'action' => 'invoice_deleted',
+            'metadata' => [
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => $invoice->amount,
+                'currency' => $invoice->currency,
+                'client_id' => $invoice->client_id,
+                'client_name' => $invoice->client->name ?? 'Unknown',
+                'invoice_date' => $invoice->invoice_date->toDateString(),
+                'due_date' => $invoice->due_date->toDateString(),
+                'is_paid' => $invoice->is_paid,
+            ],
+        ]);
         
         $invoice->delete();
 
@@ -149,6 +197,19 @@ class InvoiceController extends Controller
         $invoice->update([
             'is_paid' => true,
             'paid_at' => now(),
+        ]);
+
+        // Log the activity
+        AuditLog::create([
+            'user_id' => $request->user()->id,
+            'loggable_type' => Invoice::class,
+            'loggable_id' => $invoice->id,
+            'action' => 'invoice_paid',
+            'metadata' => [
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => $invoice->amount,
+                'client_id' => $invoice->client_id,
+            ],
         ]);
 
         return response()->json($invoice);
