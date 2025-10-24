@@ -9,6 +9,28 @@
         </p>
       </div>
 
+      <!-- Error Message -->
+      <div v-if="error" class="rounded-md bg-red-50 p-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-red-800">Error loading dashboard data</h3>
+            <div class="mt-2 text-sm text-red-700">
+              <p>{{ error }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div v-if="loading" class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+
       <!-- Stats Cards -->
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <div class="bg-white overflow-hidden shadow rounded-lg">
@@ -231,21 +253,25 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import dashboardService from '@/services/dashboardService'
+import { useDashboardStore } from '@/stores/dashboard'
 import AppLayout from '@/components/AppLayout.vue'
 
 const authStore = useAuthStore()
+const dashboardStore = useDashboardStore()
 
-const stats = ref({
-  totalOpen: 0,
-  overdue: 0,
-  paidThisMonth: 0,
-  upcoming: 0
-})
+// Computed properties from the dashboard store
+const stats = computed(() => ({
+  totalOpen: dashboardStore.stats.total_open,
+  overdue: dashboardStore.stats.total_overdue,
+  paidThisMonth: dashboardStore.stats.total_paid_this_month,
+  upcoming: dashboardStore.stats.total_upcoming
+}))
 
-const recentActivity = ref([])
+const recentActivity = computed(() => dashboardStore.recentActivity)
+const loading = computed(() => dashboardStore.loading)
+const error = computed(() => dashboardStore.error)
 
 const formatDate = (dateString) => {
   return new Date(dateString).toLocaleDateString()
@@ -253,29 +279,8 @@ const formatDate = (dateString) => {
 
 onMounted(async () => {
   try {
-    // In a real app, you would fetch this data from the API
-    // For now, we'll use mock data
-    stats.value = {
-      totalOpen: 12,
-      overdue: 3,
-      paidThisMonth: 8,
-      upcoming: 2
-    }
-    
-    recentActivity.value = [
-      {
-        description: 'Invoice INV-2024-001 marked as paid',
-        created_at: new Date().toISOString()
-      },
-      {
-        description: 'New invoice INV-2024-002 created',
-        created_at: new Date(Date.now() - 3600000).toISOString()
-      },
-      {
-        description: 'Reminder email sent for INV-2024-003',
-        created_at: new Date(Date.now() - 7200000).toISOString()
-      }
-    ]
+    // Fetch real dashboard data from the API
+    await dashboardStore.fetchDashboardData()
   } catch (error) {
     console.error('Failed to load dashboard data:', error)
   }

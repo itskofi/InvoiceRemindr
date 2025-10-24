@@ -20,24 +20,35 @@ export const useDashboardStore = defineStore('dashboard', {
       this.loading = true
       this.error = null
       try {
-        const response = await dashboardService.fetchDashboardSummary()
-        const data = response.data
+        // Fetch all dashboard data in parallel
+        const [statsResponse, activityResponse, overdueResponse] = await Promise.all([
+          dashboardService.fetchStats(),
+          dashboardService.fetchRecentActivity(),
+          dashboardService.fetchOverdueInvoices()
+        ])
         
-        // Update stats
+        // Update stats - map from backend field names
         this.stats = {
-          total_open: data.total_open || 0,
-          total_overdue: data.total_overdue || 0,
-          total_paid_this_month: data.total_paid_this_month || 0,
-          total_upcoming: data.total_upcoming || 0,
+          total_open: statsResponse.data.unpaid_invoices || 0,
+          total_overdue: statsResponse.data.overdue_invoices || 0,
+          total_paid_this_month: statsResponse.data.paid_invoices || 0,
+          total_upcoming: statsResponse.data.upcoming_invoices || 0,
         }
         
-        // Update recent activity and overdue invoices
-        this.recentActivity = data.recent_activity || []
-        this.overdueInvoices = data.overdue_invoices || []
+        // Update recent activity
+        this.recentActivity = activityResponse.data.data || []
         
-        return data
+        // Update overdue invoices
+        this.overdueInvoices = overdueResponse.data.data || []
+        
+        return {
+          stats: this.stats,
+          recentActivity: this.recentActivity,
+          overdueInvoices: this.overdueInvoices
+        }
       } catch (error) {
         this.error = error.message || 'Failed to fetch dashboard data'
+        throw error
       } finally {
         this.loading = false
       }
@@ -47,19 +58,20 @@ export const useDashboardStore = defineStore('dashboard', {
       this.loading = true
       this.error = null
       try {
-        const response = await dashboardService.fetchDashboardSummary()
+        const response = await dashboardService.fetchStats()
         const data = response.data
         
         this.stats = {
-          total_open: data.total_open || 0,
-          total_overdue: data.total_overdue || 0,
-          total_paid_this_month: data.total_paid_this_month || 0,
-          total_upcoming: data.total_upcoming || 0,
+          total_open: data.unpaid_invoices || 0,
+          total_overdue: data.overdue_invoices || 0,
+          total_paid_this_month: data.paid_invoices || 0,
+          total_upcoming: data.upcoming_invoices || 0,
         }
         
         return this.stats
       } catch (error) {
         this.error = error.message || 'Failed to fetch stats'
+        throw error
       } finally {
         this.loading = false
       }
@@ -69,11 +81,12 @@ export const useDashboardStore = defineStore('dashboard', {
       this.loading = true
       this.error = null
       try {
-        const response = await dashboardService.fetchDashboardSummary()
-        this.recentActivity = response.data.recent_activity || []
+        const response = await dashboardService.fetchRecentActivity()
+        this.recentActivity = response.data.data || []
         return this.recentActivity
       } catch (error) {
         this.error = error.message || 'Failed to fetch recent activity'
+        throw error
       } finally {
         this.loading = false
       }
@@ -83,11 +96,12 @@ export const useDashboardStore = defineStore('dashboard', {
       this.loading = true
       this.error = null
       try {
-        const response = await dashboardService.fetchDashboardSummary()
-        this.overdueInvoices = response.data.overdue_invoices || []
+        const response = await dashboardService.fetchOverdueInvoices()
+        this.overdueInvoices = response.data.data || []
         return this.overdueInvoices
       } catch (error) {
         this.error = error.message || 'Failed to fetch overdue invoices'
+        throw error
       } finally {
         this.loading = false
       }
