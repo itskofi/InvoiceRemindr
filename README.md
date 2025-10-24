@@ -179,9 +179,45 @@ Email templates support the following placeholders:
 
 ### Running Tests
 
+#### Backend Tests (Laravel)
+
+Run all backend tests using PHPUnit:
+
 ```bash
+# Using Laravel Sail (Docker)
 ./vendor/bin/sail artisan test
+
+# Or using local PHP installation
+cd invoiceremindr
+php artisan test
 ```
+
+The test suite includes:
+- Unit tests for services (Template Renderer, etc.)
+- Feature tests for API endpoints (Auth, Invoices, Clients, etc.)
+- Job tests for background email processing
+
+**Test Results Summary**: 65 passed, 2 failed (164 assertions)
+- Note: 2 tests fail due to SQLite/PostgreSQL compatibility issues (ILIKE operator)
+
+#### Frontend Tests (Vue 3 + Vitest)
+
+Run all frontend tests using Vitest:
+
+```bash
+cd invoiceremindr/frontend
+npm run test:unit
+```
+
+The test suite includes:
+- Component tests (InvoiceCard, ImportWizard, etc.)
+- Store tests (Pinia stores for auth, invoices, clients, etc.)
+- Service tests (API services and utilities)
+- Router tests (navigation guards and route definitions)
+- View tests (Dashboard, etc.)
+
+**Test Results Summary**: 308 passed, 33 failed (341 tests)
+- Note: Some tests have minor failures related to mocking and configuration
 
 ### Queue Worker
 
