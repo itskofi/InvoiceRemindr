@@ -163,7 +163,7 @@
                       {{ formatOffsetDescription(offset.day_offset) }}
                     </p>
                     <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                      Type: {{ formatTemplateType(offset.template_type) }}
+                      Type: {{ formatTemplateType(offset.template_type) }} • Time: {{ offset.send_time ? offset.send_time.substring(0, 5) : '09:00' }}
                     </p>
                   </div>
                 </div>
@@ -273,7 +273,13 @@
                           min="0"
                           class="block w-20 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         />
-                        <span class="text-sm text-neutral-500 dark:text-neutral-400">days</span>
+                        <span class="text-sm text-neutral-500 dark:text-neutral-400">days at</span>
+                        <input
+                          v-model="offset.send_time"
+                          type="time"
+                          required
+                          class="block w-28 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
+                        />
                         <button
                           type="button"
                           @click="removeOffset(index)"
@@ -355,7 +361,7 @@ const createSchedule = () => {
   scheduleForm.name = ''
   scheduleForm.description = ''
   scheduleForm.is_active = true
-  scheduleForm.offsets = [{ days: 7, template_type: 'before_due' }]
+  scheduleForm.offsets = [{ days: 7, template_type: 'before_due', send_time: '09:00' }]
   showModal.value = true
 }
 
@@ -367,7 +373,8 @@ const editSchedule = (schedule) => {
   // Convert from backend format (negative/positive offset) to UI format (positive days + type)
   scheduleForm.offsets = schedule.offsets.map(o => ({
     days: Math.abs(o.day_offset),
-    template_type: o.template_type
+    template_type: o.template_type,
+    send_time: o.send_time ? o.send_time.substring(0, 5) : '09:00' // Convert HH:MM:SS to HH:MM
   }))
   showModal.value = true
 }
@@ -378,7 +385,7 @@ const closeModal = () => {
 }
 
 const addOffset = () => {
-  scheduleForm.offsets.push({ days: 1, template_type: 'before_due' })
+  scheduleForm.offsets.push({ days: 1, template_type: 'before_due', send_time: '09:00' })
 }
 
 const removeOffset = (index) => {
@@ -388,7 +395,7 @@ const removeOffset = (index) => {
 const saveSchedule = async () => {
   isSaving.value = true
   try {
-    // Convert from UI format (days + type) to backend format (day_offset)
+    // Convert from UI format (days + type + time) to backend format (day_offset + time)
     const backendData = {
       name: scheduleForm.name,
       description: scheduleForm.description,
@@ -404,7 +411,8 @@ const saveSchedule = async () => {
         }
         return {
           day_offset: dayOffset,
-          template_type: o.template_type
+          template_type: o.template_type,
+          send_time: o.send_time + ':00' // Convert HH:MM to HH:MM:SS
         }
       })
     }

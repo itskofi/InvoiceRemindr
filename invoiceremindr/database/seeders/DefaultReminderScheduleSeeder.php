@@ -31,11 +31,11 @@ class DefaultReminderScheduleSeeder extends Seeder
 
         // Create default offsets
         $offsets = [
-            ['day_offset' => -7, 'template_type' => 'before_due'],
-            ['day_offset' => 0, 'template_type' => 'on_due'],
-            ['day_offset' => 7, 'template_type' => 'overdue'],
-            ['day_offset' => 14, 'template_type' => 'overdue'],
-            ['day_offset' => 21, 'template_type' => 'overdue'],
+            ['day_offset' => -7, 'template_type' => 'before_due', 'send_time' => '09:00:00'],
+            ['day_offset' => 0, 'template_type' => 'on_due', 'send_time' => '09:00:00'],
+            ['day_offset' => 7, 'template_type' => 'overdue', 'send_time' => '09:00:00'],
+            ['day_offset' => 14, 'template_type' => 'overdue', 'send_time' => '09:00:00'],
+            ['day_offset' => 21, 'template_type' => 'overdue', 'send_time' => '09:00:00'],
         ];
 
         foreach ($offsets as $offset) {
@@ -43,6 +43,7 @@ class DefaultReminderScheduleSeeder extends Seeder
                 'reminder_schedule_id' => $schedule->id,
                 'day_offset' => $offset['day_offset'],
                 'template_type' => $offset['template_type'],
+                'send_time' => $offset['send_time'],
             ]);
         }
     }

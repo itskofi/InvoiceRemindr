@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('reminder_schedule_offsets', function (Blueprint $table) {
-            //
+            // Add time field for when to send reminder on that day (default 09:00)
+            $table->time('send_time')->default('09:00:00')->after('template_type');
         });
     }
 
@@ -22,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('reminder_schedule_offsets', function (Blueprint $table) {
-            //
+            $table->dropColumn('send_time');
         });
     }
 };

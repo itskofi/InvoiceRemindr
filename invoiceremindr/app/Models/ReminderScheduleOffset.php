@@ -13,6 +13,7 @@ class ReminderScheduleOffset extends Model
         'reminder_schedule_id',
         'day_offset',
         'template_type',
+        'send_time',
     ];
 
     public function reminderSchedule(): BelongsTo

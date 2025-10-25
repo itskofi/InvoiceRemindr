@@ -75,11 +75,21 @@ class SendReminders extends Command
                 continue;
             }
 
+            // Check if current time matches the configured send_time (with 30 minute tolerance)
+            $sendTime = \Carbon\Carbon::parse($scheduleOffset->send_time);
+            $currentTime = now();
+            $timeDiffMinutes = abs($currentTime->diffInMinutes($sendTime->setDateFrom($currentTime)));
+            
+            // Only send if within 30 minutes of the configured time
+            if ($timeDiffMinutes > 30) {
+                continue;
+            }
+
             // Dispatch job to send reminder
             SendReminderEmailJob::dispatch($invoice, $dayOffset, $templateType);
             $sentCount++;
 
-            $this->line("Queued reminder for invoice {$invoice->invoice_number} (offset: {$dayOffset})");
+            $this->line("Queued reminder for invoice {$invoice->invoice_number} (offset: {$dayOffset}, time: {$scheduleOffset->send_time})");
         }
 
         $this->info("Processed {$processedCount} invoices, queued {$sentCount} reminders");
