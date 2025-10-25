@@ -11,7 +11,7 @@
     <!-- Main Content Area -->
     <div
       :class="mainContentClasses"
-      class="min-h-screen transition-all duration-300"
+      class="min-h-screen transition-all duration-300 bg-neutral-50 dark:bg-dark-900"
     >
       <!-- Top Bar -->
       <header class="sticky top-0 z-30 bg-white/80 dark:bg-dark-800/80 backdrop-blur-xl border-b border-neutral-200 dark:border-dark-700">
@@ -96,14 +96,28 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import AppSidebar from '@/components/AppSidebar.vue'
 
 const route = useRoute()
 
+// Initialize sidebar state from localStorage
 const isSidebarCollapsed = ref(false)
 const isMobileMenuOpen = ref(false)
+
+// Load sidebar state from localStorage on mount
+onMounted(() => {
+  const savedState = localStorage.getItem('sidebarCollapsed')
+  if (savedState !== null) {
+    isSidebarCollapsed.value = savedState === 'true'
+  }
+})
+
+// Watch for changes and save to localStorage
+watch(isSidebarCollapsed, (newValue) => {
+  localStorage.setItem('sidebarCollapsed', String(newValue))
+})
 
 const mainContentClasses = computed(() => {
   return isSidebarCollapsed.value ? 'lg:ml-20' : 'lg:ml-64'

@@ -20,15 +20,18 @@
       </div>
 
       <!-- Progress Steps -->
-      <Card padding="normal" class="mb-8 animate-fade-in-down">
+      <Card padding="lg" class="mb-8 animate-fade-in-down">
         <nav aria-label="Progress">
-          <ol class="flex items-center justify-between">
+          <ol class="flex items-start">
             <li
               v-for="(step, index) in steps"
               :key="step.id"
-              class="flex-1 relative"
+              :class="index < steps.length - 1 ? 'flex-1' : ''"
+              class="flex flex-col items-center"
             >
-              <div class="flex items-center">
+              <!-- Step Circle and Line Container - All on same line -->
+              <div class="flex items-center w-full justify-center">
+                <!-- Circle -->
                 <div
                   class="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full transition-all duration-300"
                   :class="currentStep > index ? 'bg-gradient-to-br from-success-500 to-success-600 shadow-glow-sm' : currentStep === index ? 'bg-gradient-to-br from-primary-500 to-primary-600 shadow-glow-sm scale-110' : 'bg-neutral-200 dark:bg-dark-700'"
@@ -40,18 +43,22 @@
                     {{ index + 1 }}
                   </span>
                 </div>
-                <div v-if="index < steps.length - 1" class="flex-1 ml-4 mr-4">
-                  <div class="h-1 rounded-full transition-all duration-500" :class="currentStep > index ? 'bg-gradient-to-r from-success-500 to-success-600' : 'bg-neutral-200 dark:bg-dark-700'"></div>
+                
+                <!-- Connecting Line - Only show if not last step -->
+                <div v-if="index < steps.length - 1" class="flex-1 h-1 mx-4">
+                  <div class="h-full rounded-full transition-all duration-500" :class="currentStep > index ? 'bg-gradient-to-r from-success-500 to-success-600' : 'bg-neutral-200 dark:bg-dark-700'"></div>
                 </div>
               </div>
-              <div class="mt-3 text-center" :class="index < steps.length - 1 ? 'mr-12' : ''">
+              
+              <!-- Step Label - Below the circle -->
+              <div class="mt-3 text-center">
                 <span
                   class="text-xs font-semibold tracking-wide uppercase block mb-1"
                   :class="currentStep >= index ? 'text-primary-600 dark:text-primary-400' : 'text-neutral-500 dark:text-neutral-400'"
                 >
                   Step {{ index + 1 }}
                 </span>
-                <span class="text-sm font-medium text-neutral-900 dark:text-neutral-50">{{ step.name }}</span>
+                <span class="text-sm font-medium text-neutral-900 dark:text-neutral-50 whitespace-nowrap">{{ step.name }}</span>
               </div>
             </li>
           </ol>
@@ -138,24 +145,26 @@
                 </label>
                 <p class="pl-1">or drag and drop</p>
               </div>
-              <p class="text-xs text-slate-500">CSV files only</p>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400">CSV files only</p>
             </div>
           </div>
 
-          <div v-if="selectedFile" class="mt-4 p-4 bg-slate-50 rounded-lg">
+          <div v-if="selectedFile" class="mt-6 p-4 bg-neutral-100 dark:bg-dark-700 rounded-lg border border-neutral-200 dark:border-dark-600">
             <div class="flex items-center justify-between">
               <div class="flex items-center">
-                <svg class="h-8 w-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                </svg>
-                <div class="ml-3">
-                  <p class="text-sm font-medium text-slate-900">{{ selectedFile.name }}</p>
-                  <p class="text-xs text-slate-500">{{ formatFileSize(selectedFile.size) }}</p>
+                <div class="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                  <svg class="h-6 w-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">{{ selectedFile.name }}</p>
+                  <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">{{ formatFileSize(selectedFile.size) }}</p>
                 </div>
               </div>
               <button
                 @click="removeFile"
-                class="text-danger-600 hover:text-danger-900 transition-colors"
+                class="p-2 text-danger-600 hover:text-danger-700 dark:text-danger-400 dark:hover:text-danger-300 hover:bg-danger-50 dark:hover:bg-danger-900/20 rounded-lg transition-all"
               >
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -166,28 +175,28 @@
         </div>
 
         <!-- Step 2: Map Columns -->
-        <div v-if="currentStep === 1" class="px-6 py-8">
-          <h3 class="text-lg font-medium text-slate-900 mb-4">Map CSV Columns</h3>
-          <p class="text-sm text-slate-500 mb-6">Map your CSV columns to the required fields</p>
+        <div v-if="currentStep === 1">
+          <h3 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-2">Map CSV Columns</h3>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-6">Map your CSV columns to the required fields</p>
 
           <div class="space-y-4">
             <div
               v-for="field in requiredFields"
               :key="field.key"
-              class="grid grid-cols-2 gap-4 items-center"
+              class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center p-4 bg-neutral-50 dark:bg-dark-700 rounded-lg"
             >
               <div>
-                <label class="block text-sm font-medium text-slate-700">
+                <label class="block text-sm font-semibold text-neutral-900 dark:text-neutral-50">
                   {{ field.label }}
-                  <span v-if="field.required" class="text-danger-500">*</span>
+                  <span v-if="field.required" class="text-danger-500 dark:text-danger-400">*</span>
                 </label>
-                <p class="text-xs text-slate-500 mt-1">{{ field.description }}</p>
+                <p class="text-xs text-neutral-600 dark:text-neutral-400 mt-1">{{ field.description }}</p>
               </div>
               <div>
                 <select
                   v-model="columnMapping[field.key]"
                   :required="field.required"
-                  class="block w-full border border-slate-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
+                  class="block w-full bg-white dark:bg-dark-800 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg py-2.5 px-3 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all text-sm"
                 >
                   <option value="">-- Select Column --</option>
                   <option v-for="col in csvColumns" :key="col" :value="col">
@@ -200,62 +209,57 @@
         </div>
 
         <!-- Step 3: Preview & Confirm -->
-        <div v-if="currentStep === 2" class="px-6 py-8">
-          <h3 class="text-lg font-medium text-slate-900 mb-4">Preview & Confirm</h3>
-          <p class="text-sm text-slate-500 mb-6">
+        <div v-if="currentStep === 2">
+          <h3 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-2">Preview & Confirm</h3>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-6">
             Review the invoices that will be imported (showing first 5)
           </p>
 
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200">
-              <thead class="bg-slate-50">
+          <div class="overflow-x-auto rounded-lg border border-neutral-200 dark:border-dark-700">
+            <table class="min-w-full divide-y divide-neutral-200 dark:divide-dark-700">
+              <thead class="bg-neutral-50 dark:bg-dark-800">
                 <tr>
-                  <th class="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Client</th>
-                  <th class="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Invoice #</th>
-                  <th class="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Amount</th>
-                  <th class="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Due Date</th>
-                  <th class="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                  <th class="px-4 py-3 text-left text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">Client</th>
+                  <th class="px-4 py-3 text-left text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">Invoice #</th>
+                  <th class="px-4 py-3 text-left text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">Amount</th>
+                  <th class="px-4 py-3 text-left text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">Due Date</th>
+                  <th class="px-4 py-3 text-left text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">Status</th>
                 </tr>
               </thead>
-              <tbody class="bg-white divide-y divide-slate-200">
-                <tr v-for="(row, index) in previewData.slice(0, 5)" :key="index">
-                  <td class="px-3 py-4 whitespace-nowrap text-sm">
-                    <div class="font-medium text-slate-900">{{ row.client_name }}</div>
-                    <div class="text-slate-500">{{ row.client_email }}</div>
+              <tbody class="bg-white dark:bg-dark-900 divide-y divide-neutral-200 dark:divide-dark-700">
+                <tr v-for="(row, index) in previewData.slice(0, 5)" :key="index" class="hover:bg-neutral-50 dark:hover:bg-dark-800 transition-colors">
+                  <td class="px-4 py-4 text-sm">
+                    <div class="font-semibold text-neutral-900 dark:text-neutral-50">{{ row.client_name }}</div>
+                    <div class="text-neutral-500 dark:text-neutral-400 text-xs mt-0.5">{{ row.client_email }}</div>
                   </td>
-                  <td class="px-3 py-4 whitespace-nowrap text-sm text-slate-900">{{ row.invoice_number }}</td>
-                  <td class="px-3 py-4 whitespace-nowrap text-sm text-slate-900">
+                  <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-neutral-900 dark:text-neutral-50">{{ row.invoice_number }}</td>
+                  <td class="px-4 py-4 whitespace-nowrap text-sm font-semibold text-neutral-900 dark:text-neutral-50">
                     {{ row.amount }} {{ row.currency }}
                   </td>
-                  <td class="px-3 py-4 whitespace-nowrap text-sm text-slate-900">{{ row.due_date }}</td>
-                  <td class="px-3 py-4 whitespace-nowrap">
-                    <span
-                      class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
-                      :class="row.valid ? 'bg-success-100 text-success-800' : 'bg-danger-100 text-danger-800'"
-                    >
+                  <td class="px-4 py-4 whitespace-nowrap text-sm text-neutral-900 dark:text-neutral-50">{{ row.due_date }}</td>
+                  <td class="px-4 py-4 whitespace-nowrap">
+                    <Badge :variant="row.valid ? 'success' : 'danger'">
                       {{ row.valid ? 'Valid' : 'Invalid' }}
-                    </span>
+                    </Badge>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <div class="mt-4 p-4 bg-slate-50 rounded-lg">
-            <dl class="grid grid-cols-3 gap-4 text-center">
-              <div>
-                <dt class="text-sm font-medium text-slate-500">Total Rows</dt>
-                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ previewData.length }}</dd>
-              </div>
-              <div>
-                <dt class="text-sm font-medium text-slate-500">Valid</dt>
-                <dd class="mt-1 text-2xl font-semibold text-success-600">{{ validRows }}</dd>
-              </div>
-              <div>
-                <dt class="text-sm font-medium text-slate-500">Invalid</dt>
-                <dd class="mt-1 text-2xl font-semibold text-danger-600">{{ invalidRows }}</dd>
-              </div>
-            </dl>
+          <div class="mt-6 grid grid-cols-3 gap-4">
+            <div class="bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/10 rounded-lg p-4 text-center">
+              <dt class="text-xs font-semibold text-primary-700 dark:text-primary-400 uppercase tracking-wide mb-2">Total Rows</dt>
+              <dd class="text-3xl font-bold text-primary-900 dark:text-primary-300">{{ previewData.length }}</dd>
+            </div>
+            <div class="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/10 rounded-lg p-4 text-center">
+              <dt class="text-xs font-semibold text-success-700 dark:text-success-400 uppercase tracking-wide mb-2">Valid</dt>
+              <dd class="text-3xl font-bold text-success-900 dark:text-success-300">{{ validRows }}</dd>
+            </div>
+            <div class="bg-gradient-to-br from-danger-50 to-danger-100 dark:from-danger-900/20 dark:to-danger-800/10 rounded-lg p-4 text-center">
+              <dt class="text-xs font-semibold text-danger-700 dark:text-danger-400 uppercase tracking-wide mb-2">Invalid</dt>
+              <dd class="text-3xl font-bold text-danger-900 dark:text-danger-300">{{ invalidRows }}</dd>
+            </div>
           </div>
         </div>
 
@@ -342,7 +346,7 @@
             </svg>
           </button>
         </div>
-      </div>
+      </Card>
     </div>
   </AppLayout>
 </template>
@@ -352,6 +356,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLayout from '@/components/AppLayout.vue'
 import Card from '@/components/ui/Card.vue'
+import Badge from '@/components/ui/Badge.vue'
 import { useImportStore } from '@/stores/imports'
 
 const router = useRouter()
