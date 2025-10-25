@@ -48,6 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Email templates routes
     Route::apiResource('email-templates', \App\Http\Controllers\Api\EmailTemplateController::class);
     Route::post('/email-templates/preview', [\App\Http\Controllers\Api\EmailTemplateController::class, 'preview']);
+    Route::post('/email-templates/send-test', [\App\Http\Controllers\Api\EmailTemplateController::class, 'sendTest']);
 
     // User settings routes
     Route::prefix('settings')->group(function () {

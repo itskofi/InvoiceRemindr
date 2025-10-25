@@ -152,6 +152,9 @@ class EmailTemplateController extends Controller
             'currency' => 'EUR',
             'due_date' => now()->addDays(7)->format('Y-m-d'),
             'client_name' => 'John Doe',
+            'invoice_amount' => '$1,500.00',
+            'company_name' => $request->user()->company_name ?? 'Your Company',
+            'days_overdue' => '5',
         ];
 
         $subject = $request->subject;
@@ -168,5 +171,56 @@ class EmailTemplateController extends Controller
             'subject' => $subject,
             'body' => $body,
         ]);
+    }
+
+    /**
+     * Send test email with sample data.
+     */
+    public function sendTest(Request $request)
+    {
+        $request->validate([
+            'language' => 'required|string|in:en,de',
+            'template_type' => 'required|string|in:before_due,on_due,overdue',
+            'subject' => 'required|string|max:255',
+            'body' => 'required|string',
+        ]);
+
+        // Sample data for test email
+        $sampleData = [
+            'invoice_number' => 'INV-2024-001',
+            'amount' => '1,250.00',
+            'currency' => 'EUR',
+            'due_date' => now()->addDays(7)->format('F j, Y'),
+            'client_name' => 'John Doe',
+            'invoice_amount' => '$1,500.00',
+            'company_name' => $request->user()->company_name ?? 'Your Company',
+            'days_overdue' => '5',
+        ];
+
+        $subject = $request->subject;
+        $body = $request->body;
+
+        // Replace placeholders
+        foreach ($sampleData as $key => $value) {
+            $placeholder = '{{' . $key . '}}';
+            $subject = str_replace($placeholder, $value, $subject);
+            $body = str_replace($placeholder, $value, $body);
+        }
+
+        // Send test email
+        try {
+            \Illuminate\Support\Facades\Mail::raw($body, function ($message) use ($request, $subject) {
+                $message->to($request->user()->email)
+                    ->subject('[TEST] ' . $subject);
+            });
+
+            return response()->json([
+                'message' => 'Test email sent successfully to ' . $request->user()->email
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to send test email: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }
