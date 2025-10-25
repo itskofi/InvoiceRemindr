@@ -246,8 +246,8 @@ class InvoiceController extends Controller
                 $templateType = 'overdue';
             }
 
-            // Dispatch the reminder job asynchronously to queue (manual = true to bypass idempotency)
-            \App\Jobs\SendReminderEmailJob::dispatch($invoice, (int)$daysDifference, $templateType, true);
+            // Dispatch the reminder job asynchronously to queue (manual = true to bypass idempotency, isTest = false for real emails)
+            \App\Jobs\SendReminderEmailJob::dispatch($invoice, (int)$daysDifference, $templateType, true, false);
 
             return response()->json(['message' => 'Reminder queued successfully']);
         } catch (\Exception $e) {

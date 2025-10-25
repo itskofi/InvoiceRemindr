@@ -96,6 +96,7 @@ services:
             - laravel.test
             - pgsql
             - redis
+        restart: unless-stopped
         command: php artisan queue:work --tries=3 --timeout=90
 networks:
     sail:
