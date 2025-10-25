@@ -9,7 +9,16 @@
             Configure when to send payment reminders relative to invoice due dates
           </p>
         </div>
-        <div class="mt-4 sm:mt-0">
+        <div class="mt-4 sm:mt-0 flex gap-3">
+          <button
+            @click="showPresets = !showPresets"
+            class="inline-flex items-center px-4 py-2.5 border border-neutral-300 dark:border-dark-600 rounded-lg shadow-soft text-base font-semibold text-neutral-700 dark:text-neutral-300 bg-white dark:bg-dark-700 hover:bg-neutral-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
+          >
+            <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+            </svg>
+            Use Preset
+          </button>
           <button
             @click="createSchedule"
             class="inline-flex items-center px-4 py-2.5 border border-transparent rounded-lg shadow-soft text-base font-semibold text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
@@ -19,6 +28,39 @@
             </svg>
             New Schedule
           </button>
+        </div>
+      </div>
+
+      <!-- Preset Templates -->
+      <div v-if="showPresets" class="grid grid-cols-1 gap-4 md:grid-cols-3 animate-fade-in">
+        <div
+          v-for="preset in schedulePresets"
+          :key="preset.id"
+          @click="createFromPreset(preset)"
+          class="bg-white dark:bg-dark-800 border-2 border-neutral-200 dark:border-dark-700 rounded-xl p-6 hover:border-primary dark:hover:border-primary hover:shadow-glow transition-all cursor-pointer group"
+        >
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="text-lg font-bold text-neutral-900 dark:text-neutral-50 group-hover:text-primary transition-colors">
+              {{ preset.name }}
+            </h3>
+            <div class="flex-shrink-0 w-8 h-8 bg-gradient-to-br" :class="preset.colorClass + ' rounded-lg flex items-center justify-center shadow-soft'">
+              <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+          </div>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-4">{{ preset.description }}</p>
+          <div class="space-y-2">
+            <div class="flex items-center text-xs text-neutral-700 dark:text-neutral-300">
+              <svg class="w-4 h-4 mr-1.5 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span><strong>{{ preset.offsets.length }} reminders</strong> scheduled</span>
+            </div>
+            <div class="text-xs text-neutral-600 dark:text-neutral-400 ml-5.5">
+              {{ formatPresetOffsets(preset.offsets) }}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -231,6 +273,38 @@
                     </div>
                   </div>
 
+                  <!-- Send Time & Weekend Controls -->
+                  <div class="grid grid-cols-2 gap-4 p-4 bg-gradient-to-r from-secondary-50 to-primary-50 dark:from-secondary-900/20 dark:to-primary-900/20 border border-secondary-200 dark:border-secondary-800 rounded-xl">
+                    <div>
+                      <label for="default_send_time" class="block text-sm font-medium text-secondary-900 dark:text-secondary-300 mb-1">
+                        Default Send Time
+                      </label>
+                      <input
+                        id="default_send_time"
+                        v-model="scheduleForm.default_send_time"
+                        type="time"
+                        class="block w-full bg-white dark:bg-dark-900 border border-secondary-300 dark:border-secondary-700 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary sm:text-sm"
+                      />
+                      <p class="mt-1 text-xs text-secondary-600 dark:text-secondary-400">Timezone-aware send time</p>
+                    </div>
+                    <div class="flex items-center">
+                      <div class="flex items-start h-full pt-6">
+                        <div class="flex items-center h-5">
+                          <input
+                            id="skip_weekends"
+                            v-model="scheduleForm.skip_weekends"
+                            type="checkbox"
+                            class="h-4 w-4 text-secondary focus:ring-secondary border-secondary-300 dark:border-secondary-600 rounded"
+                          />
+                        </div>
+                        <div class="ml-3 text-sm">
+                          <label for="skip_weekends" class="font-medium text-secondary-900 dark:text-secondary-300">Skip Weekends</label>
+                          <p class="text-secondary-600 dark:text-secondary-400 text-xs">Move to next Monday if scheduled on weekend</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   <!-- Offsets -->
                   <div>
                     <div class="flex items-center justify-between mb-2">
@@ -333,13 +407,55 @@ const isLoading = ref(true)
 const isSaving = ref(false)
 const showModal = ref(false)
 const editingSchedule = ref(null)
+const showPresets = ref(false)
 
 const scheduleForm = reactive({
   name: '',
   description: '',
   is_active: true,
+  default_send_time: '09:00',
+  skip_weekends: false,
   offsets: []
 })
+
+const schedulePresets = [
+  {
+    id: 'gentle',
+    name: 'Gentle Approach',
+    description: 'Polite reminders with more buffer time. Best for long-term clients.',
+    colorClass: 'from-success-500 to-success-600',
+    offsets: [
+      { days: 7, template_type: 'before_due', send_time: '09:00' },
+      { days: 0, template_type: 'on_due', send_time: '09:00' },
+      { days: 7, template_type: 'overdue', send_time: '09:00' }
+    ]
+  },
+  {
+    id: 'balanced',
+    name: 'Balanced Schedule',
+    description: 'Standard reminder cadence. Works for most invoicing scenarios.',
+    colorClass: 'from-primary-500 to-primary-600',
+    offsets: [
+      { days: 3, template_type: 'before_due', send_time: '09:00' },
+      { days: 0, template_type: 'on_due', send_time: '09:00' },
+      { days: 3, template_type: 'overdue', send_time: '09:00' },
+      { days: 7, template_type: 'overdue', send_time: '09:00' }
+    ]
+  },
+  {
+    id: 'firm',
+    name: 'Firm Follow-Up',
+    description: 'Aggressive reminder schedule. Best for quick payment expectations.',
+    colorClass: 'from-danger-500 to-danger-600',
+    offsets: [
+      { days: 3, template_type: 'before_due', send_time: '09:00' },
+      { days: 0, template_type: 'on_due', send_time: '09:00' },
+      { days: 1, template_type: 'overdue', send_time: '09:00' },
+      { days: 3, template_type: 'overdue', send_time: '09:00' },
+      { days: 7, template_type: 'overdue', send_time: '09:00' }
+    ]
+  }
+]
 
 const formatOffsetDescription = (days) => {
   if (days === 0) return 'On due date'
@@ -356,11 +472,33 @@ const formatTemplateType = (type) => {
   return types[type] || type
 }
 
+const formatPresetOffsets = (offsets) => {
+  return offsets.map(o => {
+    if (o.template_type === 'on_due') return 'On due date'
+    if (o.template_type === 'before_due') return `${o.days}d before`
+    return `${o.days}d after`
+  }).join(', ')
+}
+
+const createFromPreset = (preset) => {
+  editingSchedule.value = null
+  scheduleForm.name = preset.name
+  scheduleForm.description = preset.description
+  scheduleForm.is_active = true
+  scheduleForm.default_send_time = '09:00'
+  scheduleForm.skip_weekends = false
+  scheduleForm.offsets = JSON.parse(JSON.stringify(preset.offsets)) // Deep copy
+  showModal.value = true
+  showPresets.value = false
+}
+
 const createSchedule = () => {
   editingSchedule.value = null
   scheduleForm.name = ''
   scheduleForm.description = ''
   scheduleForm.is_active = true
+  scheduleForm.default_send_time = '09:00'
+  scheduleForm.skip_weekends = false
   scheduleForm.offsets = [{ days: 7, template_type: 'before_due', send_time: '09:00' }]
   showModal.value = true
 }
@@ -370,6 +508,8 @@ const editSchedule = (schedule) => {
   scheduleForm.name = schedule.name
   scheduleForm.description = schedule.description || ''
   scheduleForm.is_active = schedule.is_active
+  scheduleForm.default_send_time = schedule.default_send_time?.substring(0, 5) || '09:00'
+  scheduleForm.skip_weekends = schedule.skip_weekends || false
   // Convert from backend format (negative/positive offset) to UI format (positive days + type)
   scheduleForm.offsets = schedule.offsets.map(o => ({
     days: Math.abs(o.day_offset),
@@ -400,6 +540,8 @@ const saveSchedule = async () => {
       name: scheduleForm.name,
       description: scheduleForm.description,
       is_active: scheduleForm.is_active,
+      default_send_time: scheduleForm.default_send_time + ':00', // Convert HH:MM to HH:MM:SS
+      skip_weekends: scheduleForm.skip_weekends,
       offsets: scheduleForm.offsets.map(o => {
         let dayOffset
         if (o.template_type === 'before_due') {

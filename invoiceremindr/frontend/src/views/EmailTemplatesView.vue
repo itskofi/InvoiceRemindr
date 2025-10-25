@@ -92,6 +92,39 @@
           <!-- Edit Mode -->
           <form v-else @submit.prevent="saveTemplate(template.id)" class="px-6 py-5">
             <div class="space-y-4">
+              <!-- Tone Presets -->
+              <div class="bg-gradient-to-r from-secondary-50 to-primary-50 dark:from-secondary-900/20 dark:to-primary-900/20 border border-secondary-200 dark:border-secondary-800 rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="text-sm font-semibold text-secondary-900 dark:text-secondary-300 mb-1">Load Preset Tone</h4>
+                    <p class="text-xs text-secondary-700 dark:text-secondary-400">Choose a pre-written template optimized for conversion</p>
+                  </div>
+                  <div class="flex gap-2">
+                    <button
+                      type="button"
+                      @click="loadPreset(template.id, 'friendly')"
+                      class="px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-success-300 dark:border-success-700 bg-white dark:bg-dark-800 text-success-700 dark:text-success-300 hover:bg-success-50 dark:hover:bg-success-900/20 transition-colors"
+                    >
+                      Friendly
+                    </button>
+                    <button
+                      type="button"
+                      @click="loadPreset(template.id, 'neutral')"
+                      class="px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-primary-300 dark:border-primary-700 bg-white dark:bg-dark-800 text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
+                    >
+                      Neutral
+                    </button>
+                    <button
+                      type="button"
+                      @click="loadPreset(template.id, 'firm')"
+                      class="px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-warning-300 dark:border-warning-700 bg-white dark:bg-dark-800 text-warning-700 dark:text-warning-300 hover:bg-warning-50 dark:hover:bg-warning-900/20 transition-colors"
+                    >
+                      Firm
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
               <div>
                 <label :for="`subject-${template.id}`" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
                   Subject <span class="text-danger-500 dark:text-danger-400">*</span>
@@ -137,6 +170,21 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                   </svg>
                   Preview
+                </button>
+                <button
+                  type="button"
+                  @click="sendTestEmail(template.id)"
+                  :disabled="isSendingTest"
+                  class="inline-flex items-center px-4 py-2 border border-neutral-300 dark:border-dark-600 shadow-soft text-sm font-medium rounded-lg text-neutral-700 dark:text-neutral-300 bg-white dark:bg-dark-700 hover:bg-neutral-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg v-if="isSendingTest" class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <svg v-else class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                  </svg>
+                  {{ isSendingTest ? 'Sending...' : 'Send Test' }}
                 </button>
                 <button
                   type="submit"
@@ -211,9 +259,138 @@ const notificationStore = useNotificationStore()
 const templates = ref([])
 const isLoading = ref(true)
 const isSaving = ref(false)
+const isSendingTest = ref(false)
 const editingId = ref(null)
 const editForms = reactive({})
 const previewData = ref(null)
+
+// High-converting preset templates
+const tonePresets = {
+  before_due: {
+    friendly: {
+      subject: 'Friendly reminder — invoice {{invoice_number}} is due on {{due_date}}',
+      body: `Hi {{client_name}},
+
+I hope this message finds you well! I wanted to send a friendly reminder that invoice {{invoice_number}} for {{invoice_amount}} is due on {{due_date}}.
+
+If you've already taken care of this, please disregard this message — and thank you! If you have any questions about the invoice or need any clarification, I'm here to help.
+
+You can make payment at your earliest convenience. Just reply to this email if you need anything.
+
+Best regards,
+{{company_name}}`
+    },
+    neutral: {
+      subject: 'Payment reminder: Invoice {{invoice_number}} due {{due_date}}',
+      body: `Dear {{client_name}},
+
+This is a reminder that invoice {{invoice_number}} for {{invoice_amount}} is due on {{due_date}}.
+
+Please process this payment at your earliest convenience. If you have any questions or concerns regarding this invoice, please don't hesitate to contact us.
+
+Thank you for your prompt attention to this matter.
+
+Best regards,
+{{company_name}}`
+    },
+    firm: {
+      subject: 'Action required: Invoice {{invoice_number}} due soon',
+      body: `Dear {{client_name}},
+
+This is to remind you that invoice {{invoice_number}} for {{invoice_amount}} is due on {{due_date}}.
+
+To avoid any service interruption, please ensure payment is processed by the due date.
+
+If you have any questions or need to discuss payment arrangements, please contact us immediately.
+
+Thank you,
+{{company_name}}`
+    }
+  },
+  on_due: {
+    friendly: {
+      subject: 'Invoice {{invoice_number}} is due today',
+      body: `Hi {{client_name}},
+
+Just a quick note that invoice {{invoice_number}} for {{invoice_amount}} is due today.
+
+If you've already sent payment, thank you so much! If not, I'd appreciate if you could process it today. Please let me know once it's done so I can confirm receipt.
+
+If there are any issues or questions, just reply to this email.
+
+Thanks!
+{{company_name}}`
+    },
+    neutral: {
+      subject: 'Invoice {{invoice_number}} due today — {{due_date}}',
+      body: `Dear {{client_name}},
+
+This is a reminder that invoice {{invoice_number}} for {{invoice_amount}} is due today ({{due_date}}).
+
+Please confirm payment has been processed. If you've already paid, please disregard this message.
+
+If you have any questions, please contact us.
+
+Best regards,
+{{company_name}}`
+    },
+    firm: {
+      subject: 'Urgent: Invoice {{invoice_number}} due today',
+      body: `Dear {{client_name}},
+
+Invoice {{invoice_number}} for {{invoice_amount}} is due today ({{due_date}}).
+
+Please process payment immediately to avoid late fees and service interruption.
+
+Contact us immediately if there are any issues.
+
+{{company_name}}`
+    }
+  },
+  overdue: {
+    friendly: {
+      subject: 'Overdue invoice {{invoice_number}} — let\'s resolve this',
+      body: `Hi {{client_name}},
+
+I wanted to reach out regarding invoice {{invoice_number}} for {{invoice_amount}}, which was due on {{due_date}} ({{days_overdue}} days ago).
+
+I understand that sometimes things slip through the cracks or unexpected issues come up. If there's a problem with the invoice or you need to discuss payment arrangements, please let me know — I'm happy to help work something out.
+
+Could you please send payment this week or get in touch to discuss? I really appreciate your business and want to make this as smooth as possible.
+
+Thanks for your attention to this,
+{{company_name}}`
+    },
+    neutral: {
+      subject: 'Overdue: Invoice {{invoice_number}}',
+      body: `Dear {{client_name}},
+
+Invoice {{invoice_number}} for {{invoice_amount}} is now {{days_overdue}} days overdue (due date was {{due_date}}).
+
+Please process payment immediately. If you've already paid, please send confirmation.
+
+If there are any issues preventing payment, please contact us to discuss.
+
+Best regards,
+{{company_name}}`
+    },
+    firm: {
+      subject: 'Final notice: Invoice {{invoice_number}} overdue',
+      body: `Dear {{client_name}},
+
+Invoice {{invoice_number}} for {{invoice_amount}} is now {{days_overdue}} days overdue. The original due date was {{due_date}}.
+
+This is a final courtesy notice. Payment must be received within 3 business days to avoid:
+• Late payment fees
+• Service suspension
+• Collection proceedings
+
+Please remit payment immediately or contact us to make arrangements.
+
+{{company_name}}`
+    }
+  }
+}
 
 const toggleEdit = (templateId) => {
   if (editingId.value === templateId) {
@@ -304,6 +481,52 @@ const previewTemplate = async (templateId) => {
 
 const closePreview = () => {
   previewData.value = null
+}
+
+const loadPreset = (templateId, tone) => {
+  const template = templates.value.find(t => t.id === templateId)
+  if (!template) return
+  
+  const preset = tonePresets[template.template_type]?.[tone]
+  if (!preset) {
+    notificationStore.error('Preset not found for this template type')
+    return
+  }
+  
+  editForms[templateId] = {
+    subject: preset.subject,
+    body: preset.body
+  }
+  
+  notificationStore.success(`${tone.charAt(0).toUpperCase() + tone.slice(1)} tone loaded! You can customize it further.`)
+}
+
+const sendTestEmail = async (templateId) => {
+  const template = templates.value.find(t => t.id === templateId)
+  const formData = editForms[templateId]
+  
+  if (!formData || !formData.subject || !formData.body) {
+    notificationStore.error('Please fill in subject and body before sending test email')
+    return
+  }
+  
+  isSendingTest.value = true
+  try {
+    // Call API endpoint to send test email
+    await emailTemplateStore.sendTestEmail({
+      language: template?.language || 'en',
+      template_type: template?.template_type || 'before_due',
+      subject: formData.subject,
+      body: formData.body
+    })
+    
+    notificationStore.success(`Test email sent to ${authStore.user?.email || 'your email'}!`)
+  } catch (error) {
+    console.error('Failed to send test email:', error)
+    notificationStore.error(error.response?.data?.message || 'Failed to send test email')
+  } finally {
+    isSendingTest.value = false
+  }
 }
 
 onMounted(async () => {

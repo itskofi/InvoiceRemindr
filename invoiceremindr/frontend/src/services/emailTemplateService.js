@@ -27,6 +27,10 @@ const emailTemplateService = {
 
   previewTemplate(data) {
     return api.post('/email-templates/preview', data)
+  },
+
+  sendTestEmail(data) {
+    return api.post('/email-templates/send-test', data)
   }
 }
 

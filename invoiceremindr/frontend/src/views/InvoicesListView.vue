@@ -44,68 +44,221 @@
       </div>
     </div>
 
-    <!-- Filters -->
-    <Card class="mb-6 animate-fade-in-down">
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <Input
-          v-model="filters.search"
-          type="text"
-          label="Search"
-          placeholder="Invoice number or client"
-        >
-          <template #icon>
-            <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-3 mb-6">
+      <Card hoverable class="animate-fade-in-up">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Total Outstanding</p>
+            <p class="text-2xl font-bold text-neutral-900 dark:text-neutral-50">{{ formatCurrency(summaryStats.totalOutstanding, 'EUR') }}</p>
+          </div>
+          <div class="w-12 h-12 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/20 dark:to-primary-800/10 rounded-xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
             </svg>
-          </template>
-        </Input>
-        
-        <div>
-          <label for="status" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Status</label>
-          <select
-            id="status"
-            v-model="filters.is_paid"
-            class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-          >
-            <option :value="null">All Invoices</option>
-            <option :value="false">Unpaid</option>
-            <option :value="true">Paid</option>
-          </select>
+          </div>
         </div>
-        
-        <div class="flex items-end">
-          <label class="flex items-center cursor-pointer">
-            <input
-              v-model="filters.overdue"
-              type="checkbox"
-              class="rounded border-neutral-300 dark:border-dark-600 text-primary-600 focus:ring-primary-500 transition-colors"
-            />
-            <span class="ml-2 text-sm text-neutral-700 dark:text-neutral-300">Overdue only</span>
-          </label>
-        </div>
-        
-            <div class="flex items-end gap-3">
-              <Button @click="applyFilters" variant="primary" class="flex-1">
-                <template #icon>
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-                  </svg>
-                </template>
-                Apply
-              </Button>
-              <button
-                @click="clearFilters"
-                class="group px-4 py-2.5 rounded-lg border-2 border-neutral-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-neutral-700 dark:text-neutral-300 hover:border-danger-400 dark:hover:border-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20 hover:text-danger-600 dark:hover:text-danger-400 transition-all duration-200 flex items-center gap-2 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-danger-500 focus:ring-offset-2 dark:focus:ring-offset-dark-800"
-                title="Clear all filters"
-              >
-                <svg class="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-                <span>Reset</span>
-              </button>
+      </Card>
+
+      <Card hoverable class="animate-fade-in-up animation-delay-100">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Overdue</p>
+            <div class="flex items-center space-x-2">
+              <p class="text-2xl font-bold text-neutral-900 dark:text-neutral-50">{{ summaryStats.overdueCount }}</p>
+              <Badge v-if="summaryStats.overdueCount > 0" variant="danger" pulse class="text-xs">Urgent</Badge>
             </div>
+          </div>
+          <div class="w-12 h-12 bg-gradient-to-br from-danger-100 to-danger-200 dark:from-danger-900/20 dark:to-danger-800/10 rounded-xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-danger-600 dark:text-danger-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+            </svg>
+          </div>
+        </div>
+      </Card>
+
+      <Card hoverable class="animate-fade-in-up animation-delay-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Due This Week</p>
+            <p class="text-2xl font-bold text-neutral-900 dark:text-neutral-50">{{ summaryStats.dueThisWeek }}</p>
+          </div>
+          <div class="w-12 h-12 bg-gradient-to-br from-warning-100 to-warning-200 dark:from-warning-900/20 dark:to-warning-800/10 rounded-xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-warning-600 dark:text-warning-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </Card>
+    </div>
+
+    <!-- Filters - Sticky on Scroll -->
+    <div class="sticky top-0 z-10 bg-neutral-50 dark:bg-dark-900 pt-4 -mt-4">
+      <Card class="mb-6 animate-fade-in-down shadow-lg">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-6">
+          <!-- Search -->
+          <div class="lg:col-span-2">
+            <Input
+              v-model="filters.search"
+              type="text"
+              label="Search"
+              placeholder="Invoice number or client"
+            >
+              <template #icon>
+                <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+              </template>
+            </Input>
+          </div>
+          
+          <!-- Status -->
+          <div>
+            <label for="status" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Status</label>
+            <select
+              id="status"
+              v-model="filters.is_paid"
+              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+            >
+              <option :value="null">All</option>
+              <option :value="false">Unpaid</option>
+              <option :value="true">Paid</option>
+            </select>
+          </div>
+          
+          <!-- Client Filter -->
+          <div>
+            <label for="client" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Client</label>
+            <select
+              id="client"
+              v-model="filters.client_id"
+              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+            >
+              <option :value="null">All Clients</option>
+              <option v-for="client in uniqueClients" :key="client.id" :value="client.id">
+                {{ client.name }}
+              </option>
+            </select>
+          </div>
+          
+          <!-- Due Date From -->
+          <div>
+            <label for="due_from" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Due From</label>
+            <input
+              id="due_from"
+              v-model="filters.due_from"
+              type="date"
+              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+            />
+          </div>
+          
+          <!-- Due Date To -->
+          <div>
+            <label for="due_to" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Due To</label>
+            <input
+              id="due_to"
+              v-model="filters.due_to"
+              type="date"
+              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+            />
+          </div>
+        </div>
+        
+        <!-- Second Row: Amount Range, Overdue, Actions -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-6 mt-4">
+          <!-- Amount Min -->
+          <div>
+            <label for="amount_min" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Min Amount</label>
+            <input
+              id="amount_min"
+              v-model.number="filters.amount_min"
+              type="number"
+              step="0.01"
+              placeholder="0.00"
+              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+            />
+          </div>
+          
+          <!-- Amount Max -->
+          <div>
+            <label for="amount_max" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Max Amount</label>
+            <input
+              id="amount_max"
+              v-model.number="filters.amount_max"
+              type="number"
+              step="0.01"
+              placeholder="999999.99"
+              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+            />
+          </div>
+          
+          <!-- Overdue Only -->
+          <div class="flex items-end">
+            <label class="flex items-center cursor-pointer h-10">
+              <input
+                v-model="filters.overdue"
+                type="checkbox"
+                class="rounded border-neutral-300 dark:border-dark-600 text-primary-600 focus:ring-primary-500 transition-colors"
+              />
+              <span class="ml-2 text-sm text-neutral-700 dark:text-neutral-300">Overdue only</span>
+            </label>
+          </div>
+          
+          <!-- Spacer -->
+          <div class="hidden lg:block lg:col-span-2"></div>
+          
+          <!-- Action Buttons -->
+          <div class="lg:col-span-1 flex items-end gap-3">
+            <Button @click="applyFilters" variant="primary" class="flex-1">
+              <template #icon>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                </svg>
+              </template>
+              Apply
+            </Button>
+            <button
+              @click="clearFilters"
+              class="group px-4 py-2.5 rounded-lg border-2 border-neutral-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-neutral-700 dark:text-neutral-300 hover:border-danger-400 dark:hover:border-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20 hover:text-danger-600 dark:hover:text-danger-400 transition-all duration-200 flex items-center gap-2 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-danger-500 focus:ring-offset-2 dark:focus:ring-offset-dark-800"
+              title="Clear all filters"
+            >
+              <svg class="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+      </Card>
+    </div>
+
+    <!-- Analytics Charts Section -->
+    <div v-if="!invoiceStore.isLoading && invoiceStore.invoices.length > 0" class="mb-6 space-y-6">
+      <!-- Status Distribution & Top Clients Row -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <!-- Status Distribution Mini Donut -->
+        <Card title="Status Distribution" class="animate-fade-in-up">
+          <template #headerAction>
+            <span class="text-xs text-neutral-500 dark:text-neutral-400">Filtered view</span>
+          </template>
+          <div class="h-56 flex items-center justify-center">
+            <DoughnutChart v-if="invoiceStatusChartData" :data="invoiceStatusChartData" :key="chartKey" />
+            <Spinner v-else size="sm" />
+          </div>
+        </Card>
+
+        <!-- Top Clients by Outstanding Amount -->
+        <Card title="Top Clients by Outstanding" class="lg:col-span-2 animate-fade-in-up animation-delay-100">
+          <template #headerAction>
+            <span class="text-xs text-neutral-500 dark:text-neutral-400">Top 5</span>
+          </template>
+          <div class="h-56 flex items-center justify-center">
+            <BarChart v-if="topClientsChartData" :data="topClientsChartData" :horizontal="true" :options="topClientsChartOptions" :key="chartKey" />
+            <Spinner v-else size="sm" />
+          </div>
+        </Card>
       </div>
-    </Card>
+    </div>
 
     <!-- Invoices Content -->
     <Card v-if="invoiceStore.isLoading" padding="lg">
@@ -311,26 +464,218 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useInvoiceStore } from '@/stores/invoices'
 import { useNotificationStore } from '@/stores/notifications'
+import { useDarkMode } from '@/composables/useDarkMode'
 import AppLayout from '@/components/AppLayout.vue'
 import Card from '@/components/ui/Card.vue'
 import Badge from '@/components/ui/Badge.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import Spinner from '@/components/ui/Spinner.vue'
+import DoughnutChart from '@/components/charts/DoughnutChart.vue'
+import BarChart from '@/components/charts/BarChart.vue'
+import { colors } from '@/utils/chartConfig'
 
 const invoiceStore = useInvoiceStore()
 const notificationStore = useNotificationStore()
+const { isDark } = useDarkMode()
 
 const viewMode = ref('list') // 'list' or 'grid'
+
+// Force chart re-render on theme change
+const chartKey = ref(0)
+watch(isDark, () => {
+  chartKey.value++
+})
 
 const filters = ref({
   search: '',
   is_paid: null,
   overdue: false,
-  upcoming: false
+  upcoming: false,
+  client_id: null,
+  due_from: null,
+  due_to: null,
+  amount_min: null,
+  amount_max: null
+})
+
+// Unique clients for filter dropdown
+const uniqueClients = computed(() => {
+  const invoices = invoiceStore.invoices || []
+  const clientsMap = new Map()
+  
+  invoices.forEach(invoice => {
+    if (invoice.client && !clientsMap.has(invoice.client.id)) {
+      clientsMap.set(invoice.client.id, invoice.client)
+    }
+  })
+  
+  return Array.from(clientsMap.values()).sort((a, b) => a.name.localeCompare(b.name))
+})
+
+// Computed summary statistics
+const summaryStats = computed(() => {
+  const invoices = invoiceStore.invoices || []
+  const now = new Date()
+  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+  
+  let totalOutstanding = 0
+  let overdueCount = 0
+  let dueThisWeek = 0
+  
+  invoices.forEach(invoice => {
+    if (!invoice.is_paid) {
+      totalOutstanding += parseFloat(invoice.amount || 0)
+      
+      const dueDate = new Date(invoice.due_date)
+      if (dueDate < now) {
+        overdueCount++
+      }
+      
+      if (dueDate >= now && dueDate <= oneWeekFromNow) {
+        dueThisWeek++
+      }
+    }
+  })
+  
+  return {
+    totalOutstanding,
+    overdueCount,
+    dueThisWeek
+  }
+})
+
+// Chart Data - Invoice Status Distribution
+const invoiceStatusChartData = computed(() => {
+  const invoices = invoiceStore.invoices || []
+  if (invoices.length === 0) return null
+  
+  let paid = 0
+  let pending = 0
+  let overdue = 0
+  const now = new Date()
+  
+  invoices.forEach(invoice => {
+    if (invoice.is_paid) {
+      paid++
+    } else if (new Date(invoice.due_date) < now) {
+      overdue++
+    } else {
+      pending++
+    }
+  })
+  
+  if (paid + pending + overdue === 0) return null
+  
+  return {
+    labels: ['Paid', 'Pending', 'Overdue'],
+    datasets: [{
+      data: [paid, pending, overdue],
+      backgroundColor: [colors.success, colors.info, colors.danger],
+      borderColor: ['#fff', '#fff', '#fff'],
+      borderWidth: 2,
+    }]
+  }
+})
+
+// Chart Data - Top Clients by Outstanding Amount
+const topClientsChartData = computed(() => {
+  const invoices = invoiceStore.invoices || []
+  const clientsMap = new Map()
+  
+  invoices.forEach(invoice => {
+    if (!invoice.is_paid && invoice.client) {
+      const clientId = invoice.client.id
+      const clientName = invoice.client.name
+      const existing = clientsMap.get(clientId) || { name: clientName, total: 0 }
+      existing.total += parseFloat(invoice.amount || 0)
+      clientsMap.set(clientId, existing)
+    }
+  })
+  
+  const topClients = Array.from(clientsMap.values())
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 5)
+  
+  if (topClients.length === 0) return null
+  
+  return {
+    labels: topClients.map(c => c.name),
+    datasets: [{
+      label: 'Outstanding Amount',
+      data: topClients.map(c => c.total),
+      backgroundColor: colors.primary,
+      borderRadius: 8,
+      isCurrency: true
+    }]
+  }
+})
+
+// Chart Options - Top Clients
+const topClientsChartOptions = computed(() => {
+  const textColor = isDark.value ? '#d1d5db' : '#525252'
+  const gridColor = isDark.value ? '#374151' : '#e5e5e5'
+  
+  return {
+    indexAxis: 'y',
+    maintainAspectRatio: true,
+    plugins: {
+      legend: {
+        display: false
+      },
+      tooltip: {
+        enabled: true,
+        callbacks: {
+          label: (context) => {
+            const value = context.parsed.x
+            return `Outstanding: ${new Intl.NumberFormat('en-US', {
+              style: 'currency',
+              currency: 'EUR'
+            }).format(value)}`
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        beginAtZero: true,
+        grid: {
+          display: true,
+          color: gridColor,
+          drawBorder: false
+        },
+        ticks: {
+          color: textColor,
+          font: {
+            family: "'Inter', sans-serif",
+            size: 11
+          },
+          callback: function(value) {
+            return new Intl.NumberFormat('en-US', {
+              style: 'currency',
+              currency: 'EUR',
+              minimumFractionDigits: 0,
+            }).format(value)
+          }
+        }
+      },
+      y: {
+        grid: {
+          display: false
+        },
+        ticks: {
+          color: textColor,
+          font: {
+            family: "'Inter', sans-serif",
+            size: 11
+          }
+        }
+      }
+    }
+  }
 })
 
 const getStatusText = (invoice) => {
@@ -360,7 +705,12 @@ const clearFilters = () => {
     search: '',
     is_paid: null,
     overdue: false,
-    upcoming: false
+    upcoming: false,
+    client_id: null,
+    due_from: null,
+    due_to: null,
+    amount_min: null,
+    amount_max: null
   }
   invoiceStore.clearFilters()
   invoiceStore.fetchInvoices(1, {})

@@ -115,6 +115,20 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
       } finally {
         this.loading = false
       }
+    },
+
+    async sendTestEmail(data) {
+      this.loading = true
+      this.error = null
+      try {
+        const response = await emailTemplateService.sendTestEmail(data)
+        return response.data
+      } catch (error) {
+        this.error = error.message || 'Failed to send test email'
+        throw error
+      } finally {
+        this.loading = false
+      }
     }
   }
 })

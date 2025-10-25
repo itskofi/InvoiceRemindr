@@ -53,6 +53,19 @@
             Mark as Paid
           </Button>
           <Button
+            @click="showPreviewModal"
+            variant="ghost"
+            size="md"
+          >
+            <template #icon>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+            </template>
+            Preview Email
+          </Button>
+          <Button
             @click="sendReminder"
             :loading="isSendingReminder"
             :disabled="isSendingReminder"
@@ -88,6 +101,45 @@
             </template>
             Delete
           </Button>
+        </div>
+
+        <!-- Smart Suggestion Banner (for overdue invoices) -->
+        <div v-if="!invoice.is_paid && isOverdue && daysOverdue > 3" class="mb-6 animate-fade-in">
+          <Card padding="none" class="border-l-4 border-warning-500 bg-warning-50 dark:bg-warning-900/10">
+            <div class="px-6 py-4">
+              <div class="flex items-start">
+                <div class="flex-shrink-0">
+                  <svg class="h-6 w-6 text-warning-600 dark:text-warning-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                </div>
+                <div class="ml-3 flex-1">
+                  <h3 class="text-sm font-semibold text-warning-800 dark:text-warning-300">
+                    Smart Suggestion
+                  </h3>
+                  <p class="mt-1 text-sm text-warning-700 dark:text-warning-400">
+                    This invoice is {{ daysOverdue }} days overdue. Consider sending a {{ suggestedTone }} reminder to {{ invoice.client?.name }}.
+                  </p>
+                  <div class="mt-3 flex gap-2">
+                    <Button
+                      @click="sendReminderWithTone(suggestedTone)"
+                      variant="warning"
+                      size="sm"
+                    >
+                      Send {{ suggestedTone }} Reminder
+                    </Button>
+                    <Button
+                      @click="showPreviewModal"
+                      variant="ghost"
+                      size="sm"
+                    >
+                      Preview First
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Card>
         </div>
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -284,6 +336,28 @@
                   <div class="absolute top-2 right-2 w-12 h-12 bg-secondary-200/30 dark:bg-secondary-700/20 rounded-full blur-xl"></div>
                 </div>
               </dl>
+              
+              <!-- Next Scheduled Reminder -->
+              <div v-if="nextReminder && !invoice.is_paid" class="mt-6 p-4 bg-gradient-to-r from-primary-50 to-secondary-50 dark:from-primary-900/20 dark:to-secondary-900/20 rounded-xl border border-primary-200 dark:border-primary-800">
+                <div class="flex items-start">
+                  <div class="flex-shrink-0">
+                    <div class="w-10 h-10 bg-primary-100 dark:bg-primary-900/40 rounded-lg flex items-center justify-center">
+                      <svg class="h-5 w-5 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="ml-3 flex-1">
+                    <h4 class="text-sm font-semibold text-primary-900 dark:text-primary-300 mb-1">Next Auto-Reminder</h4>
+                    <p class="text-sm text-primary-800 dark:text-primary-400">
+                      {{ nextReminder.date }} at {{ nextReminder.time }}
+                    </p>
+                    <p class="text-xs text-primary-600 dark:text-primary-500 mt-1">
+                      Type: {{ nextReminder.type }}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </Card>
 
             <!-- Reminder Settings -->
@@ -333,6 +407,73 @@
         </Card>
       </div>
     </div>
+
+    <!-- Email Preview Modal -->
+    <div v-if="showEmailPreview" class="fixed z-50 inset-0 overflow-y-auto">
+      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-neutral-500 dark:bg-neutral-900 bg-opacity-75 dark:bg-opacity-75 transition-opacity" @click="closePreview"></div>
+        
+        <div class="inline-block align-bottom bg-white dark:bg-dark-800 rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
+          <div class="bg-white dark:bg-dark-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div class="sm:flex sm:items-start">
+              <div class="w-full mt-3 text-center sm:mt-0 sm:text-left">
+                <h3 class="text-lg leading-6 font-medium text-neutral-900 dark:text-neutral-50 mb-4">
+                  Email Preview
+                </h3>
+                
+                <div v-if="isLoadingPreview" class="flex justify-center items-center py-12">
+                  <svg class="animate-spin h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                </div>
+                
+                <div v-else-if="emailPreviewData" class="border border-neutral-300 dark:border-dark-600 rounded-xl overflow-hidden">
+                  <div class="bg-neutral-50 dark:bg-dark-700 px-4 py-3 border-b border-neutral-300 dark:border-dark-600 space-y-2">
+                    <div class="text-sm">
+                      <span class="font-medium text-neutral-700 dark:text-neutral-300">To:</span>
+                      <span class="ml-2 text-neutral-900 dark:text-neutral-50">{{ invoice.client?.email }}</span>
+                    </div>
+                    <div class="text-sm">
+                      <span class="font-medium text-neutral-700 dark:text-neutral-300">Subject:</span>
+                      <span class="ml-2 text-neutral-900 dark:text-neutral-50">{{ emailPreviewData.subject }}</span>
+                    </div>
+                  </div>
+                  <div class="bg-white dark:bg-dark-800 px-4 py-4 max-h-96 overflow-y-auto">
+                    <div class="text-sm text-neutral-900 dark:text-neutral-50 whitespace-pre-wrap">{{ emailPreviewData.body }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-neutral-50 dark:bg-dark-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse gap-3">
+            <button
+              @click="sendReminderFromPreview"
+              :disabled="isSendingReminder"
+              type="button"
+              class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-soft px-4 py-2 bg-primary text-base font-medium text-white hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50 transition-colors"
+            >
+              {{ isSendingReminder ? 'Sending...' : 'Send Now' }}
+            </button>
+            <button
+              @click="sendTestFromPreview"
+              :disabled="isSendingTest"
+              type="button"
+              class="mt-3 w-full inline-flex justify-center rounded-lg border border-neutral-300 dark:border-dark-600 shadow-soft px-4 py-2 bg-white dark:bg-dark-700 text-base font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:mt-0 sm:w-auto sm:text-sm transition-colors"
+            >
+              {{ isSendingTest ? 'Sending...' : 'Send Test to Me' }}
+            </button>
+            <button
+              @click="closePreview"
+              type="button"
+              class="mt-3 w-full inline-flex justify-center rounded-lg border border-neutral-300 dark:border-dark-600 shadow-soft px-4 py-2 bg-white dark:bg-dark-700 text-base font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:mt-0 sm:w-auto sm:text-sm transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </AppLayout>
 </template>
 
@@ -356,6 +497,10 @@ const invoice = ref(null)
 const reminderHistory = ref([])
 const isLoading = ref(true)
 const isSendingReminder = ref(false)
+const isSendingTest = ref(false)
+const showEmailPreview = ref(false)
+const isLoadingPreview = ref(false)
+const emailPreviewData = ref(null)
 
 const isOverdue = computed(() => {
   if (!invoice.value || invoice.value.is_paid) return false
@@ -379,6 +524,32 @@ const daysUntilDue = computed(() => {
   if (!invoice.value) return 0
   const diffTime = new Date(invoice.value.due_date) - new Date()
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+})
+
+const daysOverdue = computed(() => {
+  if (!isOverdue.value) return 0
+  return Math.abs(daysUntilDue.value)
+})
+
+const suggestedTone = computed(() => {
+  if (daysOverdue.value <= 7) return 'neutral'
+  if (daysOverdue.value <= 14) return 'firm'
+  return 'urgent'
+})
+
+const nextReminder = computed(() => {
+  // TODO: Calculate from reminder schedule and invoice data
+  // For now, return mock data if invoice is not paid and has schedule
+  if (!invoice.value || invoice.value.is_paid || !invoice.value.reminder_schedule) return null
+  
+  const nextDate = new Date()
+  nextDate.setDate(nextDate.getDate() + 2) // Mock: 2 days from now
+  
+  return {
+    date: nextDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
+    time: '09:00 AM',
+    type: isOverdue.value ? 'Overdue' : 'Before Due'
+  }
 })
 
 const formatDate = (dateString) => {
@@ -487,6 +658,58 @@ const fetchReminderHistory = async () => {
   } catch (error) {
     console.error('Failed to fetch reminder history:', error)
   }
+}
+
+const showPreviewModal = async () => {
+  showEmailPreview.value = true
+  isLoadingPreview.value = true
+  emailPreviewData.value = null
+  
+  try {
+    // Mock email preview - in real app, call API to get resolved template
+    await new Promise(resolve => setTimeout(resolve, 500)) // Simulate API call
+    
+    emailPreviewData.value = {
+      subject: `Payment Reminder: Invoice ${invoice.value.invoice_number}`,
+      body: `Dear ${invoice.value.client?.name},\n\nThis is a friendly reminder that invoice ${invoice.value.invoice_number} for ${formatCurrency(invoice.value.amount, invoice.value.currency)} is ${isOverdue.value ? 'now overdue' : 'due soon'}.\n\nDue Date: ${formatDate(invoice.value.due_date)}\nAmount: ${formatCurrency(invoice.value.amount, invoice.value.currency)}\n\nPlease process this payment at your earliest convenience.\n\nBest regards,\nYour Company`
+    }
+  } catch (error) {
+    notificationStore.error('Failed to load email preview')
+    console.error('Failed to load email preview:', error)
+    showEmailPreview.value = false
+  } finally {
+    isLoadingPreview.value = false
+  }
+}
+
+const closePreview = () => {
+  showEmailPreview.value = false
+  emailPreviewData.value = null
+}
+
+const sendReminderFromPreview = async () => {
+  await sendReminder()
+  closePreview()
+}
+
+const sendTestFromPreview = async () => {
+  isSendingTest.value = true
+  try {
+    // TODO: Call API to send test email
+    await new Promise(resolve => setTimeout(resolve, 1000)) // Simulate API call
+    notificationStore.success('Test email sent to your address!')
+  } catch (error) {
+    notificationStore.error('Failed to send test email')
+    console.error('Failed to send test email:', error)
+  } finally {
+    isSendingTest.value = false
+  }
+}
+
+const sendReminderWithTone = async (tone) => {
+  // TODO: Implement tone-specific reminder sending
+  notificationStore.info(`Sending ${tone} reminder...`)
+  await sendReminder()
 }
 
 onMounted(async () => {

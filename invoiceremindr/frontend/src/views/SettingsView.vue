@@ -236,6 +236,134 @@
                 </div>
               </form>
             </Card>
+
+            <!-- Email Deliverability Card -->
+            <Card title="Email Deliverability" class="mt-6 animate-fade-in-up animation-delay-100">
+              <div class="space-y-6">
+                <!-- Deliverability Info -->
+                <div class="bg-gradient-to-r from-info-50 to-primary-50 dark:from-info-900/20 dark:to-primary-900/20 border border-info-200 dark:border-info-800 rounded-xl p-4">
+                  <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                      <svg class="h-5 w-5 text-info-600 dark:text-info-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                      </svg>
+                    </div>
+                    <div class="ml-3">
+                      <h4 class="text-sm font-semibold text-info-900 dark:text-info-300 mb-1">Why Deliverability Matters</h4>
+                      <p class="text-sm text-info-800 dark:text-info-400">
+                        Proper SPF, DKIM, and DMARC records ensure your reminder emails land in your clients' inboxes, not spam folders.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Deliverability Status Indicators -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div class="p-4 bg-white dark:bg-dark-700 border border-neutral-200 dark:border-dark-600 rounded-lg">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">SPF Record</span>
+                      <div class="w-3 h-3 rounded-full" :class="deliverabilityStatus.spf ? 'bg-success-500' : 'bg-warning-500'"></div>
+                    </div>
+                    <p class="text-xs text-neutral-600 dark:text-neutral-400">
+                      {{ deliverabilityStatus.spf ? 'Configured' : 'Not detected' }}
+                    </p>
+                  </div>
+                  <div class="p-4 bg-white dark:bg-dark-700 border border-neutral-200 dark:border-dark-600 rounded-lg">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">DKIM Record</span>
+                      <div class="w-3 h-3 rounded-full" :class="deliverabilityStatus.dkim ? 'bg-success-500' : 'bg-warning-500'"></div>
+                    </div>
+                    <p class="text-xs text-neutral-600 dark:text-neutral-400">
+                      {{ deliverabilityStatus.dkim ? 'Configured' : 'Not detected' }}
+                    </p>
+                  </div>
+                  <div class="p-4 bg-white dark:bg-dark-700 border border-neutral-200 dark:border-dark-600 rounded-lg">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">DMARC Record</span>
+                      <div class="w-3 h-3 rounded-full" :class="deliverabilityStatus.dmarc ? 'bg-success-500' : 'bg-warning-500'"></div>
+                    </div>
+                    <p class="text-xs text-neutral-600 dark:text-neutral-400">
+                      {{ deliverabilityStatus.dmarc ? 'Configured' : 'Not detected' }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- SMTP Provider Helper Links -->
+                <div>
+                  <h4 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50 mb-3">Quick Setup Guides</h4>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <a
+                      href="https://support.google.com/mail/answer/56256"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex items-center p-3 bg-neutral-50 dark:bg-dark-700 border border-neutral-200 dark:border-dark-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-600 hover:border-primary dark:hover:border-primary transition-all group"
+                    >
+                      <div class="w-8 h-8 bg-danger-100 dark:bg-danger-900/30 rounded flex items-center justify-center mr-3">
+                        <svg class="w-5 h-5 text-danger-600 dark:text-danger-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                          <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                        </svg>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-neutral-900 dark:text-neutral-50 group-hover:text-primary transition-colors">Using Gmail?</p>
+                        <p class="text-xs text-neutral-600 dark:text-neutral-400">Setup guide →</p>
+                      </div>
+                    </a>
+                    <a
+                      href="https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/use-connectors-to-configure-mail-flow/set-up-connectors-to-route-mail"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex items-center p-3 bg-neutral-50 dark:bg-dark-700 border border-neutral-200 dark:border-dark-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-600 hover:border-primary dark:hover:border-primary transition-all group"
+                    >
+                      <div class="w-8 h-8 bg-info-100 dark:bg-info-900/30 rounded flex items-center justify-center mr-3">
+                        <svg class="w-5 h-5 text-info-600 dark:text-info-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                          <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                        </svg>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-neutral-900 dark:text-neutral-50 group-hover:text-primary transition-colors">Using Outlook?</p>
+                        <p class="text-xs text-neutral-600 dark:text-neutral-400">Setup guide →</p>
+                      </div>
+                    </a>
+                    <a
+                      href="https://documentation.mailgun.com/en/latest/quickstart-sending.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex items-center p-3 bg-neutral-50 dark:bg-dark-700 border border-neutral-200 dark:border-dark-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-600 hover:border-primary dark:hover:border-primary transition-all group"
+                    >
+                      <div class="w-8 h-8 bg-warning-100 dark:bg-warning-900/30 rounded flex items-center justify-center mr-3">
+                        <svg class="w-5 h-5 text-warning-600 dark:text-warning-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                          <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                        </svg>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-neutral-900 dark:text-neutral-50 group-hover:text-primary transition-colors">Using Mailgun?</p>
+                        <p class="text-xs text-neutral-600 dark:text-neutral-400">Setup guide →</p>
+                      </div>
+                    </a>
+                    <a
+                      href="https://docs.sendgrid.com/ui/account-and-settings/how-to-set-up-domain-authentication"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex items-center p-3 bg-neutral-50 dark:bg-dark-700 border border-neutral-200 dark:border-dark-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-600 hover:border-primary dark:hover:border-primary transition-all group"
+                    >
+                      <div class="w-8 h-8 bg-success-100 dark:bg-success-900/30 rounded flex items-center justify-center mr-3">
+                        <svg class="w-5 h-5 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                          <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                        </svg>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-neutral-900 dark:text-neutral-50 group-hover:text-primary transition-colors">Using SendGrid?</p>
+                        <p class="text-xs text-neutral-600 dark:text-neutral-400">Setup guide →</p>
+                      </div>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </Card>
           </div>
 
           <!-- Preferences Tab -->
@@ -268,6 +396,85 @@
                     <option value="GBP">GBP - British Pound</option>
                     <option value="JPY">JPY - Japanese Yen</option>
                   </select>
+                </div>
+
+                <!-- Invoice Defaults Section -->
+                <div class="pt-6 border-t border-neutral-200 dark:border-dark-700">
+                  <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-50 mb-4">Invoice Defaults</h3>
+                  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                      <label for="default_payment_terms" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Payment Terms</label>
+                      <select
+                        id="default_payment_terms"
+                        v-model="preferencesForm.default_payment_terms"
+                        class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      >
+                        <option value="7">Net 7</option>
+                        <option value="14">Net 14</option>
+                        <option value="30">Net 30</option>
+                        <option value="60">Net 60</option>
+                        <option value="90">Net 90</option>
+                      </select>
+                      <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Default days until invoice is due</p>
+                    </div>
+
+                    <div>
+                      <label for="default_reminder_schedule" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Default Reminder Schedule</label>
+                      <select
+                        id="default_reminder_schedule"
+                        v-model="preferencesForm.default_reminder_schedule_id"
+                        class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      >
+                        <option :value="null">None</option>
+                        <option value="1">Standard Schedule</option>
+                        <option value="2">Gentle Approach</option>
+                        <option value="3">Aggressive Follow-up</option>
+                      </select>
+                      <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Auto-assigned to new invoices</p>
+                    </div>
+
+                    <div>
+                      <label for="invoice_number_pattern" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Invoice Number Pattern</label>
+                      <input
+                        id="invoice_number_pattern"
+                        v-model="preferencesForm.invoice_number_pattern"
+                        type="text"
+                        placeholder="INV-{YYYY}-{####}"
+                        class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      />
+                      <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{YYYY} = year, {####} = sequence</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Email Defaults Section -->
+                <div class="pt-6 border-t border-neutral-200 dark:border-dark-700">
+                  <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-50 mb-4">Email Defaults</h3>
+                  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                      <label for="bcc_email" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">BCC Email</label>
+                      <input
+                        id="bcc_email"
+                        v-model="preferencesForm.bcc_email"
+                        type="email"
+                        placeholder="bcc@example.com"
+                        class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      />
+                      <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Receive a copy of all reminder emails</p>
+                    </div>
+
+                    <div>
+                      <label for="reply_to_email" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Reply-To Email</label>
+                      <input
+                        id="reply_to_email"
+                        v-model="preferencesForm.reply_to_email"
+                        type="email"
+                        placeholder="replies@example.com"
+                        class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                      />
+                      <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Where clients' replies should go</p>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="flex justify-end pt-4">
@@ -359,7 +566,18 @@ const smtpForm = ref({
 
 const preferencesForm = ref({
   date_format: 'Y-m-d',
-  currency: 'EUR'
+  currency: 'EUR',
+  default_payment_terms: 30,
+  default_reminder_schedule_id: null,
+  invoice_number_pattern: 'INV-{YYYY}-{####}',
+  bcc_email: '',
+  reply_to_email: ''
+})
+
+const deliverabilityStatus = ref({
+  spf: false,
+  dkim: false,
+  dmarc: false
 })
 
 // Methods

@@ -4,9 +4,14 @@
     class="bg-white dark:bg-dark-800 rounded-xl transition-all duration-300"
   >
     <!-- Card Header -->
-    <div v-if="$slots.header || title" class="px-6 py-4 border-b border-neutral-200 dark:border-dark-700">
+    <div v-if="$slots.header || title || $slots.headerAction" class="px-6 py-4 border-b border-neutral-200 dark:border-dark-700">
       <slot name="header">
-        <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">{{ title }}</h3>
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">{{ title }}</h3>
+          <div v-if="$slots.headerAction" class="flex-shrink-0">
+            <slot name="headerAction" />
+          </div>
+        </div>
       </slot>
     </div>
     
