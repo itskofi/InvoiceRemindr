@@ -70,7 +70,7 @@
             
             <!-- Right Side Actions -->
             <div class="flex items-center space-x-3">
-              <!-- Search (placeholder for future) -->
+              <!-- Search (placeholder for future)
               <button
                 class="hidden md:flex items-center space-x-2 px-3 py-2 rounded-lg bg-neutral-100 dark:bg-dark-700 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors"
               >
@@ -80,6 +80,7 @@
                 <span class="text-sm">Search</span>
                 <kbd class="hidden lg:inline-flex items-center px-2 py-0.5 text-xs font-mono bg-white dark:bg-dark-800 border border-neutral-200 dark:border-dark-600 rounded">⌘K</kbd>
               </button>
+               -->
             </div>
           </div>
         </div>
