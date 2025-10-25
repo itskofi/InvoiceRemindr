@@ -16,11 +16,14 @@ class ReminderSchedule extends Model
         'description',
         'is_default',
         'is_active',
+        'default_send_time',
+        'skip_weekends',
     ];
 
     protected $casts = [
         'is_default' => 'boolean',
         'is_active' => 'boolean',
+        'skip_weekends' => 'boolean',
     ];
 
     public function user(): BelongsTo

@@ -29,9 +29,12 @@ class ReminderScheduleController extends Controller
             'description' => 'nullable|string',
             'is_default' => 'boolean',
             'is_active' => 'boolean',
+            'default_send_time' => 'nullable|date_format:H:i:s',
+            'skip_weekends' => 'boolean',
             'offsets' => 'required|array|min:1',
             'offsets.*.day_offset' => 'required|integer',
             'offsets.*.template_type' => 'required|string|in:before_due,on_due,overdue',
+            'offsets.*.send_time' => 'nullable|date_format:H:i:s',
         ]);
 
         // If this is set as default, unset other defaults
@@ -44,6 +47,8 @@ class ReminderScheduleController extends Controller
             'description' => $request->description,
             'is_default' => $request->boolean('is_default'),
             'is_active' => $request->boolean('is_active', true),
+            'default_send_time' => $request->input('default_send_time', '09:00:00'),
+            'skip_weekends' => $request->boolean('skip_weekends', false),
         ]);
 
         // Create offsets
@@ -82,9 +87,12 @@ class ReminderScheduleController extends Controller
             'description' => 'nullable|string',
             'is_default' => 'boolean',
             'is_active' => 'boolean',
+            'default_send_time' => 'nullable|date_format:H:i:s',
+            'skip_weekends' => 'boolean',
             'offsets' => 'required|array|min:1',
             'offsets.*.day_offset' => 'required|integer',
             'offsets.*.template_type' => 'required|string|in:before_due,on_due,overdue',
+            'offsets.*.send_time' => 'nullable|date_format:H:i:s',
         ]);
 
         // If this is set as default, unset other defaults
@@ -97,6 +105,8 @@ class ReminderScheduleController extends Controller
             'description' => $request->description,
             'is_default' => $request->boolean('is_default'),
             'is_active' => $request->boolean('is_active', true),
+            'default_send_time' => $request->input('default_send_time', '09:00:00'),
+            'skip_weekends' => $request->boolean('skip_weekends', false),
         ]);
 
         // Delete existing offsets and create new ones
