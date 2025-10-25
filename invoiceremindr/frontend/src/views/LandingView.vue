@@ -318,7 +318,9 @@
           
           <!-- Pro Plan (Popular) -->
           <Card shadow="soft-xl" class="animate-fade-in-up animation-delay-100 relative border-2 border-primary-400 dark:border-primary-600 scale-105">
-            <Badge variant="primary" class="absolute -top-3 left-1/2 transform -translate-x-1/2">Most Popular</Badge>
+            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 px-4 py-1.5 bg-gradient-to-r from-primary-500 to-secondary-600 text-white text-sm font-semibold rounded-full shadow-lg">
+              Most Popular
+            </div>
             
             <div class="mb-6">
               <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Pro</h3>
