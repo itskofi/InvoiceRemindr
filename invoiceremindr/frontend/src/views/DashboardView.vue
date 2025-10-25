@@ -231,9 +231,11 @@
           <template #headerAction>
             <span class="text-xs text-neutral-500 dark:text-neutral-400">Current period</span>
           </template>
-          <div class="h-64 flex items-center justify-center">
+          <div class="h-64 w-full">
             <DoughnutChart v-if="statusChartData" :data="statusChartData" :key="chartKey" />
-            <Spinner v-else size="md" />
+            <div v-else class="flex items-center justify-center h-full">
+              <Spinner size="md" />
+            </div>
           </div>
         </Card>
 
@@ -242,9 +244,11 @@
           <template #headerAction>
             <span class="text-xs text-neutral-500 dark:text-neutral-400">Payment success rates</span>
           </template>
-          <div class="h-64 flex items-center justify-center">
+          <div class="h-64 w-full">
             <BarChart v-if="reminderEffectivenessData" :data="reminderEffectivenessData" :horizontal="true" :options="reminderEffectivenessOptions" :key="chartKey" />
-            <Spinner v-else size="md" />
+            <div v-else class="flex items-center justify-center h-full">
+              <Spinner size="md" />
+            </div>
           </div>
         </Card>
       </div>
@@ -284,9 +288,11 @@
             </div>
           </div>
         </template>
-        <div class="h-96">
+        <div class="h-96 w-full">
           <LineChart v-if="revenueChartData" :data="revenueChartData" :key="chartKey" />
-          <Spinner v-else size="md" centered />
+          <div v-else class="flex items-center justify-center h-full">
+            <Spinner size="md" />
+          </div>
         </div>
       </Card>
 

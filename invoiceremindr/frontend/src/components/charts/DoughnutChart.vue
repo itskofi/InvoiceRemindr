@@ -1,5 +1,7 @@
 <template>
-  <Doughnut :data="chartData" :options="chartOptions" />
+  <div class="w-full h-full">
+    <Doughnut :data="chartData" :options="chartOptions" />
+  </div>
 </template>
 
 <script setup>

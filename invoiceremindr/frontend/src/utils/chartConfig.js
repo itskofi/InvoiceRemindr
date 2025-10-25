@@ -59,7 +59,7 @@ export const getDefaultOptions = (isDark = false) => {
   
   return {
     responsive: true,
-    maintainAspectRatio: true,
+    maintainAspectRatio: false,
     interaction: {
       mode: 'index',
       intersect: false,
@@ -156,7 +156,7 @@ export const getDonutOptions = (isDark = false) => {
   
   return {
     responsive: true,
-    maintainAspectRatio: true,
+    maintainAspectRatio: false,
     cutout: '70%',
     plugins: {
       legend: {
