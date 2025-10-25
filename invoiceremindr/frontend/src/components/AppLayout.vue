@@ -1,130 +1,142 @@
 <template>
-  <div class="min-h-screen bg-slate-50">
-    <!-- Navigation -->
-    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-          <div class="flex">
-            <div class="flex-shrink-0 flex items-center">
-              <div class="flex items-center space-x-2.5">
-                <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <h1 class="text-lg font-semibold text-slate-900">
-                  InvoiceRemindr
-                </h1>
-              </div>
-            </div>
-            <div class="hidden sm:ml-10 sm:flex sm:space-x-1 sm:items-center">
-              <router-link
-                to="/"
-                class="relative text-slate-600 hover:text-slate-900 px-3 py-2 text-sm font-medium transition-colors duration-150"
-                :class="{ 'text-primary': $route.name === 'dashboard' }"
-              >
-                Dashboard
-                <span v-if="$route.name === 'dashboard'" class="absolute bottom-0 left-0 w-full h-0.5 bg-primary"></span>
-              </router-link>
-              <router-link
-                to="/invoices"
-                class="relative text-slate-600 hover:text-slate-900 px-3 py-2 text-sm font-medium transition-colors duration-150"
-                :class="{ 'text-primary': $route.name?.startsWith('invoice') }"
-              >
-                Invoices
-                <span v-if="$route.name?.startsWith('invoice')" class="absolute bottom-0 left-0 w-full h-0.5 bg-primary"></span>
-              </router-link>
-              <router-link
-                to="/clients"
-                class="relative text-slate-600 hover:text-slate-900 px-3 py-2 text-sm font-medium transition-colors duration-150"
-                :class="{ 'text-primary': $route.name?.startsWith('client') }"
-              >
-                Clients
-                <span v-if="$route.name?.startsWith('client')" class="absolute bottom-0 left-0 w-full h-0.5 bg-primary"></span>
-              </router-link>
-              <router-link
-                to="/import"
-                class="relative text-slate-600 hover:text-slate-900 px-3 py-2 text-sm font-medium transition-colors duration-150"
-                :class="{ 'text-primary': $route.name === 'import' }"
-              >
-                Import
-                <span v-if="$route.name === 'import'" class="absolute bottom-0 left-0 w-full h-0.5 bg-primary"></span>
-              </router-link>
-              <router-link
-                to="/reminder-schedules"
-                class="relative text-slate-600 hover:text-slate-900 px-3 py-2 text-sm font-medium transition-colors duration-150"
-                :class="{ 'text-primary': $route.name === 'reminder-schedules' }"
-              >
-                Schedules
-                <span v-if="$route.name === 'reminder-schedules'" class="absolute bottom-0 left-0 w-full h-0.5 bg-primary"></span>
-              </router-link>
-              <router-link
-                to="/email-templates"
-                class="relative text-slate-600 hover:text-slate-900 px-3 py-2 text-sm font-medium transition-colors duration-150"
-                :class="{ 'text-primary': $route.name === 'email-templates' }"
-              >
-                Templates
-                <span v-if="$route.name === 'email-templates'" class="absolute bottom-0 left-0 w-full h-0.5 bg-primary"></span>
-              </router-link>
-              <router-link
-                to="/settings"
-                class="relative text-slate-600 hover:text-slate-900 px-3 py-2 text-sm font-medium transition-colors duration-150"
-                :class="{ 'text-primary': $route.name === 'settings' }"
-              >
-                Settings
-                <span v-if="$route.name === 'settings'" class="absolute bottom-0 left-0 w-full h-0.5 bg-primary"></span>
-              </router-link>
-            </div>
-          </div>
-          <div class="flex items-center">
+  <div class="min-h-screen bg-neutral-50 dark:bg-dark-900">
+    <!-- Sidebar -->
+    <AppSidebar
+      :is-collapsed="isSidebarCollapsed"
+      :is-mobile-menu-open="isMobileMenuOpen"
+      @update:is-collapsed="isSidebarCollapsed = $event"
+      @update:is-mobile-menu-open="isMobileMenuOpen = $event"
+    />
+    
+    <!-- Main Content Area -->
+    <div
+      :class="mainContentClasses"
+      class="min-h-screen transition-all duration-300"
+    >
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-white/80 dark:bg-dark-800/80 backdrop-blur-xl border-b border-neutral-200 dark:border-dark-700">
+        <div class="px-4 sm:px-6 lg:px-8 py-4">
+          <div class="flex items-center justify-between">
+            <!-- Mobile Menu Button & Breadcrumbs -->
             <div class="flex items-center space-x-4">
-              <div class="hidden md:flex items-center space-x-3">
-                <div class="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center">
-                  <span class="text-slate-700 text-sm font-medium">{{ userInitials }}</span>
-                </div>
-                <span class="text-sm font-medium text-slate-700">{{ authStore.userName }}</span>
-              </div>
               <button
-                @click="handleLogout"
-                class="flex items-center space-x-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors duration-150"
+                @click="toggleMobileMenu"
+                class="lg:hidden p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-700 transition-colors"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                <svg class="w-6 h-6 text-neutral-600 dark:text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
-                <span class="hidden sm:inline">Logout</span>
+              </button>
+              
+              <!-- Breadcrumbs -->
+              <nav class="hidden sm:flex items-center space-x-2 text-sm">
+                <router-link
+                  to="/"
+                  class="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors"
+                >
+                  Home
+                </router-link>
+                <span v-if="breadcrumbs.length > 0" class="text-neutral-300 dark:text-neutral-600">/</span>
+                <template v-for="(crumb, index) in breadcrumbs" :key="index">
+                  <router-link
+                    v-if="crumb.to"
+                    :to="crumb.to"
+                    class="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors"
+                  >
+                    {{ crumb.label }}
+                  </router-link>
+                  <span
+                    v-else
+                    class="text-neutral-900 dark:text-neutral-50 font-medium"
+                  >
+                    {{ crumb.label }}
+                  </span>
+                  <span v-if="index < breadcrumbs.length - 1" class="text-neutral-300 dark:text-neutral-600">/</span>
+                </template>
+              </nav>
+            </div>
+            
+            <!-- Right Side Actions -->
+            <div class="flex items-center space-x-3">
+              <!-- Search (placeholder for future) -->
+              <button
+                class="hidden md:flex items-center space-x-2 px-3 py-2 rounded-lg bg-neutral-100 dark:bg-dark-700 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <span class="text-sm">Search</span>
+                <kbd class="hidden lg:inline-flex items-center px-2 py-0.5 text-xs font-mono bg-white dark:bg-dark-800 border border-neutral-200 dark:border-dark-600 rounded">⌘K</kbd>
               </button>
             </div>
           </div>
         </div>
-      </div>
-    </nav>
-
-    <!-- Main content -->
-    <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      <slot />
-    </main>
+      </header>
+      
+      <!-- Page Content -->
+      <main class="px-4 sm:px-6 lg:px-8 py-8 animate-fade-in-up">
+        <div class="max-w-7xl mx-auto">
+          <slot />
+        </div>
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { useAuthStore } from '@/stores/auth'
-import { useRouter } from 'vue-router'
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
+import AppSidebar from '@/components/AppSidebar.vue'
 
-const authStore = useAuthStore()
-const router = useRouter()
+const route = useRoute()
 
-const userInitials = computed(() => {
-  const name = authStore.userName || 'U'
-  const parts = name.split(' ')
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase()
-  }
-  return name.substring(0, 2).toUpperCase()
+const isSidebarCollapsed = ref(false)
+const isMobileMenuOpen = ref(false)
+
+const mainContentClasses = computed(() => {
+  return isSidebarCollapsed.value ? 'lg:ml-20' : 'lg:ml-64'
 })
 
-const handleLogout = async () => {
-  await authStore.logout()
-  router.push('/login')
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value
 }
+
+// Generate breadcrumbs based on current route
+const breadcrumbs = computed(() => {
+  const crumbs = []
+  const routeName = route.name
+  
+  // Map route names to breadcrumb labels
+  const breadcrumbMap = {
+    'dashboard': [{ label: 'Dashboard' }],
+    'invoices': [{ label: 'Invoices' }],
+    'invoice-new': [
+      { label: 'Invoices', to: '/invoices' },
+      { label: 'New Invoice' }
+    ],
+    'invoice-edit': [
+      { label: 'Invoices', to: '/invoices' },
+      { label: 'Edit Invoice' }
+    ],
+    'invoice-detail': [
+      { label: 'Invoices', to: '/invoices' },
+      { label: 'Invoice Detail' }
+    ],
+    'clients': [{ label: 'Clients' }],
+    'client-new': [
+      { label: 'Clients', to: '/clients' },
+      { label: 'New Client' }
+    ],
+    'client-edit': [
+      { label: 'Clients', to: '/clients' },
+      { label: 'Edit Client' }
+    ],
+    'import': [{ label: 'Import' }],
+    'reminder-schedules': [{ label: 'Reminder Schedules' }],
+    'email-templates': [{ label: 'Email Templates' }],
+    'settings': [{ label: 'Settings' }],
+  }
+  
+  return breadcrumbMap[routeName] || []
+})
 </script>

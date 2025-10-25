@@ -1,193 +1,300 @@
 <template>
   <AppLayout>
     <!-- Header -->
-    <div class="sm:flex sm:items-center sm:justify-between mb-8">
+    <div class="flex items-center justify-between mb-8">
       <div>
-        <h1 class="text-2xl font-semibold text-slate-900">Invoices</h1>
-        <p class="mt-1 text-sm text-slate-600">
+        <h1 class="text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Invoices</h1>
+        <p class="text-neutral-600 dark:text-neutral-400">
           Manage your invoices and payment reminders
         </p>
       </div>
-      <div class="mt-4 sm:mt-0">
-        <router-link
-          to="/invoices/new"
-          class="inline-flex items-center px-4 py-2.5 border border-transparent rounded-lg text-sm font-medium text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
-        >
-          <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-          </svg>
-          New Invoice
+      <div class="flex items-center space-x-3">
+        <!-- View Toggle -->
+        <div class="hidden sm:flex items-center bg-neutral-100 dark:bg-dark-700 rounded-lg p-1">
+          <button
+            @click="viewMode = 'list'"
+            :class="viewMode === 'list' ? 'bg-white dark:bg-dark-600 shadow-soft' : 'text-neutral-600 dark:text-neutral-400'"
+            class="p-2 rounded-lg transition-all duration-200"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+            </svg>
+          </button>
+          <button
+            @click="viewMode = 'grid'"
+            :class="viewMode === 'grid' ? 'bg-white dark:bg-dark-600 shadow-soft' : 'text-neutral-600 dark:text-neutral-400'"
+            class="p-2 rounded-lg transition-all duration-200"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+            </svg>
+          </button>
+        </div>
+        
+        <router-link to="/invoices/new">
+          <Button variant="primary" size="lg">
+            <template #icon>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+            </template>
+            New Invoice
+          </Button>
         </router-link>
       </div>
     </div>
 
     <!-- Filters -->
-    <div class="bg-white rounded-lg border border-slate-200 p-5 mb-6">
+    <Card class="mb-6 animate-fade-in-down">
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
+        <Input
+          v-model="filters.search"
+          type="text"
+          label="Search"
+          placeholder="Invoice number or client"
+        >
+          <template #icon>
+            <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </template>
+        </Input>
+        
         <div>
-          <label for="search" class="block text-sm font-medium text-slate-700 mb-1.5">Search</label>
-          <input
-            id="search"
-            v-model="filters.search"
-            type="text"
-            placeholder="Invoice number or client"
-            class="block w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
-          />
-        </div>
-        <div>
-          <label for="status" class="block text-sm font-medium text-slate-700 mb-1.5">Status</label>
+          <label for="status" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Status</label>
           <select
             id="status"
             v-model="filters.is_paid"
-            class="block w-full px-3 py-2 border border-slate-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+            class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
           >
             <option :value="null">All Invoices</option>
             <option :value="false">Unpaid</option>
             <option :value="true">Paid</option>
           </select>
         </div>
+        
         <div class="flex items-end">
-          <label class="flex items-center">
+          <label class="flex items-center cursor-pointer">
             <input
               v-model="filters.overdue"
               type="checkbox"
-              class="rounded border-slate-300 text-primary focus:ring-primary"
+              class="rounded border-neutral-300 dark:border-dark-600 text-primary-600 focus:ring-primary-500 transition-colors"
             />
-            <span class="ml-2 text-sm text-slate-700">Overdue only</span>
+            <span class="ml-2 text-sm text-neutral-700 dark:text-neutral-300">Overdue only</span>
           </label>
         </div>
+        
         <div class="flex items-end gap-2">
-          <button
-            @click="applyFilters"
-            class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
-          >
+          <Button @click="applyFilters" variant="primary" class="flex-1">
             Apply
-          </button>
-          <button
-            @click="clearFilters"
-            class="inline-flex justify-center items-center px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
-          >
+          </Button>
+          <Button @click="clearFilters" variant="ghost">
             Clear
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Card>
 
-    <!-- Invoices Table -->
-    <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
-      <div v-if="invoiceStore.isLoading" class="p-12 text-center">
-        <div class="inline-flex items-center">
-          <div class="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"></div>
-          <span class="ml-3 text-slate-600">Loading invoices...</span>
-        </div>
-      </div>
+    <!-- Invoices Content -->
+    <Card v-if="invoiceStore.isLoading" padding="lg">
+      <Spinner size="lg" centered label="Loading invoices..." />
+    </Card>
 
-      <div v-else-if="invoiceStore.invoices.length === 0" class="p-12 text-center">
-        <div class="inline-flex items-center justify-center w-16 h-16 bg-slate-100 rounded-xl mb-4">
-          <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <Card v-else-if="invoiceStore.invoices.length === 0" padding="lg">
+      <div class="text-center py-12">
+        <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-primary-100 to-secondary-100 dark:from-primary-900/20 dark:to-secondary-900/20 rounded-2xl mb-6">
+          <svg class="w-10 h-10 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
           </svg>
         </div>
-        <h3 class="text-base font-medium text-slate-900">No invoices found</h3>
-        <p class="mt-1 text-sm text-slate-500">Get started by creating your first invoice.</p>
-        <div class="mt-6">
-          <router-link
-            to="/invoices/new"
-            class="inline-flex items-center px-4 py-2.5 border border-transparent rounded-lg text-sm font-medium text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
-          >
-            <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-            </svg>
+        <h3 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-2">No invoices found</h3>
+        <p class="text-neutral-600 dark:text-neutral-400 mb-6">Get started by creating your first invoice.</p>
+        <router-link to="/invoices/new">
+          <Button variant="primary" size="lg">
+            <template #icon>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+            </template>
             Create Invoice
-          </router-link>
-        </div>
+          </Button>
+        </router-link>
       </div>
+    </Card>
 
-      <ul v-else class="divide-y divide-slate-200">
-        <li v-for="invoice in invoiceStore.invoices" :key="invoice.id" class="px-6 py-4 hover:bg-slate-50 transition-colors">
+    <!-- List View -->
+    <Card v-else-if="viewMode === 'list'" padding="none" class="animate-fade-in">
+      <ul class="divide-y divide-neutral-200 dark:divide-dark-700">
+        <li v-for="(invoice, index) in invoiceStore.invoices" :key="invoice.id" class="px-6 py-5 hover:bg-neutral-50 dark:hover:bg-dark-700/50 transition-all duration-200 animate-fade-in-up" :style="{ animationDelay: `${index * 30}ms` }">
           <div class="flex items-center justify-between">
             <div class="flex-1 min-w-0">
-              <div class="flex items-center space-x-3 mb-1">
-                <p class="text-sm font-medium text-slate-900">
+              <div class="flex items-center space-x-3 mb-2">
+                <router-link :to="`/invoices/${invoice.id}`" class="text-base font-semibold text-neutral-900 dark:text-neutral-50 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                   {{ invoice.invoice_number }}
-                </p>
-                <span
-                  class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium"
-                  :class="{
-                    'bg-success-100 text-success-700': invoice.is_paid,
-                    'bg-danger-100 text-danger-700': !invoice.is_paid && new Date(invoice.due_date) < new Date(),
-                    'bg-warning-100 text-warning-700': !invoice.is_paid && new Date(invoice.due_date) >= new Date()
-                  }"
+                </router-link>
+                <Badge
+                  :variant="invoice.is_paid ? 'success' : (!invoice.is_paid && new Date(invoice.due_date) < new Date() ? 'danger' : 'warning')"
+                  :pulse="!invoice.is_paid && new Date(invoice.due_date) < new Date()"
                 >
                   {{ getStatusText(invoice) }}
-                </span>
+                </Badge>
               </div>
-              <div class="flex items-center space-x-2 text-sm text-slate-600">
-                <p>{{ invoice.client?.name }}</p>
-                <span>•</span>
-                <p>Due {{ formatDate(invoice.due_date) }}</p>
-                <span>•</span>
-                <p class="font-medium">{{ formatCurrency(invoice.amount, invoice.currency) }}</p>
+              <div class="flex items-center space-x-3 text-sm text-neutral-600 dark:text-neutral-400">
+                <div class="flex items-center space-x-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                  </svg>
+                  <span>{{ invoice.client?.name }}</span>
+                </div>
+                <span class="text-neutral-300 dark:text-neutral-600">•</span>
+                <div class="flex items-center space-x-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                  <span>Due {{ formatDate(invoice.due_date) }}</span>
+                </div>
+                <span class="text-neutral-300 dark:text-neutral-600">•</span>
+                <div class="flex items-center space-x-1.5 font-semibold text-neutral-900 dark:text-neutral-50">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <span>{{ formatCurrency(invoice.amount, invoice.currency) }}</span>
+                </div>
               </div>
             </div>
-            <div class="flex items-center space-x-3">
-              <router-link
-                :to="`/invoices/${invoice.id}`"
-                class="text-primary hover:text-primary-700 text-sm font-medium transition-colors"
-              >
-                View
+            <div class="flex items-center space-x-2">
+              <router-link :to="`/invoices/${invoice.id}`">
+                <Button variant="ghost" size="sm">View</Button>
               </router-link>
-              <button
+              <Button
                 v-if="!invoice.is_paid"
                 @click="markAsPaid(invoice.id)"
-                class="text-success-600 hover:text-success-700 text-sm font-medium transition-colors"
+                variant="success"
+                size="sm"
               >
                 Mark Paid
-              </button>
-              <button
+              </Button>
+              <Button
                 @click="deleteInvoice(invoice.id)"
-                class="text-danger-600 hover:text-danger-700 text-sm font-medium transition-colors"
+                variant="danger"
+                size="sm"
               >
                 Delete
-              </button>
+              </Button>
             </div>
           </div>
         </li>
       </ul>
+    </Card>
+
+    <!-- Grid View -->
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
+      <Card
+        v-for="(invoice, index) in invoiceStore.invoices"
+        :key="invoice.id"
+        hoverable
+        class="animate-fade-in-up"
+        :style="{ animationDelay: `${index * 50}ms` }"
+      >
+        <div class="space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <router-link :to="`/invoices/${invoice.id}`" class="text-lg font-semibold text-neutral-900 dark:text-neutral-50 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                {{ invoice.invoice_number }}
+              </router-link>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">{{ invoice.client?.name }}</p>
+            </div>
+            <Badge
+              :variant="invoice.is_paid ? 'success' : (!invoice.is_paid && new Date(invoice.due_date) < new Date() ? 'danger' : 'warning')"
+              :pulse="!invoice.is_paid && new Date(invoice.due_date) < new Date()"
+            >
+              {{ getStatusText(invoice) }}
+            </Badge>
+          </div>
+          
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-neutral-600 dark:text-neutral-400">Amount</span>
+              <span class="font-semibold text-neutral-900 dark:text-neutral-50">{{ formatCurrency(invoice.amount, invoice.currency) }}</span>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-neutral-600 dark:text-neutral-400">Due Date</span>
+              <span class="text-neutral-900 dark:text-neutral-50">{{ formatDate(invoice.due_date) }}</span>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-2 pt-4 border-t border-neutral-200 dark:border-dark-700">
+            <router-link :to="`/invoices/${invoice.id}`" class="flex-1">
+              <Button variant="ghost" size="sm" full-width>View</Button>
+            </router-link>
+            <Button
+              v-if="!invoice.is_paid"
+              @click="markAsPaid(invoice.id)"
+              variant="success"
+              size="sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+            </Button>
+            <Button
+              @click="deleteInvoice(invoice.id)"
+              variant="danger"
+              size="sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+              </svg>
+            </Button>
+          </div>
+        </div>
+      </Card>
     </div>
 
     <!-- Pagination -->
-    <div v-if="invoiceStore.pagination && invoiceStore.pagination.last_page > 1" class="mt-6 bg-white rounded-lg border border-slate-200 px-6 py-4">
+    <Card v-if="invoiceStore.pagination && invoiceStore.pagination.last_page > 1" class="mt-6">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-slate-600">
+          <p class="text-sm text-neutral-600 dark:text-neutral-400">
             Showing
-            <span class="font-medium text-slate-900">{{ (invoiceStore.pagination.current_page - 1) * invoiceStore.pagination.per_page + 1 }}</span>
+            <span class="font-semibold text-neutral-900 dark:text-neutral-50">{{ (invoiceStore.pagination.current_page - 1) * invoiceStore.pagination.per_page + 1 }}</span>
             to
-            <span class="font-medium text-slate-900">{{ Math.min(invoiceStore.pagination.current_page * invoiceStore.pagination.per_page, invoiceStore.pagination.total) }}</span>
+            <span class="font-semibold text-neutral-900 dark:text-neutral-50">{{ Math.min(invoiceStore.pagination.current_page * invoiceStore.pagination.per_page, invoiceStore.pagination.total) }}</span>
             of
-            <span class="font-medium text-slate-900">{{ invoiceStore.pagination.total }}</span>
+            <span class="font-semibold text-neutral-900 dark:text-neutral-50">{{ invoiceStore.pagination.total }}</span>
             invoices
           </p>
         </div>
         <div class="flex items-center space-x-2">
-          <button
+          <Button
             @click="previousPage"
             :disabled="invoiceStore.pagination.current_page === 1"
-            class="inline-flex items-center px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            variant="ghost"
+            size="sm"
           >
+            <template #icon>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+              </svg>
+            </template>
             Previous
-          </button>
-          <button
+          </Button>
+          <Button
             @click="nextPage"
             :disabled="invoiceStore.pagination.current_page === invoiceStore.pagination.last_page"
-            class="inline-flex items-center px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            variant="ghost"
+            size="sm"
           >
             Next
-          </button>
+            <template #iconRight>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </template>
+          </Button>
         </div>
       </div>
-    </div>
+    </Card>
   </AppLayout>
 </template>
 
@@ -195,8 +302,15 @@
 import { ref, onMounted } from 'vue'
 import { useInvoiceStore } from '@/stores/invoices'
 import AppLayout from '@/components/AppLayout.vue'
+import Card from '@/components/ui/Card.vue'
+import Badge from '@/components/ui/Badge.vue'
+import Button from '@/components/ui/Button.vue'
+import Input from '@/components/ui/Input.vue'
+import Spinner from '@/components/ui/Spinner.vue'
 
 const invoiceStore = useInvoiceStore()
+
+const viewMode = ref('list') // 'list' or 'grid'
 
 const filters = ref({
   search: '',

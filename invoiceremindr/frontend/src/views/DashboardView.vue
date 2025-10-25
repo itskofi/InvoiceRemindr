@@ -1,179 +1,211 @@
 <template>
   <AppLayout>
-    <!-- Header -->
-    <div class="mb-8">
-      <h1 class="text-2xl font-semibold text-slate-900">Dashboard</h1>
-      <p class="mt-1 text-sm text-slate-600">
-        Welcome back, {{ authStore.userName }}! Here's an overview of your invoices.
-      </p>
-    </div>
-
-    <!-- Error Message -->
-    <div v-if="error" class="mb-6 rounded-lg bg-danger-50 border border-danger-200 p-4">
-      <div class="flex">
-        <div class="flex-shrink-0">
-          <svg class="h-5 w-5 text-danger-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-          </svg>
+    <!-- Hero Section -->
+    <div class="mb-10">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl lg:text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">
+            Welcome back, <span class="bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">{{ authStore.userName || 'User' }}</span>! 👋
+          </h1>
+          <p class="text-lg text-neutral-600 dark:text-neutral-400">
+            Here's what's happening with your invoices today.
+          </p>
         </div>
-        <div class="ml-3">
-          <h3 class="text-sm font-medium text-danger-800">Error loading dashboard data</h3>
-          <p class="mt-1 text-sm text-danger-700">{{ error }}</p>
-        </div>
+        <router-link
+          to="/invoices/new"
+          class="hidden md:block"
+        >
+          <Button variant="primary" size="lg">
+            <template #icon>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+            </template>
+            New Invoice
+          </Button>
+        </router-link>
       </div>
     </div>
 
+    <!-- Error Message -->
+    <div v-if="error" class="mb-6">
+      <Card padding="normal" class="bg-danger-50 dark:bg-danger-900/20 border-danger-200 dark:border-danger-800 animate-fade-in">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-6 w-6 text-danger-600 dark:text-danger-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-semibold text-danger-800 dark:text-danger-300">Error loading dashboard data</h3>
+            <p class="mt-1 text-sm text-danger-700 dark:text-danger-400">{{ error }}</p>
+          </div>
+        </div>
+      </Card>
+    </div>
+
     <!-- Loading State -->
-    <div v-if="loading" class="flex justify-center items-center py-12">
-      <div class="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent"></div>
+    <div v-if="loading">
+      <Spinner size="lg" centered label="Loading your dashboard..." />
     </div>
 
     <div v-else class="space-y-8">
       <!-- Stats Cards -->
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="bg-white rounded-lg border border-slate-200 p-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-medium text-slate-600">Total Open</p>
-              <p class="mt-2 text-3xl font-semibold text-slate-900">{{ stats.totalOpen || 0 }}</p>
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Total Open Card -->
+        <Card hoverable class="relative overflow-hidden group animate-fade-in-up">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary-500/10 to-transparent rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="mb-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center shadow-glow-sm group-hover:scale-110 transition-transform duration-300">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </div>
             </div>
-            <div class="w-12 h-12 bg-primary-50 rounded-lg flex items-center justify-center">
-              <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
-            </div>
+            <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Total Open</p>
+            <p class="text-3xl font-bold text-neutral-900 dark:text-neutral-50">{{ stats.totalOpen || 0 }}</p>
           </div>
-        </div>
+        </Card>
 
-        <div class="bg-white rounded-lg border border-slate-200 p-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-medium text-slate-600">Overdue</p>
-              <p class="mt-2 text-3xl font-semibold text-slate-900">{{ stats.overdue || 0 }}</p>
+        <!-- Overdue Card -->
+        <Card hoverable class="relative overflow-hidden group animate-fade-in-up animation-delay-100">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-danger-500/10 to-transparent rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
+          <div class="relative">
+            <!-- Urgent Badge - Positioned Absolutely -->
+            <Badge v-if="stats.overdue > 0" variant="danger" pulse class="absolute top-0 right-0">Urgent</Badge>
+            
+            <div class="mb-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-danger-500 to-danger-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+              </div>
             </div>
-            <div class="w-12 h-12 bg-danger-50 rounded-lg flex items-center justify-center">
-              <svg class="w-6 h-6 text-danger-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
-              </svg>
-            </div>
+            <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Overdue</p>
+            <p class="text-3xl font-bold text-neutral-900 dark:text-neutral-50">{{ stats.overdue || 0 }}</p>
           </div>
-        </div>
+        </Card>
 
-        <div class="bg-white rounded-lg border border-slate-200 p-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-medium text-slate-600">Paid This Month</p>
-              <p class="mt-2 text-3xl font-semibold text-slate-900">{{ stats.paidThisMonth || 0 }}</p>
+        <!-- Paid This Month Card -->
+        <Card hoverable class="relative overflow-hidden group animate-fade-in-up animation-delay-200">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-success-500/10 to-transparent rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="mb-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-success-500 to-success-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
             </div>
-            <div class="w-12 h-12 bg-success-50 rounded-lg flex items-center justify-center">
-              <svg class="w-6 h-6 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
-            </div>
+            <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Paid This Month</p>
+            <p class="text-3xl font-bold text-neutral-900 dark:text-neutral-50">{{ stats.paidThisMonth || 0 }}</p>
           </div>
-        </div>
+        </Card>
 
-        <div class="bg-white rounded-lg border border-slate-200 p-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-medium text-slate-600">Due in 7 Days</p>
-              <p class="mt-2 text-3xl font-semibold text-slate-900">{{ stats.upcoming || 0 }}</p>
+        <!-- Due in 7 Days Card -->
+        <Card hoverable class="relative overflow-hidden group animate-fade-in-up animation-delay-300">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-secondary-500/10 to-transparent rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="mb-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-secondary-500 to-secondary-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
             </div>
-            <div class="w-12 h-12 bg-warning-50 rounded-lg flex items-center justify-center">
-              <svg class="w-6 h-6 text-warning-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
-            </div>
+            <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">Due in 7 Days</p>
+            <p class="text-3xl font-bold text-neutral-900 dark:text-neutral-50">{{ stats.upcoming || 0 }}</p>
           </div>
-        </div>
+        </Card>
       </div>
 
       <!-- Quick Actions -->
-      <div class="bg-white rounded-lg border border-slate-200 p-6">
-        <h3 class="text-lg font-semibold text-slate-900 mb-5">Quick Actions</h3>
+      <Card title="Quick Actions">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <router-link
             to="/invoices/new"
-            class="group relative flex items-center p-4 rounded-lg border border-slate-200 hover:border-primary-300 hover:bg-primary-50 transition-all duration-150"
+            class="group relative flex items-center p-4 rounded-xl border-2 border-neutral-200 dark:border-dark-700 hover:border-primary-400 dark:hover:border-primary-600 hover:shadow-soft-lg transition-all duration-300 hover:-translate-y-1"
           >
-            <div class="flex-shrink-0 w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center group-hover:bg-primary-200 transition-colors">
-              <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-soft">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
               </svg>
             </div>
             <div class="ml-4">
-              <h4 class="text-sm font-medium text-slate-900">Create Invoice</h4>
-              <p class="text-xs text-slate-500 mt-0.5">Add new invoice</p>
+              <h4 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Create Invoice</h4>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Add new invoice</p>
             </div>
           </router-link>
 
           <router-link
             to="/import"
-            class="group relative flex items-center p-4 rounded-lg border border-slate-200 hover:border-success-300 hover:bg-success-50 transition-all duration-150"
+            class="group relative flex items-center p-4 rounded-xl border-2 border-neutral-200 dark:border-dark-700 hover:border-success-400 dark:hover:border-success-600 hover:shadow-soft-lg transition-all duration-300 hover:-translate-y-1"
           >
-            <div class="flex-shrink-0 w-10 h-10 bg-success-100 rounded-lg flex items-center justify-center group-hover:bg-success-200 transition-colors">
-              <svg class="w-5 h-5 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-success-500 to-success-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-soft">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
               </svg>
             </div>
             <div class="ml-4">
-              <h4 class="text-sm font-medium text-slate-900">Import CSV</h4>
-              <p class="text-xs text-slate-500 mt-0.5">Bulk import</p>
+              <h4 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Import CSV</h4>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Bulk import</p>
             </div>
           </router-link>
 
           <router-link
             to="/clients/new"
-            class="group relative flex items-center p-4 rounded-lg border border-slate-200 hover:border-primary-300 hover:bg-primary-50 transition-all duration-150"
+            class="group relative flex items-center p-4 rounded-xl border-2 border-neutral-200 dark:border-dark-700 hover:border-secondary-400 dark:hover:border-secondary-600 hover:shadow-soft-lg transition-all duration-300 hover:-translate-y-1"
           >
-            <div class="flex-shrink-0 w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center group-hover:bg-slate-200 transition-colors">
-              <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-secondary-500 to-secondary-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-soft">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
               </svg>
             </div>
             <div class="ml-4">
-              <h4 class="text-sm font-medium text-slate-900">Add Client</h4>
-              <p class="text-xs text-slate-500 mt-0.5">New client</p>
+              <h4 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Add Client</h4>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">New client</p>
             </div>
           </router-link>
 
           <router-link
             to="/settings"
-            class="group relative flex items-center p-4 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all duration-150"
+            class="group relative flex items-center p-4 rounded-xl border-2 border-neutral-200 dark:border-dark-700 hover:border-neutral-400 dark:hover:border-neutral-600 hover:shadow-soft-lg transition-all duration-300 hover:-translate-y-1"
           >
-            <div class="flex-shrink-0 w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center group-hover:bg-slate-200 transition-colors">
-              <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-neutral-500 to-neutral-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-soft">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
               </svg>
             </div>
             <div class="ml-4">
-              <h4 class="text-sm font-medium text-slate-900">Settings</h4>
-              <p class="text-xs text-slate-500 mt-0.5">Configure app</p>
+              <h4 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Settings</h4>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Configure app</p>
             </div>
           </router-link>
         </div>
-      </div>
+      </Card>
 
       <!-- Recent Activity -->
-      <div class="bg-white rounded-lg border border-slate-200 p-6">
-        <h3 class="text-lg font-semibold text-slate-900 mb-5">Recent Activity</h3>
-        
-        <div v-if="recentActivity.length === 0" class="text-center py-8">
-          <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-          </svg>
-          <p class="mt-2 text-sm text-slate-500">No recent activity</p>
+      <Card title="Recent Activity" class="animate-fade-in-up">
+        <div v-if="recentActivity.length === 0" class="text-center py-12">
+          <div class="inline-flex items-center justify-center w-16 h-16 bg-neutral-100 dark:bg-dark-700 rounded-2xl mb-4">
+            <svg class="w-8 h-8 text-neutral-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-neutral-500 dark:text-neutral-400">No recent activity</p>
+          <p class="text-xs text-neutral-400 dark:text-neutral-500 mt-1">Activity will appear here once you start using the app</p>
         </div>
 
         <div v-else class="flow-root">
-          <ul class="divide-y divide-slate-200">
-            <li v-for="(activity, index) in recentActivity" :key="index" class="py-4">
+          <ul class="divide-y divide-neutral-200 dark:divide-dark-700">
+            <li v-for="(activity, index) in recentActivity" :key="index" class="py-4 animate-fade-in-up" :style="{ animationDelay: `${index * 50}ms` }">
               <div class="flex items-start space-x-4">
                 <div class="flex-shrink-0">
                   <div 
                     :class="getActivityIconClass(activity.action)"
-                    class="w-10 h-10 rounded-lg flex items-center justify-center"
+                    class="w-11 h-11 rounded-xl flex items-center justify-center shadow-soft"
                   >
                     <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
@@ -182,7 +214,7 @@
                 </div>
 
                 <div class="flex-1 min-w-0">
-                  <p class="text-sm font-medium text-slate-900">{{ activity.description }}</p>
+                  <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">{{ activity.description }}</p>
                   
                   <!-- Invoice details -->
                   <div v-if="activity.related_data && activity.related_data.invoice_number" class="mt-2 text-sm text-slate-600 space-y-1">
@@ -229,7 +261,7 @@
             </li>
           </ul>
         </div>
-      </div>
+      </Card>
     </div>
   </AppLayout>
 </template>
@@ -239,6 +271,10 @@ import { computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useDashboardStore } from '@/stores/dashboard'
 import AppLayout from '@/components/AppLayout.vue'
+import Card from '@/components/ui/Card.vue'
+import Badge from '@/components/ui/Badge.vue'
+import Button from '@/components/ui/Button.vue'
+import Spinner from '@/components/ui/Spinner.vue'
 
 const authStore = useAuthStore()
 const dashboardStore = useDashboardStore()
@@ -290,3 +326,17 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped>
+.animation-delay-100 {
+  animation-delay: 100ms;
+}
+
+.animation-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animation-delay-300 {
+  animation-delay: 300ms;
+}
+</style>
