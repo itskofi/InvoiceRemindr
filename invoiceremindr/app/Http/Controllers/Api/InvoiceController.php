@@ -229,8 +229,21 @@ class InvoiceController extends Controller
             return response()->json(['message' => 'Cannot send reminder for paid invoice'], 400);
         }
 
-        // Dispatch the reminder job
-        \App\Jobs\SendReminderEmailJob::dispatch($invoice, 'manual');
+        // Determine template type based on invoice status
+        $dueDate = \Carbon\Carbon::parse($invoice->due_date);
+        $today = \Carbon\Carbon::today();
+        $daysDifference = $today->diffInDays($dueDate, false);
+        
+        if ($daysDifference > 0) {
+            $templateType = 'before_due';
+        } elseif ($daysDifference === 0) {
+            $templateType = 'on_due';
+        } else {
+            $templateType = 'overdue';
+        }
+
+        // Dispatch the reminder job with proper parameters
+        \App\Jobs\SendReminderEmailJob::dispatch($invoice, (int)$daysDifference, $templateType);
 
         return response()->json(['message' => 'Reminder sent successfully']);
     }

@@ -415,10 +415,13 @@ const saveSchedule = async () => {
       if (index !== -1) {
         schedules.value[index] = updatedSchedule
       }
+      
+      notificationStore.success('Schedule updated successfully!')
     } else {
       // Create new schedule
       const newSchedule = await reminderScheduleStore.createSchedule(scheduleForm)
       schedules.value.push(newSchedule)
+      notificationStore.success('Schedule created successfully!')
     }
     
     closeModal()

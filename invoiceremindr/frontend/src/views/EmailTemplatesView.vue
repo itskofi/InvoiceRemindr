@@ -247,6 +247,7 @@ const saveTemplate = async (templateId) => {
       template.body = updatedTemplate.body
     }
     
+    notificationStore.success('Email template updated successfully!')
     editingId.value = null
   } catch (error) {
     console.error('Failed to save template:', error)

@@ -289,6 +289,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useInvoiceStore } from '@/stores/invoices'
 import { useClientStore } from '@/stores/clients'
 import { useReminderScheduleStore } from '@/stores/reminderSchedules'
+import { useNotificationStore } from '@/stores/notifications'
 import AppLayout from '@/components/AppLayout.vue'
 
 const route = useRoute()
@@ -297,6 +298,7 @@ const router = useRouter()
 const invoiceStore = useInvoiceStore()
 const clientStore = useClientStore()
 const reminderScheduleStore = useReminderScheduleStore()
+const notificationStore = useNotificationStore()
 
 const isEdit = ref(false)
 const isSubmitting = ref(false)
@@ -348,8 +350,10 @@ const handleSubmit = async () => {
 
     if (isEdit.value) {
       await invoiceStore.updateInvoice(route.params.id, invoiceData)
+      notificationStore.success('Invoice updated successfully!')
     } else {
       await invoiceStore.createInvoice(invoiceData)
+      notificationStore.success('Invoice created successfully!')
     }
     
     // Redirect to invoices list
@@ -357,6 +361,7 @@ const handleSubmit = async () => {
   } catch (error) {
     console.error('Failed to save invoice:', error)
     formError.value = error.response?.data?.message || 'Failed to save invoice. Please try again.'
+    notificationStore.error(error.response?.data?.message || 'Failed to save invoice. Please try again.')
     
     if (error.response?.data?.errors) {
       errors.value = error.response.data.errors

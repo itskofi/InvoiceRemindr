@@ -266,10 +266,12 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLayout from '@/components/AppLayout.vue'
 import { useClientStore } from '@/stores/clients'
+import { useNotificationStore } from '@/stores/notifications'
 
 const route = useRoute()
 const router = useRouter()
 const clientStore = useClientStore()
+const notificationStore = useNotificationStore()
 
 const isEdit = ref(false)
 const isSubmitting = ref(false)
@@ -337,9 +339,11 @@ const handleSubmit = async () => {
     if (isEdit.value) {
       // Update client
       await clientStore.updateClient(route.params.id, form.value)
+      notificationStore.success('Client updated successfully!')
     } else {
       // Create client
       await clientStore.createClient(form.value)
+      notificationStore.success('Client created successfully!')
     }
     
     // Redirect to clients list
@@ -347,6 +351,7 @@ const handleSubmit = async () => {
   } catch (error) {
     console.error('Failed to save client:', error)
     formError.value = error.response?.data?.message || 'Failed to save client. Please try again.'
+    notificationStore.error(error.response?.data?.message || 'Failed to save client. Please try again.')
     
     if (error.response?.data?.errors) {
       errors.value = error.response.data.errors
