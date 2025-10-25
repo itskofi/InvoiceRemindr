@@ -11,7 +11,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div id="app" class="min-h-screen bg-gray-50">
+  <div id="app" class="min-h-screen bg-slate-50">
     <RouterView />
   </div>
 </template>

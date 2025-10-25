@@ -2,21 +2,21 @@
   <AppLayout>
     <div class="max-w-4xl mx-auto">
       <!-- Header -->
-      <div class="mb-6">
+      <div class="mb-8">
         <div class="flex items-center">
           <router-link
             to="/invoices"
-            class="mr-4 text-gray-400 hover:text-gray-600"
+            class="mr-4 text-slate-400 hover:text-slate-600 transition-colors"
           >
             <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
             </svg>
           </router-link>
           <div>
-            <h1 class="text-2xl font-bold text-gray-900">
+            <h1 class="text-2xl font-semibold text-slate-900">
               {{ isEdit ? 'Edit Invoice' : 'Create Invoice' }}
             </h1>
-            <p class="mt-1 text-sm text-gray-500">
+            <p class="mt-1 text-sm text-slate-600">
               {{ isEdit ? 'Update invoice information' : 'Add a new invoice manually' }}
             </p>
           </div>
@@ -25,25 +25,25 @@
 
       <!-- Form -->
       <form @submit.prevent="handleSubmit" class="space-y-6">
-        <div class="bg-white shadow rounded-lg">
-          <!-- Invoice Information -->
-          <div class="px-6 py-5 border-b border-gray-200">
-            <h3 class="text-lg font-medium leading-6 text-gray-900">Invoice Information</h3>
-            <p class="mt-1 text-sm text-gray-500">Basic invoice details</p>
+        <!-- Invoice Information -->
+        <div class="bg-white rounded-lg border border-slate-200">
+          <div class="px-6 py-4 border-b border-slate-200">
+            <h3 class="text-base font-semibold text-slate-900">Invoice Information</h3>
+            <p class="mt-1 text-sm text-slate-600">Basic invoice details</p>
           </div>
           
-          <div class="px-6 py-5 space-y-6">
+          <div class="px-6 py-6 space-y-5">
             <!-- Client Selection -->
             <div>
-              <label for="client_id" class="block text-sm font-medium text-gray-700">
-                Client <span class="text-red-500">*</span>
+              <label for="client_id" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Client <span class="text-danger-500">*</span>
               </label>
-              <div class="mt-1 flex rounded-md shadow-sm">
+              <div class="flex rounded-lg">
                 <select
                   id="client_id"
                   v-model="form.client_id"
                   required
-                  class="flex-1 block w-full border border-gray-300 rounded-l-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  class="flex-1 block w-full px-3 py-2.5 border border-slate-300 rounded-l-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 >
                   <option value="">Select a client</option>
                   <option v-for="client in clients" :key="client.id" :value="client.id">
@@ -52,70 +52,70 @@
                 </select>
                 <router-link
                   to="/clients/new"
-                  class="inline-flex items-center px-4 py-2 border border-l-0 border-gray-300 rounded-r-md bg-gray-50 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                  class="inline-flex items-center px-3 border border-l-0 border-slate-300 rounded-r-lg bg-slate-50 text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-0 transition-colors"
                 >
                   <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                   </svg>
                 </router-link>
               </div>
-              <p v-if="errors.client_id" class="mt-1 text-sm text-red-600">{{ errors.client_id }}</p>
+              <p v-if="errors.client_id" class="mt-1.5 text-sm text-danger-600">{{ errors.client_id }}</p>
             </div>
 
             <!-- Invoice Number and Date -->
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label for="invoice_number" class="block text-sm font-medium text-gray-700">
-                  Invoice Number <span class="text-red-500">*</span>
+                <label for="invoice_number" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Invoice Number <span class="text-danger-500">*</span>
                 </label>
                 <input
                   id="invoice_number"
                   v-model="form.invoice_number"
                   type="text"
                   required
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                   placeholder="INV-2024-001"
                 />
-                <p v-if="errors.invoice_number" class="mt-1 text-sm text-red-600">{{ errors.invoice_number }}</p>
+                <p v-if="errors.invoice_number" class="mt-1.5 text-sm text-danger-600">{{ errors.invoice_number }}</p>
               </div>
 
               <div>
-                <label for="invoice_date" class="block text-sm font-medium text-gray-700">
-                  Invoice Date <span class="text-red-500">*</span>
+                <label for="invoice_date" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Invoice Date <span class="text-danger-500">*</span>
                 </label>
                 <input
                   id="invoice_date"
                   v-model="form.invoice_date"
                   type="date"
                   required
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 />
-                <p v-if="errors.invoice_date" class="mt-1 text-sm text-red-600">{{ errors.invoice_date }}</p>
+                <p v-if="errors.invoice_date" class="mt-1.5 text-sm text-danger-600">{{ errors.invoice_date }}</p>
               </div>
             </div>
 
             <!-- Due Date -->
             <div>
-              <label for="due_date" class="block text-sm font-medium text-gray-700">
-                Due Date <span class="text-red-500">*</span>
+              <label for="due_date" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Due Date <span class="text-danger-500">*</span>
               </label>
               <input
                 id="due_date"
                 v-model="form.due_date"
                 type="date"
                 required
-                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
               />
-              <p v-if="errors.due_date" class="mt-1 text-sm text-red-600">{{ errors.due_date }}</p>
+              <p v-if="errors.due_date" class="mt-1.5 text-sm text-danger-600">{{ errors.due_date }}</p>
             </div>
 
             <!-- Amount and Currency -->
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <div class="sm:col-span-2">
-                <label for="amount" class="block text-sm font-medium text-gray-700">
-                  Amount <span class="text-red-500">*</span>
+                <label for="amount" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Amount <span class="text-danger-500">*</span>
                 </label>
-                <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="relative">
                   <input
                     id="amount"
                     v-model="form.amount"
@@ -124,25 +124,25 @@
                     min="0"
                     max="999999999.99"
                     required
-                    class="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 pr-12 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    class="block w-full px-3 py-2.5 pr-16 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                     placeholder="0.00"
                   />
                   <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                    <span class="text-gray-500 sm:text-sm">{{ form.currency }}</span>
+                    <span class="text-slate-500 sm:text-sm">{{ form.currency }}</span>
                   </div>
                 </div>
-                <p class="mt-1 text-xs text-gray-500">Maximum: 999,999,999.99</p>
-                <p v-if="errors.amount" class="mt-1 text-sm text-red-600">{{ errors.amount }}</p>
+                <p class="mt-1 text-xs text-slate-500">Maximum: 999,999,999.99</p>
+                <p v-if="errors.amount" class="mt-1.5 text-sm text-danger-600">{{ errors.amount }}</p>
               </div>
 
               <div>
-                <label for="currency" class="block text-sm font-medium text-gray-700">
+                <label for="currency" class="block text-sm font-medium text-slate-700 mb-1.5">
                   Currency
                 </label>
                 <select
                   id="currency"
                   v-model="form.currency"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  class="block w-full px-3 py-2.5 border border-slate-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 >
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
@@ -155,73 +155,73 @@
 
             <!-- Description -->
             <div>
-              <label for="description" class="block text-sm font-medium text-gray-700">
+              <label for="description" class="block text-sm font-medium text-slate-700 mb-1.5">
                 Description
               </label>
               <textarea
                 id="description"
                 v-model="form.description"
                 rows="3"
-                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 placeholder="Invoice description or notes..."
               ></textarea>
             </div>
 
-            <!-- Payment Status -->
+            <!-- Payment Status (Edit Mode Only) -->
             <div v-if="isEdit" class="flex items-start">
               <div class="flex items-center h-5">
                 <input
                   id="is_paid"
                   v-model="form.is_paid"
                   type="checkbox"
-                  class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                  class="h-4 w-4 text-primary focus:ring-primary border-slate-300 rounded"
                 />
               </div>
-              <div class="ml-3 text-sm">
-                <label for="is_paid" class="font-medium text-gray-700">Mark as Paid</label>
-                <p class="text-gray-500">Check this if the invoice has been paid</p>
+              <div class="ml-3">
+                <label for="is_paid" class="text-sm font-medium text-slate-700">Mark as Paid</label>
+                <p class="text-sm text-slate-600">Check this if the invoice has been paid</p>
               </div>
             </div>
 
             <!-- Paid Date (if paid) -->
             <div v-if="form.is_paid">
-              <label for="paid_date" class="block text-sm font-medium text-gray-700">
+              <label for="paid_date" class="block text-sm font-medium text-slate-700 mb-1.5">
                 Paid Date
               </label>
               <input
                 id="paid_date"
                 v-model="form.paid_date"
                 type="date"
-                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
               />
             </div>
           </div>
         </div>
 
         <!-- Reminder Settings -->
-        <div class="bg-white shadow rounded-lg">
-          <div class="px-6 py-5 border-b border-gray-200">
-            <h3 class="text-lg font-medium leading-6 text-gray-900">Reminder Settings</h3>
-            <p class="mt-1 text-sm text-gray-500">Configure automatic payment reminders</p>
+        <div class="bg-white rounded-lg border border-slate-200">
+          <div class="px-6 py-4 border-b border-slate-200">
+            <h3 class="text-base font-semibold text-slate-900">Reminder Settings</h3>
+            <p class="mt-1 text-sm text-slate-600">Configure automatic payment reminders</p>
           </div>
           
-          <div class="px-6 py-5 space-y-6">
+          <div class="px-6 py-6 space-y-5">
             <!-- Reminder Schedule -->
             <div>
-              <label for="reminder_schedule_id" class="block text-sm font-medium text-gray-700">
+              <label for="reminder_schedule_id" class="block text-sm font-medium text-slate-700 mb-1.5">
                 Reminder Schedule
               </label>
               <select
                 id="reminder_schedule_id"
                 v-model="form.reminder_schedule_id"
-                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                class="block w-full px-3 py-2.5 border border-slate-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
               >
                 <option :value="null">No automatic reminders</option>
                 <option v-for="schedule in reminderSchedules" :key="schedule.id" :value="schedule.id">
                   {{ schedule.name }}
                 </option>
               </select>
-              <p class="mt-1 text-sm text-gray-500">
+              <p class="mt-1.5 text-sm text-slate-600">
                 Select a reminder schedule to automatically send payment reminders
               </p>
             </div>
@@ -233,13 +233,27 @@
                   id="reminders_enabled"
                   v-model="form.reminders_enabled"
                   type="checkbox"
-                  class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                  class="h-4 w-4 text-primary focus:ring-primary border-slate-300 rounded"
                 />
               </div>
-              <div class="ml-3 text-sm">
-                <label for="reminders_enabled" class="font-medium text-gray-700">Enable Reminders</label>
-                <p class="text-gray-500">Send automatic payment reminders for this invoice</p>
+              <div class="ml-3">
+                <label for="reminders_enabled" class="text-sm font-medium text-slate-700">Enable Reminders</label>
+                <p class="text-sm text-slate-600">Send automatic payment reminders for this invoice</p>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error Alert -->
+        <div v-if="formError" class="rounded-lg bg-danger-50 border border-danger-200 p-4">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-danger-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-danger-800">{{ formError }}</h3>
             </div>
           </div>
         </div>
@@ -248,14 +262,14 @@
         <div class="flex justify-end space-x-3">
           <router-link
             to="/invoices"
-            class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            class="inline-flex items-center px-4 py-2.5 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
           >
             Cancel
           </router-link>
           <button
             type="submit"
             :disabled="isSubmitting"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="inline-flex items-center px-4 py-2.5 border border-transparent rounded-lg text-sm font-medium text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -263,20 +277,6 @@
             </svg>
             {{ isSubmitting ? 'Saving...' : (isEdit ? 'Update Invoice' : 'Create Invoice') }}
           </button>
-        </div>
-
-        <!-- Error Alert -->
-        <div v-if="formError" class="rounded-md bg-red-50 p-4">
-          <div class="flex">
-            <div class="flex-shrink-0">
-              <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
-              </svg>
-            </div>
-            <div class="ml-3">
-              <h3 class="text-sm font-medium text-red-800">{{ formError }}</h3>
-            </div>
-          </div>
         </div>
       </form>
     </div>
