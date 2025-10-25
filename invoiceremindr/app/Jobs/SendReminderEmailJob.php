@@ -24,15 +24,17 @@ class SendReminderEmailJob implements ShouldQueue
     public $invoice;
     public $dayOffset;
     public $templateType;
+    public $isManual;
 
     /**
      * Create a new job instance.
      */
-    public function __construct(Invoice $invoice, int $dayOffset, string $templateType)
+    public function __construct(Invoice $invoice, int $dayOffset, string $templateType, bool $isManual = false)
     {
         $this->invoice = $invoice;
         $this->dayOffset = $dayOffset;
         $this->templateType = $templateType;
+        $this->isManual = $isManual;
     }
 
     /**
@@ -41,17 +43,19 @@ class SendReminderEmailJob implements ShouldQueue
     public function handle(): void
     {
         try {
-            // Check if reminder already sent (idempotency)
-            $existingReminder = InvoiceReminderSent::where('invoice_id', $this->invoice->id)
-                ->where('day_offset', $this->dayOffset)
-                ->first();
+            // Check if reminder already sent (idempotency) - skip for manual reminders
+            if (!$this->isManual) {
+                $existingReminder = InvoiceReminderSent::where('invoice_id', $this->invoice->id)
+                    ->where('day_offset', $this->dayOffset)
+                    ->first();
 
-            if ($existingReminder) {
-                Log::info('Reminder already sent, skipping', [
-                    'invoice_id' => $this->invoice->id,
-                    'day_offset' => $this->dayOffset,
-                ]);
-                return;
+                if ($existingReminder) {
+                    Log::info('Reminder already sent, skipping', [
+                        'invoice_id' => $this->invoice->id,
+                        'day_offset' => $this->dayOffset,
+                    ]);
+                    return;
+                }
             }
 
             // Load user and client
@@ -72,9 +76,14 @@ class SendReminderEmailJob implements ShouldQueue
             $renderedSubject = $templateRenderer->render($template->subject, $this->getTemplateData());
             $renderedBody = $templateRenderer->render($template->body, $this->getTemplateData());
 
-            // Send email
+            // Send email with user's from address and name
             Mail::to($this->invoice->client->email)->send(
-                new InvoiceReminder($renderedSubject, $renderedBody)
+                new InvoiceReminder(
+                    $renderedSubject, 
+                    $renderedBody,
+                    $this->invoice->user->smtp_from_address ?? $this->invoice->user->email,
+                    $this->invoice->user->smtp_from_name ?? $this->invoice->user->name
+                )
             );
 
             // Log successful reminder
@@ -87,6 +96,8 @@ class SendReminderEmailJob implements ShouldQueue
                 'subject' => $renderedSubject,
                 'body' => $renderedBody,
                 'status' => 'sent',
+                'is_manual' => $this->isManual,
+                'reminder_description' => $this->getReminderDescription(),
             ]);
 
             // Create audit log
@@ -119,6 +130,8 @@ class SendReminderEmailJob implements ShouldQueue
                 'body' => '',
                 'status' => 'failed',
                 'error_message' => $e->getMessage(),
+                'is_manual' => $this->isManual,
+                'reminder_description' => $this->getReminderDescription(),
             ]);
 
             // Create audit log
@@ -159,6 +172,12 @@ class SendReminderEmailJob implements ShouldQueue
             'timeout' => null,
             'auth_mode' => null,
         ]);
+
+        // Set the "from" address and name
+        Config::set('mail.from', [
+            'address' => $user->smtp_from_address ?? $user->email,
+            'name' => $user->smtp_from_name ?? $user->name,
+        ]);
     }
 
     protected function getEmailTemplate($user, string $templateType): ?EmailTemplate
@@ -189,5 +208,28 @@ class SendReminderEmailJob implements ShouldQueue
             'due_date' => $this->invoice->due_date->format('Y-m-d'),
             'client_name' => $this->invoice->client->name,
         ];
+    }
+
+    /**
+     * Generate a human-readable description of the reminder.
+     */
+    protected function getReminderDescription(): string
+    {
+        $triggerType = $this->isManual ? 'Manual' : 'Automatic';
+        
+        if ($this->dayOffset > 0) {
+            // Before due date
+            $days = abs($this->dayOffset);
+            $dayText = $days === 1 ? '1 day' : "{$days} days";
+            return "{$triggerType} reminder - {$dayText} before due date";
+        } elseif ($this->dayOffset < 0) {
+            // Overdue
+            $days = abs($this->dayOffset);
+            $dayText = $days === 1 ? '1 day' : "{$days} days";
+            return "{$triggerType} reminder - {$dayText} overdue";
+        } else {
+            // On due date
+            return "{$triggerType} reminder - Due today";
+        }
     }
 }

@@ -219,8 +219,18 @@
               <div v-else class="space-y-4">
                 <div v-for="(reminder, index) in reminderHistory" :key="reminder.id" class="relative flex items-start space-x-4 p-3 rounded-lg hover:bg-neutral-50 dark:hover:bg-dark-700 transition-colors">
                   <div class="flex-shrink-0">
-                    <div :class="reminder.status === 'sent' ? 'bg-success-100 dark:bg-success-900/20' : 'bg-danger-100 dark:bg-danger-900/20'" class="w-11 h-11 rounded-xl flex items-center justify-center shadow-soft">
-                      <svg :class="reminder.status === 'sent' ? 'text-success-600 dark:text-success-400' : 'text-danger-600 dark:text-danger-400'" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <div :class="{
+                      'bg-danger-100 dark:bg-danger-900/20': reminder.status === 'failed' || reminder.reminder_description?.includes('overdue'),
+                      'bg-warning-100 dark:bg-warning-900/20': reminder.status === 'sent' && reminder.reminder_description?.includes('Due today'),
+                      'bg-primary-100 dark:bg-primary-900/20': reminder.status === 'sent' && reminder.reminder_description?.includes('before due'),
+                      'bg-success-100 dark:bg-success-900/20': reminder.status === 'sent' && !reminder.reminder_description
+                    }" class="w-11 h-11 rounded-xl flex items-center justify-center shadow-soft">
+                      <svg :class="{
+                        'text-danger-600 dark:text-danger-400': reminder.status === 'failed' || reminder.reminder_description?.includes('overdue'),
+                        'text-warning-600 dark:text-warning-400': reminder.status === 'sent' && reminder.reminder_description?.includes('Due today'),
+                        'text-primary-600 dark:text-primary-400': reminder.status === 'sent' && reminder.reminder_description?.includes('before due'),
+                        'text-success-600 dark:text-success-400': reminder.status === 'sent' && !reminder.reminder_description
+                      }" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
                         <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
                       </svg>
@@ -228,13 +238,18 @@
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-start justify-between">
-                      <div>
-                        <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-                          Reminder
-                          <span v-if="reminder.status === 'sent'" class="text-success-600 dark:text-success-400">sent successfully</span>
-                          <span v-else-if="reminder.status === 'failed'" class="text-danger-600 dark:text-danger-400">failed</span>
+                      <div class="flex-1">
+                        <p class="text-sm font-semibold" :class="{
+                          'text-danger-600 dark:text-danger-400': reminder.reminder_description?.includes('overdue'),
+                          'text-warning-600 dark:text-warning-400': reminder.reminder_description?.includes('Due today'),
+                          'text-primary-600 dark:text-primary-400': reminder.reminder_description?.includes('before due'),
+                          'text-neutral-900 dark:text-neutral-50': !reminder.reminder_description
+                        }">
+                          {{ reminder.reminder_description || 'Reminder' }}
                         </p>
-                        <p class="mt-0.5 text-xs text-neutral-600 dark:text-neutral-400">{{ reminder.type }}</p>
+                        <p class="mt-0.5 text-xs text-neutral-600 dark:text-neutral-400">
+                          to {{ reminder.email_to }}
+                        </p>
                       </div>
                       <Badge v-if="reminder.status === 'sent'" variant="success" class="text-xs">Sent</Badge>
                       <Badge v-else-if="reminder.status === 'failed'" variant="danger" class="text-xs">Failed</Badge>
@@ -429,13 +444,15 @@ const sendReminder = async () => {
   isSendingReminder.value = true
   try {
     await invoiceStore.sendReminder(invoice.value.id)
-    notificationStore.success('Reminder sent successfully!')
+    notificationStore.success('Reminder queued successfully! It will be sent shortly.')
     
-    // Reload reminder history
-    await fetchReminderHistory()
+    // Reload reminder history after a short delay to allow queue processing
+    setTimeout(async () => {
+      await fetchReminderHistory()
+    }, 2000)
   } catch (error) {
     console.error('Failed to send reminder:', error)
-    notificationStore.error(error.response?.data?.message || 'Failed to send reminder')
+    notificationStore.error(error.response?.data?.message || 'Failed to queue reminder')
   } finally {
     isSendingReminder.value = false
   }

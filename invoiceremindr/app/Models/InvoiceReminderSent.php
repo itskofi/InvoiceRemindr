@@ -22,10 +22,13 @@ class InvoiceReminderSent extends Model
         'body',
         'status',
         'error_message',
+        'is_manual',
+        'reminder_description',
     ];
 
     protected $casts = [
         'sent_at' => 'datetime',
+        'is_manual' => 'boolean',
     ];
 
     public function invoice(): BelongsTo

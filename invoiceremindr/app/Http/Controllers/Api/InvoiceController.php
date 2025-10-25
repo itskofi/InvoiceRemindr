@@ -229,23 +229,38 @@ class InvoiceController extends Controller
             return response()->json(['message' => 'Cannot send reminder for paid invoice'], 400);
         }
 
-        // Determine template type based on invoice status
-        $dueDate = \Carbon\Carbon::parse($invoice->due_date);
-        $today = \Carbon\Carbon::today();
-        $daysDifference = $today->diffInDays($dueDate, false);
-        
-        if ($daysDifference > 0) {
-            $templateType = 'before_due';
-        } elseif ($daysDifference === 0) {
-            $templateType = 'on_due';
-        } else {
-            $templateType = 'overdue';
+        try {
+            // Load necessary relationships
+            $invoice->load(['user', 'client']);
+            
+            // Determine template type based on invoice status
+            $dueDate = \Carbon\Carbon::parse($invoice->due_date);
+            $today = \Carbon\Carbon::today();
+            $daysDifference = $today->diffInDays($dueDate, false);
+            
+            if ($daysDifference > 0) {
+                $templateType = 'before_due';
+            } elseif ($daysDifference === 0) {
+                $templateType = 'on_due';
+            } else {
+                $templateType = 'overdue';
+            }
+
+            // Dispatch the reminder job asynchronously to queue (manual = true to bypass idempotency)
+            \App\Jobs\SendReminderEmailJob::dispatch($invoice, (int)$daysDifference, $templateType, true);
+
+            return response()->json(['message' => 'Reminder queued successfully']);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to queue reminder', [
+                'invoice_id' => $invoice->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json([
+                'message' => 'Failed to queue reminder: ' . $e->getMessage()
+            ], 500);
         }
-
-        // Dispatch the reminder job with proper parameters
-        \App\Jobs\SendReminderEmailJob::dispatch($invoice, (int)$daysDifference, $templateType);
-
-        return response()->json(['message' => 'Reminder sent successfully']);
     }
     
     /**

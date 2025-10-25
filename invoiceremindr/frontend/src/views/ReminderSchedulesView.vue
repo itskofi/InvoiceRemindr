@@ -35,25 +35,25 @@
           <div class="ml-4 flex-1">
             <h3 class="text-sm font-semibold text-primary-900 dark:text-primary-300 mb-2">How Reminder Schedules Work</h3>
             <div class="text-sm text-primary-800 dark:text-primary-400">
-              <p class="mb-2">Create schedules with multiple reminder offsets. Each offset defines when a reminder should be sent:</p>
+              <p class="mb-2">Create schedules with multiple reminder offsets. Select the timing type and enter the number of days:</p>
               <ul class="space-y-1">
                 <li class="flex items-center">
                   <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                   </svg>
-                  <strong>Negative days:</strong>&nbsp;Send before due date (e.g., -7 = 7 days before)
+                  <strong>Before Due:</strong>&nbsp;Send reminders before the due date (e.g., 7 days before)
                 </li>
                 <li class="flex items-center">
                   <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                   </svg>
-                  <strong>Zero days:</strong>&nbsp;Send on the due date
+                  <strong>On Due Date:</strong>&nbsp;Send reminder exactly on the due date
                 </li>
                 <li class="flex items-center">
                   <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                   </svg>
-                  <strong>Positive days:</strong>&nbsp;Send after due date (e.g., +3 = 3 days after)
+                  <strong>Overdue:</strong>&nbsp;Send reminders after the due date (e.g., 3 days after)
                 </li>
               </ul>
             </div>
@@ -255,24 +255,25 @@
                         :key="index"
                         class="flex items-center space-x-2 p-3 bg-neutral-50 dark:bg-dark-700 rounded-lg"
                       >
-                        <input
-                          v-model.number="offset.day_offset"
-                          type="number"
-                          placeholder="Days"
-                          required
-                          @input="updateTemplateType(offset)"
-                          class="block w-20 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
-                        />
-                        <span class="text-sm text-neutral-500 dark:text-neutral-400">days</span>
                         <select
                           v-model="offset.template_type"
                           required
-                          class="block flex-1 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
+                          class="block w-36 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
                         >
                           <option value="before_due">Before Due</option>
                           <option value="on_due">On Due Date</option>
                           <option value="overdue">Overdue</option>
                         </select>
+                        <input
+                          v-model.number="offset.days"
+                          type="number"
+                          placeholder="Days"
+                          :required="offset.template_type !== 'on_due'"
+                          :disabled="offset.template_type === 'on_due'"
+                          min="0"
+                          class="block w-20 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                        />
+                        <span class="text-sm text-neutral-500 dark:text-neutral-400">days</span>
                         <button
                           type="button"
                           @click="removeOffset(index)"
@@ -349,18 +350,12 @@ const formatTemplateType = (type) => {
   return types[type] || type
 }
 
-const getTemplateType = (days) => {
-  if (days < 0) return 'before_due'
-  if (days === 0) return 'on_due'
-  return 'overdue'
-}
-
 const createSchedule = () => {
   editingSchedule.value = null
   scheduleForm.name = ''
   scheduleForm.description = ''
   scheduleForm.is_active = true
-  scheduleForm.offsets = [{ day_offset: -7, template_type: 'before_due' }]
+  scheduleForm.offsets = [{ days: 7, template_type: 'before_due' }]
   showModal.value = true
 }
 
@@ -369,8 +364,9 @@ const editSchedule = (schedule) => {
   scheduleForm.name = schedule.name
   scheduleForm.description = schedule.description || ''
   scheduleForm.is_active = schedule.is_active
+  // Convert from backend format (negative/positive offset) to UI format (positive days + type)
   scheduleForm.offsets = schedule.offsets.map(o => ({
-    day_offset: o.day_offset,
+    days: Math.abs(o.day_offset),
     template_type: o.template_type
   }))
   showModal.value = true
@@ -382,32 +378,42 @@ const closeModal = () => {
 }
 
 const addOffset = () => {
-  scheduleForm.offsets.push({ day_offset: 0, template_type: 'on_due' })
+  scheduleForm.offsets.push({ days: 1, template_type: 'before_due' })
 }
 
 const removeOffset = (index) => {
   scheduleForm.offsets.splice(index, 1)
 }
 
-const updateTemplateType = (offset) => {
-  // Auto-update template type based on day_offset
-  if (offset.day_offset < 0) {
-    offset.template_type = 'before_due'
-  } else if (offset.day_offset === 0) {
-    offset.template_type = 'on_due'
-  } else {
-    offset.template_type = 'overdue'
-  }
-}
-
 const saveSchedule = async () => {
   isSaving.value = true
   try {
+    // Convert from UI format (days + type) to backend format (day_offset)
+    const backendData = {
+      name: scheduleForm.name,
+      description: scheduleForm.description,
+      is_active: scheduleForm.is_active,
+      offsets: scheduleForm.offsets.map(o => {
+        let dayOffset
+        if (o.template_type === 'before_due') {
+          dayOffset = -Math.abs(o.days || 0)
+        } else if (o.template_type === 'on_due') {
+          dayOffset = 0
+        } else { // overdue
+          dayOffset = Math.abs(o.days || 0)
+        }
+        return {
+          day_offset: dayOffset,
+          template_type: o.template_type
+        }
+      })
+    }
+    
     if (editingSchedule.value) {
       // Update existing schedule
       const updatedSchedule = await reminderScheduleStore.updateSchedule(
         editingSchedule.value.id,
-        scheduleForm
+        backendData
       )
       
       // Update local schedules list
@@ -419,7 +425,7 @@ const saveSchedule = async () => {
       notificationStore.success('Schedule updated successfully!')
     } else {
       // Create new schedule
-      const newSchedule = await reminderScheduleStore.createSchedule(scheduleForm)
+      const newSchedule = await reminderScheduleStore.createSchedule(backendData)
       schedules.value.push(newSchedule)
       notificationStore.success('Schedule created successfully!')
     }

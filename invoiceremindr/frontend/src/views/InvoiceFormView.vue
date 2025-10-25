@@ -398,8 +398,8 @@ onMounted(async () => {
       form.value = {
         client_id: invoice.client_id,
         invoice_number: invoice.invoice_number,
-        invoice_date: invoice.invoice_date,
-        due_date: invoice.due_date,
+        invoice_date: invoice.invoice_date ? invoice.invoice_date.split('T')[0] : '',
+        due_date: invoice.due_date ? invoice.due_date.split('T')[0] : '',
         amount: invoice.amount,
         currency: invoice.currency,
         description: invoice.description || '',

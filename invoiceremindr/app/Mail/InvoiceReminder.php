@@ -5,6 +5,7 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -15,14 +16,18 @@ class InvoiceReminder extends Mailable
 
     public $subject;
     public $body;
+    public $fromAddress;
+    public $fromName;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(string $subject, string $body)
+    public function __construct(string $subject, string $body, ?string $fromAddress = null, ?string $fromName = null)
     {
         $this->subject = $subject;
         $this->body = $body;
+        $this->fromAddress = $fromAddress;
+        $this->fromName = $fromName;
     }
 
     /**
@@ -30,9 +35,16 @@ class InvoiceReminder extends Mailable
      */
     public function envelope(): Envelope
     {
-        return new Envelope(
+        $envelope = new Envelope(
             subject: $this->subject,
         );
+
+        // Set from address if provided
+        if ($this->fromAddress) {
+            $envelope->from(new Address($this->fromAddress, $this->fromName ?? ''));
+        }
+
+        return $envelope;
     }
 
     /**
