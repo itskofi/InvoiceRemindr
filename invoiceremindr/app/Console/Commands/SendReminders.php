@@ -76,8 +76,10 @@ class SendReminders extends Command
             }
 
             // Check if current time matches the configured send_time (with 2 minute tolerance)
-            $sendTime = \Carbon\Carbon::parse($scheduleOffset->send_time);
-            $currentTime = now();
+            // Use the invoice owner's timezone
+            $userTimezone = $invoice->user->timezone ?? 'UTC';
+            $sendTime = \Carbon\Carbon::parse($scheduleOffset->send_time, $userTimezone);
+            $currentTime = now()->setTimezone($userTimezone);
             $timeDiffMinutes = abs($currentTime->diffInMinutes($sendTime->setDateFrom($currentTime)));
             
             // Only send if within 2 minutes of the configured time
