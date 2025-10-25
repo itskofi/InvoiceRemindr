@@ -1,7 +1,9 @@
 <template>
   <div class="min-h-screen bg-neutral-50 dark:bg-dark-900">
     <!-- Navigation Bar -->
-    <nav class="fixed top-0 w-full bg-white/80 dark:bg-dark-800/80 backdrop-blur-md z-50 border-b border-neutral-200 dark:border-dark-700">
+    <nav 
+      class="fixed top-0 w-full backdrop-blur-md z-50 transition-all duration-300"
+      :class="isScrolled ? 'bg-white/95 dark:bg-dark-800/95 shadow-soft-lg border-b border-neutral-200 dark:border-dark-700' : 'bg-white/80 dark:bg-dark-800/80 border-b border-transparent'">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
           <!-- Logo -->
@@ -57,9 +59,9 @@
     <!-- Hero Section -->
     <section class="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
       <!-- Animated Background -->
-      <div class="absolute inset-0 opacity-30">
-        <div class="absolute top-20 left-10 w-96 h-96 bg-primary-400 rounded-full mix-blend-multiply filter blur-3xl animate-pulse-subtle"></div>
-        <div class="absolute bottom-20 right-10 w-96 h-96 bg-secondary-400 rounded-full mix-blend-multiply filter blur-3xl animate-pulse-subtle animation-delay-2000"></div>
+      <div class="absolute inset-0 opacity-30 dark:opacity-20">
+        <div class="absolute top-20 left-10 w-96 h-96 bg-primary-400 rounded-full mix-blend-multiply filter blur-3xl blob-1"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-secondary-400 rounded-full mix-blend-multiply filter blur-3xl blob-2"></div>
       </div>
       
       <div class="relative max-w-7xl mx-auto">
@@ -124,30 +126,30 @@
     </section>
     
     <!-- Stats Section -->
-    <section class="py-12 px-4 sm:px-6 lg:px-8 bg-white dark:bg-dark-800 border-y border-neutral-200 dark:border-dark-700">
+    <section class="py-12 px-4 sm:px-6 lg:px-8 bg-white dark:bg-dark-800 border-y border-neutral-200 dark:border-dark-700" data-stats>
       <div class="max-w-7xl mx-auto">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
-          <div class="text-center animate-fade-in-up">
-            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2">
-              50k+
+          <div class="text-center group cursor-default" data-animate>
+            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2 transform group-hover:scale-110 transition-transform duration-300">
+              {{ stats.invoices.current.toLocaleString() }}{{ stats.invoices.suffix }}
             </div>
             <div class="text-sm text-neutral-600 dark:text-neutral-400">Invoices Processed</div>
           </div>
-          <div class="text-center animate-fade-in-up animation-delay-100">
-            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2">
-              98%
+          <div class="text-center group cursor-default" data-animate>
+            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2 transform group-hover:scale-110 transition-transform duration-300">
+              {{ stats.payments.current }}{{ stats.payments.suffix }}
             </div>
             <div class="text-sm text-neutral-600 dark:text-neutral-400">On-Time Payments</div>
           </div>
-          <div class="text-center animate-fade-in-up animation-delay-200">
-            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2">
-              2.5k+
+          <div class="text-center group cursor-default" data-animate>
+            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2 transform group-hover:scale-110 transition-transform duration-300">
+              {{ stats.users.current.toLocaleString() }}{{ stats.users.suffix }}
             </div>
             <div class="text-sm text-neutral-600 dark:text-neutral-400">Active Users</div>
           </div>
-          <div class="text-center animate-fade-in-up animation-delay-300">
-            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2">
-              47%
+          <div class="text-center group cursor-default" data-animate>
+            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2 transform group-hover:scale-110 transition-transform duration-300">
+              {{ stats.faster.current }}{{ stats.faster.suffix }}
             </div>
             <div class="text-sm text-neutral-600 dark:text-neutral-400">Faster Payments</div>
           </div>
@@ -158,7 +160,7 @@
     <!-- Features Section -->
     <section id="features" class="py-20 px-4 sm:px-6 lg:px-8">
       <div class="max-w-7xl mx-auto">
-        <div class="text-center mb-16 animate-fade-in-up">
+        <div class="text-center mb-16" data-animate>
           <h2 class="text-3xl lg:text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-4">
             Everything you need to get paid on time
           </h2>
@@ -169,9 +171,9 @@
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           <!-- Feature 1 -->
-          <Card hoverable class="animate-fade-in-up">
+          <Card hoverable class="card-hover" data-animate>
             <div class="mb-4">
-              <div class="w-14 h-14 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center shadow-glow-sm">
+              <div class="feature-icon w-14 h-14 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center shadow-glow-sm transition-transform duration-300">
                 <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                 </svg>
@@ -184,9 +186,9 @@
           </Card>
           
           <!-- Feature 2 -->
-          <Card hoverable class="animate-fade-in-up animation-delay-100">
+          <Card hoverable class="card-hover" data-animate>
             <div class="mb-4">
-              <div class="w-14 h-14 bg-gradient-to-br from-secondary-500 to-secondary-600 rounded-xl flex items-center justify-center shadow-glow-sm">
+              <div class="feature-icon w-14 h-14 bg-gradient-to-br from-secondary-500 to-secondary-600 rounded-xl flex items-center justify-center shadow-glow-sm transition-transform duration-300">
                 <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
                 </svg>
@@ -199,9 +201,9 @@
           </Card>
           
           <!-- Feature 3 -->
-          <Card hoverable class="animate-fade-in-up animation-delay-200">
+          <Card hoverable class="card-hover" data-animate>
             <div class="mb-4">
-              <div class="w-14 h-14 bg-gradient-to-br from-success-500 to-success-600 rounded-xl flex items-center justify-center shadow-glow-sm">
+              <div class="feature-icon w-14 h-14 bg-gradient-to-br from-success-500 to-success-600 rounded-xl flex items-center justify-center shadow-glow-sm transition-transform duration-300">
                 <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
@@ -214,9 +216,9 @@
           </Card>
           
           <!-- Feature 4 -->
-          <Card hoverable class="animate-fade-in-up animation-delay-300">
+          <Card hoverable class="card-hover" data-animate>
             <div class="mb-4">
-              <div class="w-14 h-14 bg-gradient-to-br from-warning-500 to-warning-600 rounded-xl flex items-center justify-center shadow-glow-sm">
+              <div class="feature-icon w-14 h-14 bg-gradient-to-br from-warning-500 to-warning-600 rounded-xl flex items-center justify-center shadow-glow-sm transition-transform duration-300">
                 <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
@@ -229,9 +231,9 @@
           </Card>
           
           <!-- Feature 5 -->
-          <Card hoverable class="animate-fade-in-up animation-delay-400">
+          <Card hoverable class="card-hover" data-animate>
             <div class="mb-4">
-              <div class="w-14 h-14 bg-gradient-to-br from-danger-500 to-danger-600 rounded-xl flex items-center justify-center shadow-glow-sm">
+              <div class="feature-icon w-14 h-14 bg-gradient-to-br from-danger-500 to-danger-600 rounded-xl flex items-center justify-center shadow-glow-sm transition-transform duration-300">
                 <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -244,9 +246,9 @@
           </Card>
           
           <!-- Feature 6 -->
-          <Card hoverable class="animate-fade-in-up animation-delay-500">
+          <Card hoverable class="card-hover" data-animate>
             <div class="mb-4">
-              <div class="w-14 h-14 bg-gradient-to-br from-primary-400 to-secondary-500 rounded-xl flex items-center justify-center shadow-glow-sm">
+              <div class="feature-icon w-14 h-14 bg-gradient-to-br from-primary-400 to-secondary-500 rounded-xl flex items-center justify-center shadow-glow-sm transition-transform duration-300">
                 <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
@@ -264,7 +266,7 @@
     <!-- Pricing Section -->
     <section id="pricing" class="py-20 px-4 sm:px-6 lg:px-8 bg-neutral-100 dark:bg-dark-950">
       <div class="max-w-7xl mx-auto">
-        <div class="text-center mb-16 animate-fade-in-up">
+        <div class="text-center mb-16" data-animate>
           <h2 class="text-3xl lg:text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-4">
             Simple, transparent pricing
           </h2>
@@ -275,7 +277,7 @@
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           <!-- Starter Plan -->
-          <Card shadow="soft-lg" class="animate-fade-in-up relative">
+          <Card shadow="soft-lg" class="pricing-card" data-animate>
             <div class="mb-6">
               <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Starter</h3>
               <div class="flex items-baseline">
@@ -317,10 +319,11 @@
           </Card>
           
           <!-- Pro Plan (Popular) -->
-          <Card shadow="soft-xl" class="animate-fade-in-up animation-delay-100 relative border-2 border-primary-400 dark:border-primary-600 scale-105">
-            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 px-4 py-1.5 bg-gradient-to-r from-primary-500 to-secondary-600 text-white text-sm font-semibold rounded-full shadow-lg">
+          <div class="relative pt-6" data-animate>
+            <div class="absolute top-0 left-1/2 transform -translate-x-1/2 px-6 py-2.5 bg-gradient-to-r from-primary-500 to-secondary-600 text-white text-base font-bold rounded-full z-10 badge-glow">
               Most Popular
             </div>
+            <Card shadow="soft-xl" class="pricing-card border-2 border-primary-400 dark:border-primary-600 scale-105">
             
             <div class="mb-6">
               <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Pro</h3>
@@ -373,9 +376,10 @@
               <Button variant="primary" size="lg" full-width>Get Started</Button>
             </router-link>
           </Card>
+          </div>
           
           <!-- Enterprise Plan -->
-          <Card shadow="soft-lg" class="animate-fade-in-up animation-delay-200 relative">
+          <Card shadow="soft-lg" class="pricing-card" data-animate>
             <div class="mb-6">
               <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Enterprise</h3>
               <div class="flex items-baseline">
@@ -432,14 +436,14 @@
     </section>
     
     <!-- Final CTA Section -->
-    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 relative overflow-hidden">
+    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 relative overflow-hidden animate-gradient">
       <!-- Animated Background -->
       <div class="absolute inset-0 opacity-20">
-        <div class="absolute top-10 left-10 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-3xl animate-pulse-subtle"></div>
-        <div class="absolute bottom-10 right-10 w-72 h-72 bg-secondary-300 rounded-full mix-blend-multiply filter blur-3xl animate-pulse-subtle animation-delay-2000"></div>
+        <div class="absolute top-10 left-10 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-3xl blob-1"></div>
+        <div class="absolute bottom-10 right-10 w-72 h-72 bg-secondary-300 rounded-full mix-blend-multiply filter blur-3xl blob-2"></div>
       </div>
       
-      <div class="max-w-4xl mx-auto text-center relative z-10">
+      <div class="max-w-4xl mx-auto text-center relative z-10" data-animate>
         <h2 class="text-3xl lg:text-4xl font-bold text-white mb-6">
           Ready to get paid faster?
         </h2>
@@ -523,13 +527,100 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import Button from '@/components/ui/Button.vue'
 import Card from '@/components/ui/Card.vue'
 import Badge from '@/components/ui/Badge.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const mobileMenuOpen = ref(false)
+const isScrolled = ref(false)
+
+// Animated counters
+const stats = ref({
+  invoices: { current: 0, target: 50000, suffix: '+' },
+  payments: { current: 0, target: 98, suffix: '%' },
+  users: { current: 0, target: 2500, suffix: '+' },
+  faster: { current: 0, target: 47, suffix: '%' }
+})
+
+// Scroll-based animations
+const observerOptions = {
+  threshold: 0.1,
+  rootMargin: '0px 0px -100px 0px'
+}
+
+// Handle scroll for navbar
+const handleScroll = () => {
+  isScrolled.value = window.scrollY > 20
+}
+
+onMounted(() => {
+  // Add scroll listener for navbar effect
+  window.addEventListener('scroll', handleScroll)
+  
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', (e) => {
+      e.preventDefault()
+      const target = document.querySelector(anchor.getAttribute('href'))
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    })
+  })
+
+  // Intersection Observer for scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('animate-in')
+      }
+    })
+  }, observerOptions)
+
+  // Observe elements with data-animate attribute
+  document.querySelectorAll('[data-animate]').forEach(el => {
+    observer.observe(el)
+  })
+
+  // Animated counter for stats
+  const animateCounter = (stat, duration = 2000) => {
+    const start = 0
+    const end = stat.target
+    const increment = end / (duration / 16)
+    let current = start
+
+    const timer = setInterval(() => {
+      current += increment
+      if (current >= end) {
+        stat.current = end
+        clearInterval(timer)
+      } else {
+        stat.current = Math.floor(current)
+      }
+    }, 16)
+  }
+
+  // Start counter animation when stats section is visible
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        Object.values(stats.value).forEach(stat => animateCounter(stat))
+        statsObserver.disconnect()
+      }
+    })
+  }, { threshold: 0.5 })
+
+  const statsSection = document.querySelector('[data-stats]')
+  if (statsSection) {
+    statsObserver.observe(statsSection)
+  }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 </script>
 
 <style scoped>
@@ -570,6 +661,173 @@ const mobileMenuOpen = ref(false)
 .slide-down-leave-to {
   transform: translateY(-10px);
   opacity: 0;
+}
+
+/* Scroll-triggered animations */
+[data-animate] {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+[data-animate].animate-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Floating animation for hero elements */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Flame glow animation for Most Popular badge */
+@keyframes flame-glow {
+  0%, 100% {
+    box-shadow: 
+      0 0 20px rgba(255, 107, 107, 0.6),
+      0 0 40px rgba(255, 107, 107, 0.4),
+      0 0 60px rgba(255, 165, 0, 0.3);
+  }
+  33% {
+    box-shadow: 
+      0 0 30px rgba(255, 165, 0, 0.7),
+      0 0 50px rgba(255, 107, 107, 0.5),
+      0 0 70px rgba(255, 165, 0, 0.3);
+  }
+  66% {
+    box-shadow: 
+      0 0 25px rgba(255, 107, 107, 0.7),
+      0 0 45px rgba(255, 165, 0, 0.5),
+      0 0 65px rgba(255, 107, 107, 0.3);
+  }
+}
+
+.badge-glow {
+  animation: flame-glow 3s ease-in-out infinite;
+}
+
+/* Glow pulse for CTAs */
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(255, 107, 107, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(255, 107, 107, 0.6);
+  }
+}
+
+/* Icon bounce on hover */
+@keyframes icon-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Gradient shift animation */
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+/* Feature card hover effect */
+:deep(.card-hover) {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:deep(.card-hover:hover) {
+  transform: translateY(-8px) scale(1.02);
+}
+
+:deep(.card-hover:hover .feature-icon) {
+  animation: icon-bounce 0.6s ease;
+}
+
+/* Pricing card special effect */
+:deep(.pricing-card) {
+  position: relative;
+  overflow: hidden;
+}
+
+:deep(.pricing-card::before) {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, #FF6B6B, #FFA500, #FF6B6B);
+  background-size: 400%;
+  z-index: -1;
+  border-radius: 0.75rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: gradient-shift 3s ease infinite;
+}
+
+:deep(.pricing-card:hover::before) {
+  opacity: 0.5;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Parallax effect for background blobs */
+@keyframes blob-float-1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 30px) scale(0.9);
+  }
+}
+
+@keyframes blob-float-2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-40px, 40px) scale(0.9);
+  }
+  66% {
+    transform: translate(30px, -30px) scale(1.1);
+  }
+}
+
+.blob-1 {
+  animation: blob-float-1 20s ease-in-out infinite;
+}
+
+.blob-2 {
+  animation: blob-float-2 25s ease-in-out infinite;
 }
 </style>
 
