@@ -11,6 +11,7 @@ export const useDashboardStore = defineStore('dashboard', {
     },
     recentActivity: [],
     overdueInvoices: [],
+    upcomingReminders: [],
     loading: false,
     error: null,
   }),
@@ -21,10 +22,11 @@ export const useDashboardStore = defineStore('dashboard', {
       this.error = null
       try {
         // Fetch all dashboard data in parallel
-        const [statsResponse, activityResponse, overdueResponse] = await Promise.all([
+        const [statsResponse, activityResponse, overdueResponse, remindersResponse] = await Promise.all([
           dashboardService.fetchStats(),
           dashboardService.fetchRecentActivity(),
-          dashboardService.fetchOverdueInvoices()
+          dashboardService.fetchOverdueInvoices(),
+          dashboardService.fetchUpcomingReminders()
         ])
         
         // Update stats - map from backend field names
@@ -41,10 +43,14 @@ export const useDashboardStore = defineStore('dashboard', {
         // Update overdue invoices
         this.overdueInvoices = overdueResponse.data.data || []
         
+        // Update upcoming reminders
+        this.upcomingReminders = remindersResponse.data.data || []
+        
         return {
           stats: this.stats,
           recentActivity: this.recentActivity,
-          overdueInvoices: this.overdueInvoices
+          overdueInvoices: this.overdueInvoices,
+          upcomingReminders: this.upcomingReminders
         }
       } catch (error) {
         this.error = error.message || 'Failed to fetch dashboard data'
@@ -107,6 +113,21 @@ export const useDashboardStore = defineStore('dashboard', {
       }
     },
 
+    async fetchUpcomingReminders() {
+      this.loading = true
+      this.error = null
+      try {
+        const response = await dashboardService.fetchUpcomingReminders()
+        this.upcomingReminders = response.data.data || []
+        return this.upcomingReminders
+      } catch (error) {
+        this.error = error.message || 'Failed to fetch upcoming reminders'
+        throw error
+      } finally {
+        this.loading = false
+      }
+    },
+
     clearDashboard() {
       this.stats = {
         total_open: 0,
@@ -116,6 +137,7 @@ export const useDashboardStore = defineStore('dashboard', {
       }
       this.recentActivity = []
       this.overdueInvoices = []
+      this.upcomingReminders = []
       this.error = null
     }
   }

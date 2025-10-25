@@ -14,6 +14,11 @@ const dashboardService = {
   async fetchOverdueInvoices() {
     const response = await api.get('/dashboard/overdue-invoices')
     return response
+  },
+
+  async fetchUpcomingReminders() {
+    const response = await api.get('/dashboard/upcoming-reminders')
+    return response
   }
 }
 

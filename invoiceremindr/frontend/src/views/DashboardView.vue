@@ -481,11 +481,8 @@ const hasAlerts = computed(() => {
   return stats.value.overdue > 0 || !smtpConfigured.value
 })
 
-// Upcoming reminders (mock data - in real app, fetch from API)
-const upcomingReminders = computed(() => {
-  // TODO: Replace with actual API call
-  return []
-})
+// Upcoming reminders (from dashboard store)
+const upcomingReminders = computed(() => dashboardStore.upcomingReminders || [])
 
 const dismissAlerts = () => {
   alertsDismissed.value = true
