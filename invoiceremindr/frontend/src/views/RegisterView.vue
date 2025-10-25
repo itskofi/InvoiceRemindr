@@ -53,9 +53,39 @@
         
         <!-- Header -->
         <div class="text-center mb-8">
-          <h2 class="text-3xl lg:text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">
-            Create your account
+          <h2 class="text-3xl lg:text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-3">
+            Start automating your invoice reminders in 2 minutes
           </h2>
+          <p class="text-lg text-neutral-700 dark:text-neutral-300 mb-4">
+            Save hours chasing invoices. Automate your client reminders effortlessly.
+          </p>
+          
+          <!-- Trust Badges -->
+          <div class="flex items-center justify-center space-x-6 mb-6 text-sm text-neutral-600 dark:text-neutral-400">
+            <div class="flex items-center space-x-2">
+              <svg class="w-5 h-5 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              </svg>
+              <span>No credit card required</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <svg class="w-5 h-5 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              </svg>
+              <span>Cancel anytime</span>
+            </div>
+          </div>
+          
+          <!-- Social Proof -->
+          <div class="flex items-center justify-center space-x-3 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
+            <div class="flex -space-x-2">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-secondary-400 to-primary-500 border-2 border-white dark:border-dark-900"></div>
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-secondary-500 border-2 border-white dark:border-dark-900"></div>
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-secondary-500 to-primary-400 border-2 border-white dark:border-dark-900"></div>
+            </div>
+            <span>Trusted by 500+ freelancers & agencies</span>
+          </div>
+          
           <p class="text-neutral-600 dark:text-neutral-400">
             Already have an account?
             <router-link to="/login" class="font-semibold text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 transition-colors">
@@ -65,7 +95,7 @@
         </div>
 
         <!-- Registration Form -->
-        <Card :shadow="'soft-lg'" :padding="'lg'" class="backdrop-blur-sm">
+        <Card :shadow="'elevated'" :padding="'lg'" class="backdrop-blur-sm bg-white/95 dark:bg-dark-800/95 border border-neutral-200 dark:border-dark-700">
           <form class="space-y-5" @submit.prevent="handleRegister">
             <!-- Name Input -->
             <Input
@@ -161,6 +191,23 @@
               </div>
             </div>
 
+            <!-- Terms & Privacy -->
+            <div class="flex items-start space-x-3">
+              <input
+                id="terms"
+                v-model="form.terms_accepted"
+                type="checkbox"
+                required
+                class="mt-1 w-4 h-4 text-secondary-600 bg-white dark:bg-dark-700 border-neutral-300 dark:border-dark-600 rounded focus:ring-secondary-500 focus:ring-2"
+              />
+              <label for="terms" class="text-sm text-neutral-600 dark:text-neutral-400">
+                I agree to the
+                <a href="/terms" target="_blank" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Terms of Service</a>
+                and
+                <a href="/privacy" target="_blank" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Privacy Policy</a>
+              </label>
+            </div>
+
             <!-- Error Message -->
             <div v-if="error" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-4 animate-shake">
               <div class="flex items-center">
@@ -179,9 +226,45 @@
               :loading="authStore.isLoading"
               :disabled="authStore.isLoading"
               full-width
+              class="!bg-gradient-to-r !from-secondary-600 !to-primary-600 hover:!from-secondary-700 hover:!to-primary-700 !text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02]"
             >
-              {{ authStore.isLoading ? 'Creating account...' : 'Create account' }}
+              <span class="flex items-center justify-center space-x-2">
+                <span>{{ authStore.isLoading ? 'Creating account...' : 'Create your free account' }}</span>
+                <svg v-if="!authStore.isLoading" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </span>
             </Button>
+            
+            <!-- Integration Trust Icons -->
+            <div class="pt-4 border-t border-neutral-200 dark:border-dark-700">
+              <p class="text-xs text-center text-neutral-500 dark:text-neutral-400 mb-3">Integrates seamlessly with</p>
+              <div class="flex items-center justify-center space-x-6 opacity-60">
+                <!-- Gmail Icon -->
+                <div class="flex items-center space-x-1.5 text-neutral-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L12 9.545l8.073-6.052C21.69 2.28 24 3.434 24 5.457z"/>
+                  </svg>
+                  <span class="text-xs font-medium">Gmail</span>
+                </div>
+                
+                <!-- SMTP Icon -->
+                <div class="flex items-center space-x-1.5 text-neutral-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <span class="text-xs font-medium">SMTP</span>
+                </div>
+                
+                <!-- CSV Icon -->
+                <div class="flex items-center space-x-1.5 text-neutral-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span class="text-xs font-medium">CSV Import</span>
+                </div>
+              </div>
+            </div>
           </form>
         </Card>
         
@@ -217,7 +300,8 @@ const form = ref({
   password: '',
   password_confirmation: '',
   timezone: 'UTC',
-  language: 'en'
+  language: 'en',
+  terms_accepted: false
 })
 
 const error = ref('')
@@ -225,8 +309,10 @@ const error = ref('')
 const benefits = [
   'Free 30-day trial, no credit card required',
   'Unlimited invoices and clients',
-  'Customizable reminder schedules',
-  'Email support included'
+  'Automated reminder schedules',
+  'Professional email templates',
+  'Real-time payment tracking',
+  '24/7 email support'
 ]
 
 const handleRegister = async () => {

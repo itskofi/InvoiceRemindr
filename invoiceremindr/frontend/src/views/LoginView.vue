@@ -44,29 +44,54 @@
     </div>
     
     <!-- Right Side - Login Form -->
-    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-12 bg-neutral-50 dark:bg-dark-900">
-      <div class="w-full max-w-md animate-fade-in-up">
-        <!-- Dark Mode Toggle (Top Right) -->
-        <div class="flex justify-end mb-8">
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-12 bg-neutral-50 dark:bg-dark-900 relative">
+      <!-- Subtle background pattern -->
+      <div class="absolute inset-0 opacity-[0.03] dark:opacity-[0.02]">
+        <div class="absolute inset-0" style="background-image: radial-gradient(circle at 1px 1px, rgb(0 0 0) 1px, transparent 0); background-size: 24px 24px;"></div>
+      </div>
+      
+      <div class="w-full max-w-md animate-fade-in-up relative z-10">
+        <!-- Top Bar: Logo + Theme Toggle -->
+        <div class="flex items-center justify-between mb-12">
+          <!-- Mobile Logo (visible on right side) -->
+          <div class="flex items-center space-x-2.5">
+            <div class="w-9 h-9 bg-gradient-to-br from-primary-500 to-secondary-600 rounded-lg flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <span class="text-lg font-bold text-neutral-900 dark:text-neutral-50">InvoiceRemindr</span>
+          </div>
+          
           <ThemeToggle />
         </div>
         
-        <!-- Header -->
+        <!-- Header with Value Proposition -->
         <div class="text-center mb-8">
-          <h2 class="text-3xl lg:text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">
+          <!-- Value Proposition -->
+          <div class="mb-4">
+            <p class="text-sm font-medium text-primary-600 dark:text-primary-400 mb-2 tracking-wide uppercase">
+              Smart Payment Automation
+            </p>
+            <h1 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-1">
+              Never forget a payment again
+            </h1>
+          </div>
+          
+          <h2 class="text-xl font-semibold text-neutral-700 dark:text-neutral-300 mb-3">
             Welcome back
           </h2>
           <p class="text-neutral-600 dark:text-neutral-400">
-            Don't have an account?
-            <router-link to="/register" class="font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors">
-              Sign up
+            New to InvoiceRemindr?
+            <router-link to="/register" class="font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors underline decoration-2 underline-offset-2">
+              Create a free account
             </router-link>
           </p>
         </div>
 
         <!-- Login Form -->
-        <Card :shadow="'soft-lg'" :padding="'lg'" class="backdrop-blur-sm">
-          <form class="space-y-6" @submit.prevent="handleLogin">
+        <Card :shadow="'soft-lg'" :padding="'lg'" class="backdrop-blur-sm border border-neutral-200 dark:border-neutral-800">
+          <form class="space-y-5" @submit.prevent="handleLogin">
             <!-- Email Input -->
             <Input
               v-model="form.email"
@@ -119,20 +144,67 @@
               :loading="authStore.isLoading"
               :disabled="authStore.isLoading"
               full-width
+              class="!py-3 font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
             >
-              {{ authStore.isLoading ? 'Signing in...' : 'Sign in' }}
+              {{ authStore.isLoading ? 'Signing in...' : 'Sign in to your account' }}
             </Button>
+            
+            <!-- Divider -->
+            <div class="relative py-2">
+              <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-neutral-200 dark:border-neutral-800"></div>
+              </div>
+              <div class="relative flex justify-center text-xs uppercase">
+                <span class="bg-white dark:bg-dark-800 px-3 text-neutral-500 dark:text-neutral-400 font-medium">
+                  Or
+                </span>
+              </div>
+            </div>
+            
+            <!-- Secondary CTA -->
+            <div class="text-center">
+              <router-link 
+                to="/register"
+                class="inline-flex items-center justify-center w-full px-6 py-3 text-sm font-semibold text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30 rounded-lg transition-colors duration-200 border border-primary-200 dark:border-primary-800"
+              >
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+                Create a free account
+              </router-link>
+            </div>
           </form>
         </Card>
         
-        <!-- Mobile Logo -->
-        <div class="lg:hidden flex items-center justify-center space-x-3 mt-8 text-neutral-600 dark:text-neutral-400">
-          <div class="w-8 h-8 bg-gradient-to-br from-primary-500 to-secondary-600 rounded-lg flex items-center justify-center">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        <!-- Trust Signals -->
+        <div class="mt-8 space-y-4">
+          <!-- Security Badge -->
+          <div class="flex items-center justify-center space-x-2 text-xs text-neutral-500 dark:text-neutral-400">
+            <svg class="w-4 h-4 text-success-600 dark:text-success-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
+            <span class="font-medium">Secure & encrypted login</span>
           </div>
-          <span class="text-lg font-semibold">InvoiceRemindr</span>
+          
+          <!-- Footer Links -->
+          <div class="flex items-center justify-center space-x-4 text-xs">
+            <a href="#" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
+              Privacy Policy
+            </a>
+            <span class="text-neutral-300 dark:text-neutral-700">•</span>
+            <a href="#" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
+              Terms of Service
+            </a>
+            <span class="text-neutral-300 dark:text-neutral-700">•</span>
+            <a href="#" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
+              Support
+            </a>
+          </div>
+          
+          <!-- Copyright -->
+          <p class="text-center text-xs text-neutral-400 dark:text-neutral-500">
+            © 2025 InvoiceRemindr. All rights reserved.
+          </p>
         </div>
       </div>
     </div>
