@@ -438,7 +438,15 @@ const saveSmtp = async () => {
 const savePreferences = async () => {
   isSavingPreferences.value = true
   try {
-    await settingsService.updatePreferences(preferencesForm.value)
+    // Preferences are stored with the user profile, so we need to include name and email
+    const data = {
+      name: profileForm.value.name,
+      email: profileForm.value.email,
+      timezone: profileForm.value.timezone,
+      language: profileForm.value.language,
+      ...preferencesForm.value
+    }
+    await settingsService.updatePreferences(data)
     notificationStore.success('Preferences saved successfully!')
   } catch (error) {
     console.error('Failed to save preferences:', error)
