@@ -16,7 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withSchedule(function (Schedule $schedule): void {
-        $schedule->command('reminders:send')->dailyAt('08:00');
+        // Reminder-Command alle 30 Minuten ausführen
+        // Dies ermöglicht präzise Zeitsteuerung für konfigurierte send_time Werte
+        $schedule->command('reminders:send')
+            ->everyThirtyMinutes()
+            ->withoutOverlapping()
+            ->runInBackground();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
