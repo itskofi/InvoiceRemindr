@@ -6,17 +6,17 @@
         <div class="flex items-center">
           <router-link
             to="/clients"
-            class="mr-4 text-slate-400 hover:text-slate-600 transition-colors"
+            class="mr-4 p-2 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-dark-700 transition-all"
           >
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
             </svg>
           </router-link>
           <div>
-            <h1 class="text-2xl font-semibold text-slate-900">
+            <h1 class="text-2xl font-semibold text-neutral-900 dark:text-neutral-50">
               {{ isEdit ? 'Edit Client' : 'Add Client' }}
             </h1>
-            <p class="mt-1 text-sm text-slate-600">
+            <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
               {{ isEdit ? 'Update client information' : 'Create a new client' }}
             </p>
           </div>
@@ -26,89 +26,89 @@
       <!-- Form -->
       <form @submit.prevent="handleSubmit" class="space-y-6">
         <!-- Basic Information -->
-        <div class="bg-white rounded-lg border border-slate-200">
-          <div class="px-6 py-4 border-b border-slate-200">
-            <h3 class="text-base font-semibold text-slate-900">Basic Information</h3>
-            <p class="mt-1 text-sm text-slate-600">Client contact details</p>
+        <div class="bg-white dark:bg-dark-800 rounded-lg border border-neutral-200 dark:border-dark-700">
+          <div class="px-6 py-4 border-b border-neutral-200 dark:border-dark-700">
+            <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-50">Basic Information</h3>
+            <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Client contact details</p>
           </div>
           
           <div class="px-6 py-6 space-y-5">
             <!-- Name -->
             <div>
-              <label for="name" class="block text-sm font-medium text-slate-700 mb-1.5">
-                Full Name <span class="text-danger-500">*</span>
+              <label for="name" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
+                Full Name <span class="text-danger-500 dark:text-danger-400">*</span>
               </label>
               <input
                 id="name"
                 v-model="form.name"
                 type="text"
                 required
-                class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 placeholder="John Doe"
               />
-              <p v-if="errors.name" class="mt-1.5 text-sm text-danger-600">{{ errors.name }}</p>
+              <p v-if="errors.name" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.name }}</p>
             </div>
 
             <!-- Email -->
             <div>
-              <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">
-                Email Address <span class="text-danger-500">*</span>
+              <label for="email" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
+                Email Address <span class="text-danger-500 dark:text-danger-400">*</span>
               </label>
               <input
                 id="email"
                 v-model="form.email"
                 type="email"
                 required
-                class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 placeholder="john@example.com"
               />
-              <p v-if="errors.email" class="mt-1.5 text-sm text-danger-600">{{ errors.email }}</p>
+              <p v-if="errors.email" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.email }}</p>
             </div>
 
             <!-- Language -->
             <div>
-              <label for="language" class="block text-sm font-medium text-slate-700 mb-1.5">
-                Language <span class="text-danger-500">*</span>
+              <label for="language" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
+                Language <span class="text-danger-500 dark:text-danger-400">*</span>
               </label>
               <select
                 id="language"
                 v-model="form.language"
                 required
-                class="block w-full px-3 py-2.5 border border-slate-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
               >
                 <option value="">Select a language</option>
                 <option v-for="lang in languageOptions" :key="lang.value" :value="lang.value">
                   {{ lang.label }}
                 </option>
               </select>
-              <p v-if="errors.language" class="mt-1.5 text-sm text-danger-600">{{ errors.language }}</p>
+              <p v-if="errors.language" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.language }}</p>
             </div>
 
             <!-- Phone -->
             <div>
-              <label for="phone" class="block text-sm font-medium text-slate-700 mb-1.5">
+              <label for="phone" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Phone Number
               </label>
               <input
                 id="phone"
                 v-model="form.phone"
                 type="tel"
-                class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 placeholder="+1 234 567 890"
               />
-              <p v-if="errors.phone" class="mt-1.5 text-sm text-danger-600">{{ errors.phone }}</p>
+              <p v-if="errors.phone" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.phone }}</p>
             </div>
 
             <!-- Company -->
             <div>
-              <label for="company" class="block text-sm font-medium text-slate-700 mb-1.5">
+              <label for="company" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Company Name
               </label>
               <input
                 id="company"
                 v-model="form.company_name"
                 type="text"
-                class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 placeholder="Acme Corporation"
               />
             </div>
@@ -116,23 +116,23 @@
         </div>
 
         <!-- Address Information -->
-        <div class="bg-white rounded-lg border border-slate-200">
-          <div class="px-6 py-4 border-b border-slate-200">
-            <h3 class="text-base font-semibold text-slate-900">Address Information</h3>
-            <p class="mt-1 text-sm text-slate-600">Physical address (optional)</p>
+        <div class="bg-white dark:bg-dark-800 rounded-lg border border-neutral-200 dark:border-dark-700">
+          <div class="px-6 py-4 border-b border-neutral-200 dark:border-dark-700">
+            <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-50">Address Information</h3>
+            <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Physical address (optional)</p>
           </div>
           
           <div class="px-6 py-6 space-y-5">
             <!-- Street Address -->
             <div>
-              <label for="address" class="block text-sm font-medium text-slate-700 mb-1.5">
+              <label for="address" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Street Address
               </label>
               <input
                 id="address"
                 v-model="form.address"
                 type="text"
-                class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 placeholder="123 Main Street"
               />
             </div>
@@ -140,40 +140,40 @@
             <!-- City, State, Zip -->
             <div class="grid grid-cols-6 gap-4">
               <div class="col-span-6 sm:col-span-3">
-                <label for="city" class="block text-sm font-medium text-slate-700 mb-1.5">
+                <label for="city" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
                   City
                 </label>
                 <input
                   id="city"
                   v-model="form.city"
                   type="text"
-                  class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                  class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                   placeholder="New York"
                 />
               </div>
 
               <div class="col-span-6 sm:col-span-2">
-                <label for="state" class="block text-sm font-medium text-slate-700 mb-1.5">
+                <label for="state" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
                   State / Province
                 </label>
                 <input
                   id="state"
                   v-model="form.state"
                   type="text"
-                  class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                  class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                   placeholder="NY"
                 />
               </div>
 
               <div class="col-span-6 sm:col-span-1">
-                <label for="zip" class="block text-sm font-medium text-slate-700 mb-1.5">
+                <label for="zip" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
                   ZIP
                 </label>
                 <input
                   id="zip"
                   v-model="form.zip"
                   type="text"
-                  class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                  class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                   placeholder="10001"
                 />
               </div>
@@ -181,13 +181,13 @@
 
             <!-- Country -->
             <div>
-              <label for="country" class="block text-sm font-medium text-slate-700 mb-1.5">
+              <label for="country" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Country
               </label>
               <select
                 id="country"
                 v-model="form.country"
-                class="block w-full px-3 py-2.5 border border-slate-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
               >
                 <option value="">Select a country</option>
                 <option v-for="country in countryOptions" :key="country.value" :value="country.value">
@@ -199,23 +199,23 @@
         </div>
 
         <!-- Additional Information -->
-        <div class="bg-white rounded-lg border border-slate-200">
-          <div class="px-6 py-4 border-b border-slate-200">
-            <h3 class="text-base font-semibold text-slate-900">Additional Information</h3>
-            <p class="mt-1 text-sm text-slate-600">Other details (optional)</p>
+        <div class="bg-white dark:bg-dark-800 rounded-lg border border-neutral-200 dark:border-dark-700">
+          <div class="px-6 py-4 border-b border-neutral-200 dark:border-dark-700">
+            <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-50">Additional Information</h3>
+            <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Other details (optional)</p>
           </div>
           
           <div class="px-6 py-6">
             <!-- Notes -->
             <div>
-              <label for="notes" class="block text-sm font-medium text-slate-700 mb-1.5">
+              <label for="notes" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Notes
               </label>
               <textarea
                 id="notes"
                 v-model="form.notes"
                 rows="4"
-                class="block w-full px-3 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
                 placeholder="Any additional information about this client..."
               ></textarea>
             </div>
@@ -223,15 +223,15 @@
         </div>
 
         <!-- Error Alert -->
-        <div v-if="formError" class="rounded-lg bg-danger-50 border border-danger-200 p-4">
+        <div v-if="formError" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-4">
           <div class="flex">
             <div class="flex-shrink-0">
-              <svg class="h-5 w-5 text-danger-500" fill="currentColor" viewBox="0 0 20 20">
+              <svg class="h-5 w-5 text-danger-500 dark:text-danger-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
               </svg>
             </div>
             <div class="ml-3">
-              <h3 class="text-sm font-medium text-danger-800">{{ formError }}</h3>
+              <h3 class="text-sm font-medium text-danger-800 dark:text-danger-300">{{ formError }}</h3>
             </div>
           </div>
         </div>
@@ -240,7 +240,7 @@
         <div class="flex justify-end space-x-3">
           <router-link
             to="/clients"
-            class="inline-flex items-center px-4 py-2.5 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
+            class="inline-flex items-center px-4 py-2.5 border border-neutral-300 dark:border-dark-600 rounded-lg text-sm font-medium text-neutral-700 dark:text-neutral-300 bg-white dark:bg-dark-700 hover:bg-neutral-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
           >
             Cancel
           </router-link>
