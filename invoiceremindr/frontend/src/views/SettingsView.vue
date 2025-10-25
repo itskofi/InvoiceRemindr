@@ -417,7 +417,12 @@ const saveProfile = async () => {
 const saveSmtp = async () => {
   isSavingSmtp.value = true
   try {
-    await settingsService.updateSmtp(smtpForm.value)
+    // Only include password if it's been entered (not empty)
+    const smtpData = { ...smtpForm.value }
+    if (!smtpData.password) {
+      delete smtpData.password
+    }
+    await settingsService.updateSmtp(smtpData)
     alert('SMTP settings saved successfully!')
   } catch (error) {
     console.error('Failed to save SMTP settings:', error)
@@ -443,7 +448,17 @@ const savePreferences = async () => {
 const testSmtp = async () => {
   isTestingSmtp.value = true
   try {
-    await settingsService.testSmtp()
+    // Transform form data to match API expectations
+    const testData = {
+      smtp_host: smtpForm.value.host,
+      smtp_port: smtpForm.value.port,
+      smtp_username: smtpForm.value.username,
+      smtp_password: smtpForm.value.password,
+      smtp_encryption: smtpForm.value.encryption,
+      smtp_from_address: smtpForm.value.from_email,
+      smtp_from_name: smtpForm.value.from_name
+    }
+    await settingsService.testSmtpConnection(testData)
     alert('SMTP connection successful!')
   } catch (error) {
     console.error('SMTP test failed:', error)
