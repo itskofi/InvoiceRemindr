@@ -319,11 +319,11 @@
           </Card>
           
           <!-- Pro Plan (Popular) -->
-          <div class="relative pt-6" data-animate>
+          <div class="relative pt-6 popular-plan-container" data-animate>
             <div class="absolute top-0 left-1/2 transform -translate-x-1/2 px-6 py-2.5 bg-gradient-to-r from-primary-500 to-secondary-600 text-white text-base font-bold rounded-full z-10 badge-glow">
               Most Popular
             </div>
-            <Card shadow="soft-xl" class="pricing-card border-2 border-primary-400 dark:border-primary-600 scale-105">
+            <Card shadow="soft-xl" class="pricing-card border-2 border-primary-400 dark:border-primary-600">
             
             <div class="mb-6">
               <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Pro</h3>
@@ -715,6 +715,16 @@ onUnmounted(() => {
   animation: flame-glow 3s ease-in-out infinite;
 }
 
+/* Popular plan container */
+.popular-plan-container {
+  transform: scale(1.05);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.popular-plan-container:hover {
+  transform: scale(1.08);
+}
+
 /* Glow pulse for CTAs */
 @keyframes glow-pulse {
   0%, 100% {
@@ -770,6 +780,12 @@ onUnmounted(() => {
 :deep(.pricing-card) {
   position: relative;
   overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
+}
+
+:deep(.pricing-card:hover) {
+  transform: translateY(-12px) scale(1.05);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
 }
 
 :deep(.pricing-card::before) {
@@ -789,7 +805,16 @@ onUnmounted(() => {
 }
 
 :deep(.pricing-card:hover::before) {
-  opacity: 0.5;
+  opacity: 0.2;
+}
+
+/* Override hover for popular plan - let container handle scaling */
+:deep(.popular-plan-container .pricing-card:hover) {
+  transform: translateY(-12px);
+}
+
+:deep(.popular-plan-container:hover .pricing-card::before) {
+  opacity: 0.15;
 }
 
 /* Smooth scrolling */
