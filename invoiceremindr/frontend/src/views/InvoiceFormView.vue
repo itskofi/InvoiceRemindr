@@ -225,22 +225,6 @@
                 Select a reminder schedule to automatically send payment reminders
               </p>
             </div>
-
-            <!-- Enable Reminders Toggle -->
-            <div class="flex items-start">
-              <div class="flex items-center h-5">
-                <input
-                  id="reminders_enabled"
-                  v-model="form.reminders_enabled"
-                  type="checkbox"
-                  class="h-4 w-4 text-primary focus:ring-primary border-neutral-300 dark:border-dark-600 rounded"
-                />
-              </div>
-              <div class="ml-3">
-                <label for="reminders_enabled" class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Enable Reminders</label>
-                <p class="text-sm text-neutral-600 dark:text-neutral-400">Send automatic payment reminders for this invoice</p>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -318,8 +302,7 @@ const form = ref({
   description: '',
   is_paid: false,
   paid_date: null,
-  reminder_schedule_id: null,
-  reminders_enabled: true
+  reminder_schedule_id: null
 })
 
 const handleSubmit = async () => {
@@ -405,8 +388,7 @@ onMounted(async () => {
         description: invoice.description || '',
         is_paid: invoice.is_paid,
         paid_date: invoice.paid_at ? invoice.paid_at.split('T')[0] : null,
-        reminder_schedule_id: invoice.reminder_schedule_id,
-        reminders_enabled: invoice.reminders_enabled !== false
+        reminder_schedule_id: invoice.reminder_schedule_id
       }
     } catch (error) {
       console.error('Failed to load invoice:', error)
