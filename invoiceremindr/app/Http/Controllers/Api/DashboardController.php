@@ -40,20 +40,26 @@ class DashboardController extends Controller
             ->sum('amount');
         
         // Get overdue invoices count and total amount
+        // An invoice is overdue if its due_date is before today (not including today)
+        // Use the user's timezone to determine "today"
+        $userTimezone = $user->timezone ?? config('app.timezone');
+        $todayInUserTimezone = now()->setTimezone($userTimezone)->toDateString();
+        
         $overdueInvoices = Invoice::where('user_id', $user->id)
             ->where('is_paid', false)
-            ->where('due_date', '<', now())
+            ->whereDate('due_date', '<', $todayInUserTimezone)
             ->count();
         
         $overdueAmount = Invoice::where('user_id', $user->id)
             ->where('is_paid', false)
-            ->where('due_date', '<', now())
+            ->whereDate('due_date', '<', $todayInUserTimezone)
             ->sum('amount');
         
-        // Get upcoming invoices (due in next 7 days)
+        // Get upcoming invoices (due in next 7 days, in user's timezone)
+        $nowInUserTimezone = now()->setTimezone($userTimezone);
         $upcomingInvoices = Invoice::where('user_id', $user->id)
             ->where('is_paid', false)
-            ->whereBetween('due_date', [now(), now()->addDays(7)])
+            ->whereBetween('due_date', [$nowInUserTimezone->toDateString(), $nowInUserTimezone->copy()->addDays(7)->toDateString()])
             ->count();
         
         // Get total clients count

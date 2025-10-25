@@ -328,7 +328,7 @@
             <div class="text-right ml-3">
               <p class="text-xs font-medium text-neutral-700 dark:text-neutral-300">{{ formatReminderTime(reminder.scheduled_at) }}</p>
               <Badge :variant="getReminderBadgeVariant(reminder.reminder_type)" class="text-xs mt-1">
-                {{ reminder.reminder_type }}
+                {{ formatReminderType(reminder.reminder_type) }}
               </Badge>
             </div>
           </div>
@@ -683,6 +683,15 @@ const getReminderBadgeVariant = (reminderType) => {
     'overdue': 'danger'
   }
   return variants[reminderType] || 'info'
+}
+
+const formatReminderType = (reminderType) => {
+  const types = {
+    'before_due': 'Before Due',
+    'on_due': 'Due Today',
+    'overdue': 'Overdue'
+  }
+  return types[reminderType] || reminderType
 }
 
 onMounted(async () => {

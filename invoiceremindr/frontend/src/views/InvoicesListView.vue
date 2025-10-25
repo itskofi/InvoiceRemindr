@@ -302,8 +302,8 @@
                   {{ invoice.invoice_number }}
                 </router-link>
                 <Badge
-                  :variant="invoice.is_paid ? 'success' : (!invoice.is_paid && new Date(invoice.due_date) < new Date() ? 'danger' : 'warning')"
-                  :pulse="!invoice.is_paid && new Date(invoice.due_date) < new Date()"
+                  :variant="invoice.is_paid ? 'success' : (isOverdue(invoice) ? 'danger' : 'warning')"
+                  :pulse="isOverdue(invoice)"
                 >
                   {{ getStatusText(invoice) }}
                 </Badge>
@@ -391,8 +391,8 @@
               <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">{{ invoice.client?.name }}</p>
             </div>
             <Badge
-              :variant="invoice.is_paid ? 'success' : (!invoice.is_paid && new Date(invoice.due_date) < new Date() ? 'danger' : 'warning')"
-              :pulse="!invoice.is_paid && new Date(invoice.due_date) < new Date()"
+              :variant="invoice.is_paid ? 'success' : (isOverdue(invoice) ? 'danger' : 'warning')"
+              :pulse="isOverdue(invoice)"
             >
               {{ getStatusText(invoice) }}
             </Badge>
@@ -559,8 +559,12 @@ const uniqueClients = computed(() => {
 // Computed summary statistics
 const summaryStats = computed(() => {
   const invoices = invoiceStore.invoices || []
-  const now = new Date()
-  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+  
+  // Get today in user's local timezone, start of day
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  
+  const oneWeekFromNow = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000)
   
   let totalOutstanding = 0
   let overdueCount = 0
@@ -571,11 +575,15 @@ const summaryStats = computed(() => {
       totalOutstanding += parseFloat(invoice.amount || 0)
       
       const dueDate = new Date(invoice.due_date)
-      if (dueDate < now) {
+      dueDate.setHours(0, 0, 0, 0)
+      
+      // Only overdue if due date is strictly BEFORE today (not equal to today)
+      if (dueDate < today) {
         overdueCount++
       }
       
-      if (dueDate >= now && dueDate <= oneWeekFromNow) {
+      // Due this week: today or later, within next 7 days
+      if (dueDate >= today && dueDate <= oneWeekFromNow) {
         dueThisWeek++
       }
     }
@@ -596,15 +604,24 @@ const invoiceStatusChartData = computed(() => {
   let paid = 0
   let pending = 0
   let overdue = 0
-  const now = new Date()
+  
+  // Get today in user's local timezone, start of day
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
   
   invoices.forEach(invoice => {
     if (invoice.is_paid) {
       paid++
-    } else if (new Date(invoice.due_date) < now) {
-      overdue++
     } else {
-      pending++
+      const dueDate = new Date(invoice.due_date)
+      dueDate.setHours(0, 0, 0, 0)
+      
+      // Only overdue if due date is strictly BEFORE today (not equal to today)
+      if (dueDate < today) {
+        overdue++
+      } else {
+        pending++
+      }
     }
   })
   
@@ -718,9 +735,24 @@ const topClientsChartOptions = computed(() => {
   }
 })
 
+const isOverdue = (invoice) => {
+  if (invoice.is_paid) return false
+  
+  // Get today in user's local timezone, start of day
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  
+  // Parse the due date string and set to start of day in user's local timezone
+  const dueDate = new Date(invoice.due_date)
+  dueDate.setHours(0, 0, 0, 0)
+  
+  // Only overdue if due date is strictly BEFORE today (not equal to today)
+  return dueDate < today
+}
+
 const getStatusText = (invoice) => {
   if (invoice.is_paid) return 'Paid'
-  if (new Date(invoice.due_date) < new Date()) return 'Overdue'
+  if (isOverdue(invoice)) return 'Overdue'
   return 'Pending'
 }
 
