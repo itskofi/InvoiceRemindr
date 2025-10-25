@@ -561,22 +561,22 @@ const saveSchedule = async () => {
     
     if (editingSchedule.value) {
       // Update existing schedule
-      const updatedSchedule = await reminderScheduleStore.updateSchedule(
+      await reminderScheduleStore.updateSchedule(
         editingSchedule.value.id,
         backendData
       )
       
-      // Update local schedules list
-      const index = schedules.value.findIndex(s => s.id === editingSchedule.value.id)
-      if (index !== -1) {
-        schedules.value[index] = updatedSchedule
-      }
+      // Sync with store
+      schedules.value = reminderScheduleStore.schedules
       
       notificationStore.success('Schedule updated successfully!')
     } else {
       // Create new schedule
-      const newSchedule = await reminderScheduleStore.createSchedule(backendData)
-      schedules.value.push(newSchedule)
+      await reminderScheduleStore.createSchedule(backendData)
+      
+      // Sync with store (store already adds the new schedule)
+      schedules.value = reminderScheduleStore.schedules
+      
       notificationStore.success('Schedule created successfully!')
     }
     
