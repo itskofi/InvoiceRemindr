@@ -57,7 +57,7 @@ class EmailTemplateController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'language' => 'required|string|in:en,de',
+            'language' => 'required|string|in:en,de,fr,es',
             'template_type' => 'required|string|in:before_due,on_due,overdue',
             'subject' => 'required|string|max:255',
             'body' => 'required|string',
@@ -139,7 +139,7 @@ class EmailTemplateController extends Controller
     public function preview(Request $request)
     {
         $request->validate([
-            'language' => 'required|string|in:en,de',
+            'language' => 'required|string|in:en,de,fr,es',
             'template_type' => 'required|string|in:before_due,on_due,overdue',
             'subject' => 'required|string|max:255',
             'body' => 'required|string',
@@ -179,7 +179,7 @@ class EmailTemplateController extends Controller
     public function sendTest(Request $request)
     {
         $request->validate([
-            'language' => 'required|string|in:en,de',
+            'language' => 'required|string|in:en,de,fr,es',
             'template_type' => 'required|string|in:before_due,on_due,overdue',
             'subject' => 'required|string|max:255',
             'body' => 'required|string',
