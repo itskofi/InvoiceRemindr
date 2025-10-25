@@ -231,9 +231,11 @@
           <template #headerAction>
             <span class="text-xs text-neutral-500 dark:text-neutral-400">Current period</span>
           </template>
-          <div class="h-64 w-full">
-            <DoughnutChart v-if="statusChartData" :data="statusChartData" :key="chartKey" />
-            <div v-else class="flex items-center justify-center h-full">
+          <div class="h-64 flex items-center justify-center">
+            <div class="w-56 h-56">
+              <DoughnutChart v-if="statusChartData" :data="statusChartData" :key="chartKey" />
+            </div>
+            <div v-if="!statusChartData" class="flex items-center justify-center h-full">
               <Spinner size="md" />
             </div>
           </div>

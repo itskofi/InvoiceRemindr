@@ -242,8 +242,10 @@
             <span class="text-xs text-neutral-500 dark:text-neutral-400">Filtered view</span>
           </template>
           <div class="h-56 flex items-center justify-center">
-            <DoughnutChart v-if="invoiceStatusChartData" :data="invoiceStatusChartData" :key="chartKey" />
-            <Spinner v-else size="sm" />
+            <div class="w-56 h-56">
+              <DoughnutChart v-if="invoiceStatusChartData" :data="invoiceStatusChartData" :key="chartKey" />
+            </div>
+            <Spinner v-if="!invoiceStatusChartData" size="sm" />
           </div>
         </Card>
 
@@ -252,9 +254,11 @@
           <template #headerAction>
             <span class="text-xs text-neutral-500 dark:text-neutral-400">Top 5</span>
           </template>
-          <div class="h-56 flex items-center justify-center">
+          <div class="h-56 w-full">
             <BarChart v-if="topClientsChartData" :data="topClientsChartData" :horizontal="true" :options="topClientsChartOptions" :key="chartKey" />
-            <Spinner v-else size="sm" />
+            <div v-else class="flex items-center justify-center h-full">
+              <Spinner size="sm" />
+            </div>
           </div>
         </Card>
       </div>
@@ -621,7 +625,7 @@ const topClientsChartOptions = computed(() => {
   
   return {
     indexAxis: 'y',
-    maintainAspectRatio: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
         display: false
