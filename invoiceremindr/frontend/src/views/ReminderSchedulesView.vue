@@ -283,7 +283,7 @@
                         id="default_send_time"
                         v-model="scheduleForm.default_send_time"
                         type="time"
-                        class="block w-full bg-white dark:bg-dark-900 border border-secondary-300 dark:border-secondary-700 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary sm:text-sm"
+                        class="block w-full bg-white dark:bg-dark-900 border border-secondary-300 dark:border-secondary-700 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary sm:text-sm dark:[color-scheme:dark]"
                       />
                       <p class="mt-1 text-xs text-secondary-600 dark:text-secondary-400">Timezone-aware send time</p>
                     </div>
@@ -352,7 +352,7 @@
                           v-model="offset.send_time"
                           type="time"
                           required
-                          class="block w-28 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
+                          class="block w-28 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm dark:[color-scheme:dark]"
                         />
                         <button
                           type="button"
