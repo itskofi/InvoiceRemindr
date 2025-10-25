@@ -948,13 +948,17 @@ const loadAllTemplates = async () => {
     
     allTemplates.value = allTemplatesData
     
-    // Group templates by type and show one of each type (default to English)
+    // Get user's preferred language (default to 'en' if not set)
+    const userLanguage = authStore.user?.language || 'en'
+    
+    // Group templates by type and show one of each type (default to user's language)
     const templatesByType = {}
     const requiredTypes = ['before_due', 'on_due', 'overdue']
     
     requiredTypes.forEach(type => {
-      // Try to find English version first, fallback to any language
-      const template = allTemplatesData.find(t => t.template_type === type && t.language === 'en') ||
+      // Try to find user's language version first, fallback to English, then any language
+      const template = allTemplatesData.find(t => t.template_type === type && t.language === userLanguage) ||
+                      allTemplatesData.find(t => t.template_type === type && t.language === 'en') ||
                       allTemplatesData.find(t => t.template_type === type)
       if (template) {
         templatesByType[type] = template
