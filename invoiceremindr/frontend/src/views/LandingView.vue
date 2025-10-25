@@ -79,23 +79,17 @@
           <!-- Product Preview -->
           <div class="mb-10 max-w-4xl mx-auto" data-animate>
             <div class="relative rounded-2xl overflow-hidden shadow-glow-lg border-4 border-primary-400/20 dark:border-primary-600/30 bg-gradient-to-br from-neutral-100 to-neutral-200 dark:from-dark-800 dark:to-dark-900">
-              <div class="aspect-video flex items-center justify-center p-8">
-                <!-- Placeholder for product demo video/GIF -->
-                <div class="text-center">
-                  <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-primary-500 to-secondary-600 rounded-2xl flex items-center justify-center shadow-glow-md">
-                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <p class="text-sm text-neutral-500 dark:text-neutral-400 font-medium">
-                    Watch how InvoiceRemindr works in 60 seconds
+              <div class="aspect-video flex items-center justify-center">
+                <video 
+                  class="w-full h-full object-cover cursor-pointer"
+                  controls
+                  playsinline
+                  poster="/intro-poster.svg">
+                  <source src="/intro.mp4" type="video/mp4">
+                  <p class="text-sm text-neutral-500 dark:text-neutral-400 font-medium p-8">
+                    Your browser does not support the video tag. Please upgrade to a modern browser.
                   </p>
-                  <p class="text-xs text-neutral-400 dark:text-neutral-500 mt-2">
-                    Product demo video coming soon
-                  </p>
-                </div>
-                <!-- Replace with: <video> or <img> tag for actual demo -->
+                </video>
               </div>
             </div>
           </div>

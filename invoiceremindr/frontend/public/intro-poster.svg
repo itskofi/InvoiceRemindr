@@ -1,0 +1,82 @@
+<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5f5f5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e5e5e5;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF6B6B;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFA500;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="20"/>
+      <feOffset dx="0" dy="10" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.3"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1920" height="1080" fill="url(#bgGradient)"/>
+  
+  <!-- Subtle pattern -->
+  <g opacity="0.02">
+    <line x1="0" y1="0" x2="1080" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="40" y1="0" x2="1120" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="80" y1="0" x2="1160" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="120" y1="0" x2="1200" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="160" y1="0" x2="1240" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="200" y1="0" x2="1280" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="240" y1="0" x2="1320" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="280" y1="0" x2="1360" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="320" y1="0" x2="1400" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="360" y1="0" x2="1440" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="400" y1="0" x2="1480" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="440" y1="0" x2="1520" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="480" y1="0" x2="1560" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="520" y1="0" x2="1600" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="560" y1="0" x2="1640" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="600" y1="0" x2="1680" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="640" y1="0" x2="1720" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="680" y1="0" x2="1760" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="720" y1="0" x2="1800" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="760" y1="0" x2="1840" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="800" y1="0" x2="1880" y2="1080" stroke="#000" stroke-width="2"/>
+    <line x1="840" y1="0" x2="1920" y2="1080" stroke="#000" stroke-width="2"/>
+  </g>
+  
+  <!-- Icon background with shadow -->
+  <g filter="url(#shadow)">
+    <rect x="840" y="420" width="240" height="240" rx="32" fill="url(#iconGradient)"/>
+  </g>
+  
+  <!-- Invoice icon -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Document outline -->
+    <path d="M 900 460 L 900 620 L 1020 620 L 1020 520 L 980 460 Z"/>
+    <!-- Corner fold -->
+    <path d="M 980 460 L 980 520 L 1020 520"/>
+    <!-- Lines -->
+    <line x1="920" y1="520" x2="1000" y2="520" stroke-width="6"/>
+    <line x1="920" y1="550" x2="1000" y2="550" stroke-width="6"/>
+    <line x1="920" y1="580" x2="980" y2="580" stroke-width="6"/>
+  </g>
+  
+  <!-- Play button overlay -->
+  <g filter="url(#shadow)">
+    <circle cx="960" cy="540" r="80" fill="rgba(255, 255, 255, 0.95)"/>
+    <path d="M 940 510 L 940 570 L 990 540 Z" fill="#FF6B6B"/>
+  </g>
+  
+  <!-- Title -->
+  <text x="960" y="760" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="80" font-weight="bold" fill="#1a1a1a" text-anchor="middle">InvoiceRemindr</text>
+  
+  <!-- Subtitle -->
+  <text x="960" y="820" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="36" fill="#666666" text-anchor="middle">Get Paid Faster with Automated Reminders</text>
+</svg>
