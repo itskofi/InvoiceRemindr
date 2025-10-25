@@ -153,6 +153,34 @@ export const useInvoiceStore = defineStore('invoices', {
       }
     },
 
+    async sendTestReminder(id) {
+      this.loading = true
+      this.error = null
+      try {
+        const response = await invoiceService.sendTestReminder(id)
+        return response.data
+      } catch (error) {
+        this.error = error.message || 'An error occurred'
+        throw error
+      } finally {
+        this.loading = false
+      }
+    },
+
+    async getEmailPreview(id) {
+      this.loading = true
+      this.error = null
+      try {
+        const response = await invoiceService.getEmailPreview(id)
+        return response.data
+      } catch (error) {
+        this.error = error.message || 'An error occurred'
+        throw error
+      } finally {
+        this.loading = false
+      }
+    },
+
     async getReminders(id) {
       this.loading = true
       this.error = null

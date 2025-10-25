@@ -666,15 +666,10 @@ const showPreviewModal = async () => {
   emailPreviewData.value = null
   
   try {
-    // Mock email preview - in real app, call API to get resolved template
-    await new Promise(resolve => setTimeout(resolve, 500)) // Simulate API call
-    
-    emailPreviewData.value = {
-      subject: `Payment Reminder: Invoice ${invoice.value.invoice_number}`,
-      body: `Dear ${invoice.value.client?.name},\n\nThis is a friendly reminder that invoice ${invoice.value.invoice_number} for ${formatCurrency(invoice.value.amount, invoice.value.currency)} is ${isOverdue.value ? 'now overdue' : 'due soon'}.\n\nDue Date: ${formatDate(invoice.value.due_date)}\nAmount: ${formatCurrency(invoice.value.amount, invoice.value.currency)}\n\nPlease process this payment at your earliest convenience.\n\nBest regards,\nYour Company`
-    }
+    const preview = await invoiceStore.getEmailPreview(invoice.value.id)
+    emailPreviewData.value = preview
   } catch (error) {
-    notificationStore.error('Failed to load email preview')
+    notificationStore.error(error.response?.data?.message || 'Failed to load email preview')
     console.error('Failed to load email preview:', error)
     showEmailPreview.value = false
   } finally {
@@ -695,11 +690,10 @@ const sendReminderFromPreview = async () => {
 const sendTestFromPreview = async () => {
   isSendingTest.value = true
   try {
-    // TODO: Call API to send test email
-    await new Promise(resolve => setTimeout(resolve, 1000)) // Simulate API call
+    await invoiceStore.sendTestReminder(invoice.value.id)
     notificationStore.success('Test email sent to your address!')
   } catch (error) {
-    notificationStore.error('Failed to send test email')
+    notificationStore.error(error.response?.data?.message || 'Failed to send test email')
     console.error('Failed to send test email:', error)
   } finally {
     isSendingTest.value = false

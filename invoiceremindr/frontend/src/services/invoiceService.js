@@ -41,6 +41,16 @@ const invoiceService = {
     return response
   },
 
+  async sendTestReminder(id) {
+    const response = await api.post(`/invoices/${id}/send-test-reminder`)
+    return response
+  },
+
+  async getEmailPreview(id) {
+    const response = await api.get(`/invoices/${id}/email-preview`)
+    return response
+  },
+
   async getReminders(id) {
     const response = await api.get(`/invoices/${id}/reminders`)
     return response

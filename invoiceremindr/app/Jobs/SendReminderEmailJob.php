@@ -25,16 +25,18 @@ class SendReminderEmailJob implements ShouldQueue
     public $dayOffset;
     public $templateType;
     public $isManual;
+    public $isTest;
 
     /**
      * Create a new job instance.
      */
-    public function __construct(Invoice $invoice, int $dayOffset, string $templateType, bool $isManual = false)
+    public function __construct(Invoice $invoice, int $dayOffset, string $templateType, bool $isManual = false, bool $isTest = false)
     {
         $this->invoice = $invoice;
         $this->dayOffset = $dayOffset;
         $this->templateType = $templateType;
         $this->isManual = $isManual;
+        $this->isTest = $isTest;
     }
 
     /**
@@ -43,8 +45,8 @@ class SendReminderEmailJob implements ShouldQueue
     public function handle(): void
     {
         try {
-            // Check if reminder already sent (idempotency) - skip for manual reminders
-            if (!$this->isManual) {
+            // Check if reminder already sent (idempotency) - skip for manual reminders and test emails
+            if (!$this->isManual && !$this->isTest) {
                 $existingReminder = InvoiceReminderSent::where('invoice_id', $this->invoice->id)
                     ->where('day_offset', $this->dayOffset)
                     ->first();
@@ -86,70 +88,78 @@ class SendReminderEmailJob implements ShouldQueue
                 )
             );
 
-            // Log successful reminder
-            InvoiceReminderSent::create([
-                'invoice_id' => $this->invoice->id,
-                'day_offset' => $this->dayOffset,
-                'template_type' => $this->templateType,
-                'sent_at' => now(),
-                'email_to' => $this->invoice->client->email,
-                'subject' => $renderedSubject,
-                'body' => $renderedBody,
-                'status' => 'sent',
-                'is_manual' => $this->isManual,
-                'reminder_description' => $this->getReminderDescription(),
-            ]);
-
-            // Create audit log
-            $this->invoice->user->auditLogs()->create([
-                'loggable_type' => 'invoice',
-                'loggable_id' => $this->invoice->id,
-                'action' => 'email_sent',
-                'metadata' => [
+            // Don't log test emails to database
+            if (!$this->isTest) {
+                // Log successful reminder
+                InvoiceReminderSent::create([
+                    'invoice_id' => $this->invoice->id,
                     'day_offset' => $this->dayOffset,
                     'template_type' => $this->templateType,
+                    'sent_at' => now(),
                     'email_to' => $this->invoice->client->email,
-                ],
-            ]);
+                    'subject' => $renderedSubject,
+                    'body' => $renderedBody,
+                    'status' => 'sent',
+                    'is_manual' => $this->isManual,
+                    'reminder_description' => $this->getReminderDescription(),
+                ]);
 
-            Log::info('Reminder email sent successfully', [
+                // Create audit log
+                $this->invoice->user->auditLogs()->create([
+                    'loggable_type' => 'invoice',
+                    'loggable_id' => $this->invoice->id,
+                    'action' => 'email_sent',
+                    'metadata' => [
+                        'day_offset' => $this->dayOffset,
+                        'template_type' => $this->templateType,
+                        'email_to' => $this->invoice->client->email,
+                    ],
+                ]);
+            }
+
+            Log::info($this->isTest ? 'Test email sent successfully' : 'Reminder email sent successfully', [
                 'invoice_id' => $this->invoice->id,
                 'day_offset' => $this->dayOffset,
                 'email_to' => $this->invoice->client->email,
+                'is_test' => $this->isTest,
             ]);
 
         } catch (\Exception $e) {
-            // Log failed reminder
-            InvoiceReminderSent::create([
-                'invoice_id' => $this->invoice->id,
-                'day_offset' => $this->dayOffset,
-                'template_type' => $this->templateType,
-                'sent_at' => now(),
-                'email_to' => $this->invoice->client->email ?? 'unknown',
-                'subject' => '',
-                'body' => '',
-                'status' => 'failed',
-                'error_message' => $e->getMessage(),
-                'is_manual' => $this->isManual,
-                'reminder_description' => $this->getReminderDescription(),
-            ]);
-
-            // Create audit log
-            $this->invoice->user->auditLogs()->create([
-                'loggable_type' => 'invoice',
-                'loggable_id' => $this->invoice->id,
-                'action' => 'email_failed',
-                'metadata' => [
+            // Don't log test email failures to database
+            if (!$this->isTest) {
+                // Log failed reminder
+                InvoiceReminderSent::create([
+                    'invoice_id' => $this->invoice->id,
                     'day_offset' => $this->dayOffset,
                     'template_type' => $this->templateType,
-                    'error' => $e->getMessage(),
-                ],
-            ]);
+                    'sent_at' => now(),
+                    'email_to' => $this->invoice->client->email ?? 'unknown',
+                    'subject' => '',
+                    'body' => '',
+                    'status' => 'failed',
+                    'error_message' => $e->getMessage(),
+                    'is_manual' => $this->isManual,
+                    'reminder_description' => $this->getReminderDescription(),
+                ]);
 
-            Log::error('Failed to send reminder email', [
+                // Create audit log
+                $this->invoice->user->auditLogs()->create([
+                    'loggable_type' => 'invoice',
+                    'loggable_id' => $this->invoice->id,
+                    'action' => 'email_failed',
+                    'metadata' => [
+                        'day_offset' => $this->dayOffset,
+                        'template_type' => $this->templateType,
+                        'error' => $e->getMessage(),
+                    ],
+                ]);
+            }
+
+            Log::error($this->isTest ? 'Failed to send test email' : 'Failed to send reminder email', [
                 'invoice_id' => $this->invoice->id,
                 'day_offset' => $this->dayOffset,
                 'error' => $e->getMessage(),
+                'is_test' => $this->isTest,
             ]);
 
             throw $e; // Re-throw to trigger retry

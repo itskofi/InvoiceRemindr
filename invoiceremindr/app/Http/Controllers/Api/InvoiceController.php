@@ -277,4 +277,194 @@ class InvoiceController extends Controller
 
         return response()->json(['data' => $reminders]);
     }
+
+    /**
+     * Get email preview for the invoice.
+     */
+    public function getEmailPreview(Request $request, Invoice $invoice)
+    {
+        // Check if invoice belongs to user
+        if ($invoice->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        try {
+            // Load necessary relationships
+            $invoice->load(['user', 'client']);
+            
+            // Determine template type based on invoice status
+            $dueDate = \Carbon\Carbon::parse($invoice->due_date);
+            $today = \Carbon\Carbon::today();
+            $daysDifference = $today->diffInDays($dueDate, false);
+            
+            if ($daysDifference > 0) {
+                $templateType = 'before_due';
+            } elseif ($daysDifference === 0) {
+                $templateType = 'on_due';
+            } else {
+                $templateType = 'overdue';
+            }
+
+            // Get email template
+            $template = $this->getEmailTemplate($invoice->user, $templateType);
+
+            if (!$template) {
+                return response()->json([
+                    'message' => "No email template found for type: {$templateType}"
+                ], 404);
+            }
+
+            // Render template with invoice data
+            $templateRenderer = new \App\Services\TemplateRendererService();
+            $templateData = [
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => number_format($invoice->amount, 2),
+                'currency' => $invoice->currency,
+                'due_date' => $invoice->due_date->format('Y-m-d'),
+                'client_name' => $invoice->client->name,
+            ];
+            
+            $renderedSubject = $templateRenderer->render($template->subject, $templateData);
+            $renderedBody = $templateRenderer->render($template->body, $templateData);
+
+            return response()->json([
+                'subject' => $renderedSubject,
+                'body' => $renderedBody,
+            ]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to generate email preview', [
+                'invoice_id' => $invoice->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json([
+                'message' => 'Failed to generate email preview: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Send a test reminder email to the authenticated user.
+     */
+    public function sendTestReminder(Request $request, Invoice $invoice)
+    {
+        // Check if invoice belongs to user
+        if ($invoice->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        try {
+            // Load necessary relationships
+            $invoice->load(['user', 'client']);
+            
+            // Check SMTP configuration
+            if (!$invoice->user->smtp_host) {
+                return response()->json([
+                    'message' => 'Please configure your SMTP settings in Settings > SMTP before sending test emails.'
+                ], 400);
+            }
+            
+            // Determine template type based on invoice status
+            $dueDate = \Carbon\Carbon::parse($invoice->due_date);
+            $today = \Carbon\Carbon::today();
+            $daysDifference = $today->diffInDays($dueDate, false);
+            
+            if ($daysDifference > 0) {
+                $templateType = 'before_due';
+            } elseif ($daysDifference === 0) {
+                $templateType = 'on_due';
+            } else {
+                $templateType = 'overdue';
+            }
+
+            // Get email template
+            $template = $this->getEmailTemplate($invoice->user, $templateType);
+
+            if (!$template) {
+                return response()->json([
+                    'message' => "No email template found for type: {$templateType}"
+                ], 404);
+            }
+
+            // Render template with invoice data
+            $templateRenderer = new \App\Services\TemplateRendererService();
+            $templateData = [
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => number_format($invoice->amount, 2),
+                'currency' => $invoice->currency,
+                'due_date' => $invoice->due_date->format('Y-m-d'),
+                'client_name' => $invoice->client->name,
+            ];
+            
+            $renderedSubject = $templateRenderer->render($template->subject, $templateData);
+            $renderedBody = $templateRenderer->render($template->body, $templateData);
+
+            // Configure mail with user's SMTP settings
+            \Illuminate\Support\Facades\Config::set('mail.mailers.smtp', [
+                'transport' => 'smtp',
+                'host' => $invoice->user->smtp_host,
+                'port' => $invoice->user->smtp_port,
+                'encryption' => $invoice->user->smtp_encryption,
+                'username' => $invoice->user->smtp_username,
+                'password' => $invoice->user->smtp_password,
+                'timeout' => null,
+                'auth_mode' => null,
+            ]);
+
+            \Illuminate\Support\Facades\Config::set('mail.from', [
+                'address' => $invoice->user->smtp_from_address ?? $invoice->user->email,
+                'name' => $invoice->user->smtp_from_name ?? $invoice->user->name,
+            ]);
+
+            // Send test email to authenticated user
+            \Illuminate\Support\Facades\Mail::to($request->user()->email)->send(
+                new \App\Mail\InvoiceReminder(
+                    '[TEST] ' . $renderedSubject, 
+                    $renderedBody,
+                    $invoice->user->smtp_from_address ?? $invoice->user->email,
+                    $invoice->user->smtp_from_name ?? $invoice->user->name
+                )
+            );
+
+            \Illuminate\Support\Facades\Log::info('Test email sent successfully', [
+                'invoice_id' => $invoice->id,
+                'email_to' => $request->user()->email,
+            ]);
+
+            return response()->json(['message' => 'Test email sent successfully to ' . $request->user()->email]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to send test email', [
+                'invoice_id' => $invoice->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json([
+                'message' => 'Failed to send test email: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get email template for the user.
+     */
+    private function getEmailTemplate($user, string $templateType)
+    {
+        // Try to get user's custom template first
+        $template = $user->emailTemplates()
+            ->where('language', $user->language)
+            ->where('template_type', $templateType)
+            ->first();
+
+        if ($template) {
+            return $template;
+        }
+
+        // Fallback to system default template
+        return \App\Models\EmailTemplate::where('user_id', null)
+            ->where('language', $user->language)
+            ->where('template_type', $templateType)
+            ->first();
+    }
 }

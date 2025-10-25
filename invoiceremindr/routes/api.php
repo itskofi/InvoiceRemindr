@@ -32,6 +32,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('invoices', \App\Http\Controllers\Api\InvoiceController::class);
     Route::patch('/invoices/{invoice}/mark-paid', [\App\Http\Controllers\Api\InvoiceController::class, 'markPaid']);
     Route::post('/invoices/{invoice}/send-reminder', [\App\Http\Controllers\Api\InvoiceController::class, 'sendReminder']);
+    Route::post('/invoices/{invoice}/send-test-reminder', [\App\Http\Controllers\Api\InvoiceController::class, 'sendTestReminder']);
+    Route::get('/invoices/{invoice}/email-preview', [\App\Http\Controllers\Api\InvoiceController::class, 'getEmailPreview']);
     Route::get('/invoices/{invoice}/reminders', [\App\Http\Controllers\Api\InvoiceController::class, 'getReminders']);
 
     // Import routes
