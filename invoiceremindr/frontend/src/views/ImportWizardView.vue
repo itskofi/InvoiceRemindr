@@ -1,102 +1,132 @@
 <template>
   <AppLayout>
-    <div class="max-w-4xl mx-auto">
+    <div class="max-w-5xl mx-auto">
       <!-- Header -->
-      <div class="mb-6">
+      <div class="mb-8">
         <div class="flex items-center">
           <router-link
             to="/invoices"
-            class="mr-4 text-slate-400 hover:text-slate-600 transition-colors"
+            class="mr-4 p-2 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-dark-700 transition-all"
           >
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
             </svg>
           </router-link>
           <div>
-            <h1 class="text-2xl font-bold text-slate-900">Import Invoices</h1>
-            <p class="mt-1 text-sm text-slate-500">Import multiple invoices from a CSV file</p>
+            <h1 class="text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Import Invoices</h1>
+            <p class="text-neutral-600 dark:text-neutral-400">Import multiple invoices and clients from a CSV file</p>
           </div>
         </div>
       </div>
 
       <!-- Progress Steps -->
-      <nav aria-label="Progress" class="mb-8">
-        <ol class="space-y-4 md:flex md:space-y-0 md:space-x-8">
-          <li
-            v-for="(step, index) in steps"
-            :key="step.id"
-            class="md:flex-1"
-          >
-            <div
-              class="group pl-4 py-2 flex flex-col border-l-4 md:pl-0 md:pt-4 md:pb-0 md:border-l-0 md:border-t-4"
-              :class="{
-                'border-primary': currentStep > index,
-                'border-primary': currentStep === index,
-                'border-slate-200': currentStep < index
-              }"
+      <Card padding="normal" class="mb-8 animate-fade-in-down">
+        <nav aria-label="Progress">
+          <ol class="flex items-center justify-between">
+            <li
+              v-for="(step, index) in steps"
+              :key="step.id"
+              class="flex-1 relative"
             >
-              <span
-                class="text-xs font-semibold tracking-wide uppercase"
-                :class="{
-                  'text-primary': currentStep >= index,
-                  'text-slate-500': currentStep < index
-                }"
-              >
-                Step {{ index + 1 }}
-              </span>
-              <span class="text-sm font-medium">{{ step.name }}</span>
-            </div>
-          </li>
-        </ol>
-      </nav>
+              <div class="flex items-center">
+                <div
+                  class="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full transition-all duration-300"
+                  :class="currentStep > index ? 'bg-gradient-to-br from-success-500 to-success-600 shadow-glow-sm' : currentStep === index ? 'bg-gradient-to-br from-primary-500 to-primary-600 shadow-glow-sm scale-110' : 'bg-neutral-200 dark:bg-dark-700'"
+                >
+                  <svg v-if="currentStep > index" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                  <span v-else class="text-sm font-semibold" :class="currentStep === index ? 'text-white' : 'text-neutral-600 dark:text-neutral-400'">
+                    {{ index + 1 }}
+                  </span>
+                </div>
+                <div v-if="index < steps.length - 1" class="flex-1 ml-4 mr-4">
+                  <div class="h-1 rounded-full transition-all duration-500" :class="currentStep > index ? 'bg-gradient-to-r from-success-500 to-success-600' : 'bg-neutral-200 dark:bg-dark-700'"></div>
+                </div>
+              </div>
+              <div class="mt-3 text-center" :class="index < steps.length - 1 ? 'mr-12' : ''">
+                <span
+                  class="text-xs font-semibold tracking-wide uppercase block mb-1"
+                  :class="currentStep >= index ? 'text-primary-600 dark:text-primary-400' : 'text-neutral-500 dark:text-neutral-400'"
+                >
+                  Step {{ index + 1 }}
+                </span>
+                <span class="text-sm font-medium text-neutral-900 dark:text-neutral-50">{{ step.name }}</span>
+              </div>
+            </li>
+          </ol>
+        </nav>
+      </Card>
 
       <!-- Step Content -->
-      <div class="bg-white shadow-soft rounded-xl">
+      <Card padding="lg" class="animate-fade-in-up">
         <!-- Step 1: Upload File -->
-        <div v-if="currentStep === 0" class="px-6 py-8">
-          <h3 class="text-lg font-medium text-slate-900 mb-4">Upload CSV File</h3>
+        <div v-if="currentStep === 0">
+          <h3 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-6">Upload CSV File</h3>
           
-          <div class="mb-6">
-            <div class="bg-primary-50 border border-primary-200 rounded-xl p-4">
-              <div class="flex">
-                <div class="flex-shrink-0">
-                  <svg class="h-5 w-5 text-primary-500" fill="currentColor" viewBox="0 0 20 20">
+          <!-- Info Card -->
+          <div class="mb-8 bg-gradient-to-r from-primary-50 to-secondary-50 dark:from-primary-900/20 dark:to-secondary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl p-5">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <div class="w-10 h-10 bg-primary-100 dark:bg-primary-900/40 rounded-lg flex items-center justify-center">
+                  <svg class="h-5 w-5 text-primary-600 dark:text-primary-400" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
                   </svg>
                 </div>
-                <div class="ml-3 flex-1">
-                  <h4 class="text-sm font-medium text-primary-800">CSV Format Requirements</h4>
-                  <div class="mt-2 text-sm text-primary-700">
-                    <p>Your CSV file should include the following columns:</p>
-                    <ul class="list-disc list-inside mt-1">
-                      <li>client_name, client_email</li>
-                      <li>invoice_number, invoice_date, due_date</li>
-                      <li>amount, currency</li>
-                    </ul>
-                  </div>
-                  <div class="mt-4">
-                    <a href="/sample-import-template.csv" download="invoice-import-template.csv" class="text-sm font-medium text-primary-800 hover:text-primary-900">
-                      Download sample CSV template →
-                    </a>
-                  </div>
+              </div>
+              <div class="ml-4 flex-1">
+                <h4 class="text-sm font-semibold text-primary-900 dark:text-primary-300 mb-2">CSV Format Requirements</h4>
+                <div class="text-sm text-primary-800 dark:text-primary-400">
+                  <p class="mb-2">Your CSV file should include the following columns:</p>
+                  <ul class="space-y-1">
+                    <li class="flex items-center">
+                      <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                      </svg>
+                      client_name, client_email
+                    </li>
+                    <li class="flex items-center">
+                      <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                      </svg>
+                      invoice_number, invoice_date, due_date
+                    </li>
+                    <li class="flex items-center">
+                      <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                      </svg>
+                      amount, currency
+                    </li>
+                  </ul>
+                </div>
+                <div class="mt-4">
+                  <a href="/sample-import-template.csv" download="invoice-import-template.csv" class="inline-flex items-center text-sm font-semibold text-primary-700 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300 transition-colors">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+                    </svg>
+                    Download sample CSV template
+                  </a>
                 </div>
               </div>
             </div>
           </div>
 
+          <!-- Drag and Drop Area -->
           <div
             @dragover.prevent="dragOver = true"
             @dragleave.prevent="dragOver = false"
             @drop.prevent="handleFileDrop"
-            class="mt-6 flex justify-center px-6 pt-5 pb-6 border-2 border-dashed rounded-xl transition-colors"
-            :class="dragOver ? 'border-primary bg-primary-50' : 'border-slate-300'"
+            class="relative mt-6 flex justify-center px-6 pt-8 pb-8 border-2 border-dashed rounded-2xl transition-all duration-300 cursor-pointer hover:border-primary-400 hover:bg-primary-50/50 dark:hover:bg-primary-900/10"
+            :class="dragOver ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 scale-105' : 'border-neutral-300 dark:border-dark-600'"
           >
-            <div class="space-y-1 text-center">
-              <svg class="mx-auto h-12 w-12 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-              </svg>
-              <div class="flex text-sm text-slate-600">
-                <label for="file-upload" class="relative cursor-pointer bg-white rounded-lg font-medium text-primary hover:text-primary-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary transition-colors">
+            <div class="space-y-3 text-center">
+              <div class="mx-auto w-16 h-16 bg-gradient-to-br from-primary-100 to-secondary-100 dark:from-primary-900/40 dark:to-secondary-900/40 rounded-2xl flex items-center justify-center" :class="dragOver && 'animate-bounce-subtle'">
+                <svg class="h-10 w-10 text-primary-600 dark:text-primary-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                  <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <div class="flex text-sm text-neutral-600 dark:text-neutral-400">
+                <label for="file-upload" class="relative cursor-pointer rounded-lg font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary-500 transition-colors">
                   <span>Upload a file</span>
                   <input
                     id="file-upload"
@@ -321,6 +351,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLayout from '@/components/AppLayout.vue'
+import Card from '@/components/ui/Card.vue'
 import { useImportStore } from '@/stores/imports'
 
 const router = useRouter()

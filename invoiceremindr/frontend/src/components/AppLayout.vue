@@ -17,13 +17,25 @@
       <header class="sticky top-0 z-30 bg-white/80 dark:bg-dark-800/80 backdrop-blur-xl border-b border-neutral-200 dark:border-dark-700">
         <div class="px-4 sm:px-6 lg:px-8 py-4">
           <div class="flex items-center justify-between">
-            <!-- Mobile Menu Button & Breadcrumbs -->
+            <!-- Mobile Menu Button & Desktop Toggle & Breadcrumbs -->
             <div class="flex items-center space-x-4">
+              <!-- Mobile Menu Button -->
               <button
                 @click="toggleMobileMenu"
                 class="lg:hidden p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-700 transition-colors"
               >
                 <svg class="w-6 h-6 text-neutral-600 dark:text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+              </button>
+              
+              <!-- Desktop Sidebar Toggle -->
+              <button
+                @click="toggleSidebar"
+                class="hidden lg:block p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-700 transition-colors"
+                title="Toggle Sidebar"
+              >
+                <svg class="w-5 h-5 text-neutral-600 dark:text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
               </button>
@@ -99,6 +111,10 @@ const mainContentClasses = computed(() => {
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
+}
+
+const toggleSidebar = () => {
+  isSidebarCollapsed.value = !isSidebarCollapsed.value
 }
 
 // Generate breadcrumbs based on current route
