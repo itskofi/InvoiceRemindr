@@ -1,11 +1,12 @@
 <template>
   <div class="min-h-screen flex overflow-hidden">
     <!-- Left Side - Brand/Illustration -->
-    <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 p-12 flex-col justify-between overflow-hidden">
-      <!-- Animated Background -->
-      <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-20 left-20 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-xl animate-pulse-subtle"></div>
-        <div class="absolute bottom-20 right-20 w-96 h-96 bg-secondary-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse-subtle animation-delay-2000"></div>
+    <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 p-12 flex-col justify-between overflow-hidden animate-gradient-shift">
+      <!-- Animated Background with Enhanced Gradient -->
+      <div class="absolute inset-0 opacity-20">
+        <div class="absolute top-20 left-20 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-xl blob-float-1"></div>
+        <div class="absolute bottom-20 right-20 w-96 h-96 bg-secondary-300 rounded-full mix-blend-multiply filter blur-xl blob-float-2"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-300 rounded-full mix-blend-multiply filter blur-2xl blob-float-3"></div>
       </div>
       
       <div class="relative z-10">
@@ -21,9 +22,16 @@
       </div>
       
       <div class="relative z-10 space-y-6 animate-fade-in-up">
+        <!-- Animated Email Icon -->
+        <div class="absolute -right-16 top-0 opacity-20 animate-float-slow">
+          <svg class="w-48 h-48 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        
         <h1 class="text-4xl lg:text-5xl font-bold text-white leading-tight">
-          Never miss a <br />
-          <span class="text-secondary-200">payment reminder</span>
+          Never forget a <br />
+          <span class="text-secondary-200">payment again</span>
         </h1>
         <p class="text-xl text-white/90 max-w-md">
           Automate your invoice reminders and get paid faster. Simple, efficient, and powerful.
@@ -181,12 +189,39 @@
         
         <!-- Trust Signals -->
         <div class="mt-8 space-y-4">
-          <!-- Security Badge -->
+          <!-- Security Badge with Lock Icon -->
           <div class="flex items-center justify-center space-x-2 text-xs text-neutral-500 dark:text-neutral-400">
-            <svg class="w-4 h-4 text-success-600 dark:text-success-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            <svg class="w-4 h-4 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
             </svg>
             <span class="font-medium">Secure & encrypted login</span>
+          </div>
+          
+          <!-- Integration Logos -->
+          <div class="flex items-center justify-center space-x-3 py-3">
+            <span class="text-xs text-neutral-400 dark:text-neutral-500 font-medium">Integrates with:</span>
+            <div class="flex items-center space-x-4">
+              <!-- Google Icon -->
+              <div class="group relative" title="Gmail / Google SMTP">
+                <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition-colors" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/>
+                </svg>
+              </div>
+              
+              <!-- Mailgun Icon -->
+              <div class="group relative" title="Mailgun">
+                <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition-colors" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm6.5 8.5l-7 7-3.5-3.5 1.4-1.4 2.1 2.1 5.6-5.6 1.4 1.4z"/>
+                </svg>
+              </div>
+              
+              <!-- SendGrid / SMTP Icon -->
+              <div class="group relative" title="SendGrid & Custom SMTP">
+                <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
           </div>
           
           <!-- Footer Links -->
@@ -261,5 +296,83 @@ const handleLogin = async () => {
 <style scoped>
 .animation-delay-2000 {
   animation-delay: 2s;
+}
+
+/* Enhanced gradient background animation */
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-shift {
+  background-size: 200% 200%;
+  animation: gradient-shift 15s ease infinite;
+}
+
+/* Floating blob animations */
+@keyframes blob-float-1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -30px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+}
+
+@keyframes blob-float-2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-40px, 30px) scale(0.95);
+  }
+  66% {
+    transform: translate(25px, -25px) scale(1.05);
+  }
+}
+
+@keyframes blob-float-3 {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+.blob-float-1 {
+  animation: blob-float-1 20s ease-in-out infinite;
+}
+
+.blob-float-2 {
+  animation: blob-float-2 25s ease-in-out infinite;
+}
+
+.blob-float-3 {
+  animation: blob-float-3 18s ease-in-out infinite;
+}
+
+/* Slow floating animation for email icon */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 8s ease-in-out infinite;
 }
 </style>

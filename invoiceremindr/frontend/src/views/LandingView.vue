@@ -27,7 +27,7 @@
               <Button variant="ghost" size="md">Sign In</Button>
             </router-link>
             <router-link to="/register">
-              <Button variant="primary" size="md">Get Started</Button>
+              <Button variant="primary" size="md">Start Free Trial</Button>
             </router-link>
           </div>
           
@@ -49,7 +49,7 @@
             <a href="#pricing" @click="mobileMenuOpen = false" class="block px-4 py-2 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-dark-700 rounded-lg">Pricing</a>
             <router-link to="/login" class="block px-4 py-2 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-dark-700 rounded-lg">Sign In</router-link>
             <router-link to="/register" class="block">
-              <Button variant="primary" size="md" full-width>Get Started</Button>
+              <Button variant="primary" size="md" full-width>Start Free Trial</Button>
             </router-link>
           </div>
         </Transition>
@@ -72,9 +72,33 @@
               Automated Invoice Reminders
             </span>
           </h1>
-          <p class="text-xl text-neutral-600 dark:text-neutral-400 mb-10 max-w-3xl mx-auto">
-            Used by freelancers and small studios to streamline payment collection. InvoiceRemindr automatically sends perfectly-timed reminders to your clients, so you can focus on what matters most.
+          <p class="text-xl text-neutral-600 dark:text-neutral-400 mb-8 max-w-3xl mx-auto">
+            Trusted by freelancers worldwide to streamline payment collection. InvoiceRemindr automatically sends perfectly-timed reminders to your clients, so you can focus on what matters most.
           </p>
+          
+          <!-- Product Preview -->
+          <div class="mb-10 max-w-4xl mx-auto" data-animate>
+            <div class="relative rounded-2xl overflow-hidden shadow-glow-lg border-4 border-primary-400/20 dark:border-primary-600/30 bg-gradient-to-br from-neutral-100 to-neutral-200 dark:from-dark-800 dark:to-dark-900">
+              <div class="aspect-video flex items-center justify-center p-8">
+                <!-- Placeholder for product demo video/GIF -->
+                <div class="text-center">
+                  <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-primary-500 to-secondary-600 rounded-2xl flex items-center justify-center shadow-glow-md">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <p class="text-sm text-neutral-500 dark:text-neutral-400 font-medium">
+                    Watch how InvoiceRemindr works in 60 seconds
+                  </p>
+                  <p class="text-xs text-neutral-400 dark:text-neutral-500 mt-2">
+                    Product demo video coming soon
+                  </p>
+                </div>
+                <!-- Replace with: <video> or <img> tag for actual demo -->
+              </div>
+            </div>
+          </div>
           
           <!-- CTA Buttons -->
           <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
@@ -315,7 +339,7 @@
             </ul>
             
             <router-link to="/register">
-              <Button variant="ghost" size="lg" full-width>Get Started</Button>
+              <Button variant="primary" size="lg" full-width>Start Free Trial</Button>
             </router-link>
           </Card>
           </div>
@@ -375,7 +399,7 @@
             </ul>
             
             <router-link to="/register">
-              <Button variant="primary" size="lg" full-width>Get Started</Button>
+              <Button variant="primary" size="lg" full-width>Start Free Trial</Button>
             </router-link>
           </Card>
           </div>
@@ -431,7 +455,7 @@
             </ul>
             
             <router-link to="/register">
-              <Button variant="secondary" size="lg" full-width>Get Started</Button>
+              <Button variant="primary" size="lg" full-width>Start Free Trial</Button>
             </router-link>
           </Card>
           </div>
