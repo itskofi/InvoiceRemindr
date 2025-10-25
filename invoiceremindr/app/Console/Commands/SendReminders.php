@@ -75,13 +75,13 @@ class SendReminders extends Command
                 continue;
             }
 
-            // Check if current time matches the configured send_time (with 30 minute tolerance)
+            // Check if current time matches the configured send_time (with 2 minute tolerance)
             $sendTime = \Carbon\Carbon::parse($scheduleOffset->send_time);
             $currentTime = now();
             $timeDiffMinutes = abs($currentTime->diffInMinutes($sendTime->setDateFrom($currentTime)));
             
-            // Only send if within 30 minutes of the configured time
-            if ($timeDiffMinutes > 30) {
+            // Only send if within 2 minutes of the configured time
+            if ($timeDiffMinutes > 2) {
                 continue;
             }
 
