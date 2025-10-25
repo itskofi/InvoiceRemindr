@@ -202,9 +202,11 @@ import { ref, reactive, onMounted } from 'vue'
 import AppLayout from '@/components/AppLayout.vue'
 import { useEmailTemplateStore } from '@/stores/emailTemplates'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notifications'
 
 const emailTemplateStore = useEmailTemplateStore()
 const authStore = useAuthStore()
+const notificationStore = useNotificationStore()
 
 const templates = ref([])
 const isLoading = ref(true)
@@ -249,7 +251,7 @@ const saveTemplate = async (templateId) => {
   } catch (error) {
     console.error('Failed to save template:', error)
     const errorMessage = error.response?.data?.message || 'Failed to save template'
-    alert(errorMessage)
+    notificationStore.error(errorMessage)
   } finally {
     isSaving.value = false
   }
@@ -347,7 +349,7 @@ onMounted(async () => {
     })
   } catch (error) {
     console.error('Failed to load templates:', error)
-    alert('Failed to load email templates. Please try again.')
+    notificationStore.error('Failed to load email templates. Please try again.')
   } finally {
     isLoading.value = false
   }

@@ -213,6 +213,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useClientStore } from '@/stores/clients'
+import { useNotificationStore } from '@/stores/notifications'
 import AppLayout from '@/components/AppLayout.vue'
 import Card from '@/components/ui/Card.vue'
 import Badge from '@/components/ui/Badge.vue'
@@ -221,6 +222,7 @@ import Input from '@/components/ui/Input.vue'
 import Spinner from '@/components/ui/Spinner.vue'
 
 const clientStore = useClientStore()
+const notificationStore = useNotificationStore()
 
 const clients = ref([])
 const pagination = ref(null)
@@ -275,12 +277,22 @@ const handleSort = () => {
 }
 
 const handleDelete = async (clientId) => {
-  if (confirm('Are you sure you want to delete this client? This action cannot be undone.')) {
+  const confirmed = await notificationStore.confirm({
+    title: 'Delete Client',
+    message: 'Are you sure you want to delete this client?',
+    description: 'This action cannot be undone.',
+    variant: 'danger',
+    confirmText: 'Delete',
+    cancelText: 'Cancel'
+  })
+  
+  if (confirmed) {
     try {
       await clientStore.deleteClient(clientId)
       await fetchClients(pagination.value?.current_page || 1)
+      notificationStore.success('Client deleted successfully!')
     } catch (error) {
-      alert('Failed to delete client')
+      notificationStore.error('Failed to delete client')
     }
   }
 }

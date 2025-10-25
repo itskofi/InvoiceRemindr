@@ -302,6 +302,9 @@ import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import Spinner from '@/components/ui/Spinner.vue'
 import settingsService from '@/services/settings'
+import { useNotificationStore } from '@/stores/notifications'
+
+const notificationStore = useNotificationStore()
 
 // Tab configuration
 const tabs = ref([
@@ -395,7 +398,7 @@ const loadSettings = async () => {
     }
   } catch (error) {
     console.error('Failed to load settings:', error)
-    alert('Failed to load settings')
+    notificationStore.error('Failed to load settings')
   } finally {
     isLoading.value = false
   }
@@ -405,10 +408,10 @@ const saveProfile = async () => {
   isSavingProfile.value = true
   try {
     await settingsService.updateProfile(profileForm.value)
-    alert('Profile updated successfully!')
+    notificationStore.success('Profile updated successfully!')
   } catch (error) {
     console.error('Failed to save profile:', error)
-    alert(error.response?.data?.message || 'Failed to save profile')
+    notificationStore.error(error.response?.data?.message || 'Failed to save profile')
   } finally {
     isSavingProfile.value = false
   }
@@ -423,10 +426,10 @@ const saveSmtp = async () => {
       delete smtpData.password
     }
     await settingsService.updateSmtp(smtpData)
-    alert('SMTP settings saved successfully!')
+    notificationStore.success('SMTP settings saved successfully!')
   } catch (error) {
     console.error('Failed to save SMTP settings:', error)
-    alert(error.response?.data?.message || 'Failed to save SMTP settings')
+    notificationStore.error(error.response?.data?.message || 'Failed to save SMTP settings')
   } finally {
     isSavingSmtp.value = false
   }
@@ -436,10 +439,10 @@ const savePreferences = async () => {
   isSavingPreferences.value = true
   try {
     await settingsService.updatePreferences(preferencesForm.value)
-    alert('Preferences saved successfully!')
+    notificationStore.success('Preferences saved successfully!')
   } catch (error) {
     console.error('Failed to save preferences:', error)
-    alert(error.response?.data?.message || 'Failed to save preferences')
+    notificationStore.error(error.response?.data?.message || 'Failed to save preferences')
   } finally {
     isSavingPreferences.value = false
   }
@@ -459,10 +462,10 @@ const testSmtp = async () => {
       smtp_from_name: smtpForm.value.from_name
     }
     await settingsService.testSmtpConnection(testData)
-    alert('SMTP connection successful!')
+    notificationStore.success('SMTP connection successful!')
   } catch (error) {
     console.error('SMTP test failed:', error)
-    alert(error.response?.data?.message || 'SMTP connection failed')
+    notificationStore.error(error.response?.data?.message || 'SMTP connection failed')
   } finally {
     isTestingSmtp.value = false
   }

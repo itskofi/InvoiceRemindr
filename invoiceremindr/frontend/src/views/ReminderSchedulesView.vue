@@ -316,8 +316,10 @@
 import { ref, reactive, onMounted } from 'vue'
 import AppLayout from '@/components/AppLayout.vue'
 import { useReminderScheduleStore } from '@/stores/reminderSchedules'
+import { useNotificationStore } from '@/stores/notifications'
 
 const reminderScheduleStore = useReminderScheduleStore()
+const notificationStore = useNotificationStore()
 
 const schedules = ref([])
 const isLoading = ref(true)
@@ -423,22 +425,31 @@ const saveSchedule = async () => {
   } catch (error) {
     console.error('Failed to save schedule:', error)
     const errorMessage = error.response?.data?.message || 'Failed to save schedule'
-    alert(errorMessage)
+    notificationStore.error(errorMessage)
   } finally {
     isSaving.value = false
   }
 }
 
 const deleteSchedule = async (scheduleId) => {
-  if (confirm('Are you sure you want to delete this schedule?')) {
+  const confirmed = await notificationStore.confirm({
+    title: 'Delete Schedule',
+    message: 'Are you sure you want to delete this schedule?',
+    description: 'This action cannot be undone.',
+    variant: 'danger',
+    confirmText: 'Delete',
+    cancelText: 'Cancel'
+  })
+  
+  if (confirmed) {
     try {
       await reminderScheduleStore.deleteSchedule(scheduleId)
       schedules.value = schedules.value.filter(s => s.id !== scheduleId)
-      alert('Schedule deleted successfully!')
+      notificationStore.success('Schedule deleted successfully!')
     } catch (error) {
       console.error('Failed to delete schedule:', error)
       const errorMessage = error.response?.data?.message || 'Failed to delete schedule'
-      alert(errorMessage)
+      notificationStore.error(errorMessage)
     }
   }
 }
@@ -451,7 +462,7 @@ onMounted(async () => {
     schedules.value = reminderScheduleStore.schedules
   } catch (error) {
     console.error('Failed to load schedules:', error)
-    alert('Failed to load reminder schedules. Please try again.')
+    notificationStore.error('Failed to load reminder schedules. Please try again.')
   } finally {
     isLoading.value = false
   }

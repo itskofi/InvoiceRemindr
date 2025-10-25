@@ -311,6 +311,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useInvoiceStore } from '@/stores/invoices'
+import { useNotificationStore } from '@/stores/notifications'
 import AppLayout from '@/components/AppLayout.vue'
 import Card from '@/components/ui/Card.vue'
 import Badge from '@/components/ui/Badge.vue'
@@ -319,6 +320,7 @@ import Input from '@/components/ui/Input.vue'
 import Spinner from '@/components/ui/Spinner.vue'
 
 const invoiceStore = useInvoiceStore()
+const notificationStore = useNotificationStore()
 
 const viewMode = ref('list') // 'list' or 'grid'
 
@@ -363,21 +365,40 @@ const clearFilters = () => {
 }
 
 const markAsPaid = async (id) => {
-  if (confirm('Mark this invoice as paid?')) {
+  const confirmed = await notificationStore.confirm({
+    title: 'Mark as Paid',
+    message: 'Mark this invoice as paid?',
+    variant: 'info',
+    confirmText: 'Mark as Paid',
+    cancelText: 'Cancel'
+  })
+  
+  if (confirmed) {
     try {
       await invoiceStore.markInvoiceAsPaid(id)
+      notificationStore.success('Invoice marked as paid successfully!')
     } catch (error) {
-      alert('Failed to mark invoice as paid')
+      notificationStore.error('Failed to mark invoice as paid')
     }
   }
 }
 
 const deleteInvoice = async (id) => {
-  if (confirm('Are you sure you want to delete this invoice?')) {
+  const confirmed = await notificationStore.confirm({
+    title: 'Delete Invoice',
+    message: 'Are you sure you want to delete this invoice?',
+    description: 'This action cannot be undone.',
+    variant: 'danger',
+    confirmText: 'Delete',
+    cancelText: 'Cancel'
+  })
+  
+  if (confirmed) {
     try {
       await invoiceStore.deleteInvoice(id)
+      notificationStore.success('Invoice deleted successfully!')
     } catch (error) {
-      alert('Failed to delete invoice')
+      notificationStore.error('Failed to delete invoice')
     }
   }
 }

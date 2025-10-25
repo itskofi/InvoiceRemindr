@@ -330,10 +330,12 @@ import Badge from '@/components/ui/Badge.vue'
 import Button from '@/components/ui/Button.vue'
 import Spinner from '@/components/ui/Spinner.vue'
 import { useInvoiceStore } from '@/stores/invoices'
+import { useNotificationStore } from '@/stores/notifications'
 
 const route = useRoute()
 const router = useRouter()
 const invoiceStore = useInvoiceStore()
+const notificationStore = useNotificationStore()
 
 const invoice = ref(null)
 const reminderHistory = ref([])
@@ -403,14 +405,22 @@ const formatAddress = (client) => {
 }
 
 const markAsPaid = async () => {
-  if (confirm('Mark this invoice as paid?')) {
+  const confirmed = await notificationStore.confirm({
+    title: 'Mark as Paid',
+    message: 'Mark this invoice as paid?',
+    variant: 'info',
+    confirmText: 'Mark as Paid',
+    cancelText: 'Cancel'
+  })
+  
+  if (confirmed) {
     try {
       await invoiceStore.markInvoiceAsPaid(invoice.value.id)
       invoice.value = invoiceStore.currentInvoice
-      alert('Invoice marked as paid successfully!')
+      notificationStore.success('Invoice marked as paid successfully!')
     } catch (error) {
       console.error('Failed to mark invoice as paid:', error)
-      alert(error.response?.data?.message || 'Failed to mark invoice as paid')
+      notificationStore.error(error.response?.data?.message || 'Failed to mark invoice as paid')
     }
   }
 }
@@ -419,26 +429,36 @@ const sendReminder = async () => {
   isSendingReminder.value = true
   try {
     await invoiceStore.sendReminder(invoice.value.id)
-    alert('Reminder sent successfully!')
+    notificationStore.success('Reminder sent successfully!')
     
     // Reload reminder history
     await fetchReminderHistory()
   } catch (error) {
     console.error('Failed to send reminder:', error)
-    alert(error.response?.data?.message || 'Failed to send reminder')
+    notificationStore.error(error.response?.data?.message || 'Failed to send reminder')
   } finally {
     isSendingReminder.value = false
   }
 }
 
 const deleteInvoice = async () => {
-  if (confirm('Are you sure you want to delete this invoice? This action cannot be undone.')) {
+  const confirmed = await notificationStore.confirm({
+    title: 'Delete Invoice',
+    message: 'Are you sure you want to delete this invoice?',
+    description: 'This action cannot be undone.',
+    variant: 'danger',
+    confirmText: 'Delete',
+    cancelText: 'Cancel'
+  })
+  
+  if (confirmed) {
     try {
       await invoiceStore.deleteInvoice(invoice.value.id)
+      notificationStore.success('Invoice deleted successfully!')
       router.push('/invoices')
     } catch (error) {
       console.error('Failed to delete invoice:', error)
-      alert(error.response?.data?.message || 'Failed to delete invoice')
+      notificationStore.error(error.response?.data?.message || 'Failed to delete invoice')
     }
   }
 }

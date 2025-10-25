@@ -361,9 +361,11 @@ import AppLayout from '@/components/AppLayout.vue'
 import Card from '@/components/ui/Card.vue'
 import Badge from '@/components/ui/Badge.vue'
 import { useImportStore } from '@/stores/imports'
+import { useNotificationStore } from '@/stores/notifications'
 
 const router = useRouter()
 const importStore = useImportStore()
+const notificationStore = useNotificationStore()
 
 const currentStep = ref(0)
 const dragOver = ref(false)
@@ -478,7 +480,7 @@ const parseCSV = async (file) => {
           errorMsg += JSON.stringify(result.errors, null, 2)
         }
       }
-      alert(errorMsg)
+      notificationStore.error(errorMsg, 'Validation Failed')
       removeFile()
     }
   } catch (error) {
@@ -505,7 +507,7 @@ const parseCSV = async (file) => {
       errorMsg += 'An unknown error occurred'
     }
     
-    alert(errorMsg)
+    notificationStore.error(errorMsg, 'Validation Failed')
     removeFile()
   }
 }
@@ -526,7 +528,7 @@ const nextStep = async () => {
       // Preview is already generated from backend validation
       // Just verify we have the data
       if (!previewData.value || previewData.value.length === 0) {
-        alert('No data to preview. Please go back and upload a file.')
+        notificationStore.warning('No data to preview. Please go back and upload a file.')
         return
       }
     }
@@ -542,7 +544,7 @@ const previousStep = () => {
 
 const startImport = async () => {
   if (!selectedFile.value) {
-    alert('No file selected')
+    notificationStore.warning('No file selected')
     return
   }
   
@@ -563,9 +565,10 @@ const startImport = async () => {
     importProgress.value = 100
     
     console.log('Import completed:', result)
+    notificationStore.success('Import completed successfully!')
   } catch (error) {
     console.error('Import failed:', error)
-    alert(`Import failed: ${error.message || 'Unknown error'}`)
+    notificationStore.error(error.message || 'Unknown error', 'Import Failed')
     importProgress.value = 100
   }
 }
