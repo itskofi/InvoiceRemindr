@@ -23,11 +23,12 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
-            <Transition name="fade">
-              <span v-if="!isCollapsed" class="text-xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">
-                InvoiceRemindr
-              </span>
-            </Transition>
+            <span 
+              v-if="!isCollapsed" 
+              class="text-xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent whitespace-nowrap transition-opacity duration-150"
+            >
+              InvoiceRemindr
+            </span>
           </router-link>
           
           <!-- Mobile Close Button -->
@@ -53,17 +54,18 @@
             class="group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200"
           >
             <component :is="item.icon" class="flex-shrink-0 w-5 h-5 transition-colors" />
-            <Transition name="fade">
-              <span v-if="!isCollapsed" class="ml-3">{{ item.name }}</span>
-            </Transition>
-            <Transition name="fade">
-              <span
-                v-if="!isCollapsed && item.badge"
-                class="ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300"
-              >
-                {{ item.badge }}
-              </span>
-            </Transition>
+            <span 
+              v-if="!isCollapsed" 
+              class="ml-3 whitespace-nowrap transition-opacity duration-150"
+            >
+              {{ item.name }}
+            </span>
+            <span
+              v-if="!isCollapsed && item.badge"
+              class="ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 transition-opacity duration-150"
+            >
+              {{ item.badge }}
+            </span>
           </router-link>
         </nav>
         
@@ -83,29 +85,25 @@
               <div class="w-9 h-9 bg-gradient-to-br from-primary-400 to-secondary-500 rounded-full flex items-center justify-center flex-shrink-0">
                 <span class="text-white text-sm font-semibold">{{ userInitials }}</span>
               </div>
-              <Transition name="fade">
-                <div v-if="!isCollapsed" class="flex-1 min-w-0">
-                  <p class="text-sm font-medium text-neutral-900 dark:text-neutral-50 truncate">
-                    {{ authStore.userName || 'User' }}
-                  </p>
-                  <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">
-                    {{ authStore.userEmail || 'user@example.com' }}
-                  </p>
-                </div>
-              </Transition>
+              <div v-if="!isCollapsed" class="flex-1 min-w-0 transition-opacity duration-150">
+                <p class="text-sm font-medium text-neutral-900 dark:text-neutral-50 truncate">
+                  {{ authStore.userName || 'User' }}
+                </p>
+                <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">
+                  {{ authStore.userEmail || 'user@example.com' }}
+                </p>
+              </div>
             </div>
-            <Transition name="fade">
-              <button
-                v-if="!isCollapsed"
-                @click="handleLogout"
-                class="flex-shrink-0 p-2 text-neutral-400 hover:text-danger-600 dark:hover:text-danger-400 transition-colors rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-600"
-                title="Logout"
-              >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-              </button>
-            </Transition>
+            <button
+              v-if="!isCollapsed"
+              @click="handleLogout"
+              class="flex-shrink-0 p-2 text-neutral-400 hover:text-danger-600 dark:hover:text-danger-400 transition-colors rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-600"
+              title="Logout"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
           </div>
         </div>
       </div>
@@ -255,14 +253,22 @@ if (typeof window !== 'undefined') {
 </script>
 
 <style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
+/* Custom scrollbar for nav */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
 }
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 2px;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #4b5563;
 }
 </style>
 
