@@ -277,7 +277,8 @@
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           <!-- Starter Plan -->
-          <Card shadow="soft-lg" class="pricing-card" data-animate>
+          <div class="standard-plan-container" data-animate>
+          <Card shadow="soft-lg" class="pricing-card">
             <div class="mb-6">
               <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Starter</h3>
               <div class="flex items-baseline">
@@ -317,6 +318,7 @@
               <Button variant="ghost" size="lg" full-width>Get Started</Button>
             </router-link>
           </Card>
+          </div>
           
           <!-- Pro Plan (Popular) -->
           <div class="relative pt-6 popular-plan-container" data-animate>
@@ -379,7 +381,8 @@
           </div>
           
           <!-- Enterprise Plan -->
-          <Card shadow="soft-lg" class="pricing-card" data-animate>
+          <div class="standard-plan-container" data-animate>
+          <Card shadow="soft-lg" class="pricing-card">
             <div class="mb-6">
               <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Enterprise</h3>
               <div class="flex items-baseline">
@@ -431,6 +434,7 @@
               <Button variant="secondary" size="lg" full-width>Get Started</Button>
             </router-link>
           </Card>
+          </div>
         </div>
       </div>
     </section>
@@ -717,12 +721,22 @@ onUnmounted(() => {
 
 /* Popular plan container */
 .popular-plan-container {
-  transform: scale(1.05);
+  transform: scale(1.08);
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .popular-plan-container:hover {
-  transform: scale(1.08);
+  transform: scale(1.12);
+}
+
+/* Standard plans - slightly smaller to emphasize Pro */
+.standard-plan-container {
+  transform: scale(0.95);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.standard-plan-container:hover {
+  transform: scale(1.0);
 }
 
 /* Glow pulse for CTAs */
@@ -783,8 +797,9 @@ onUnmounted(() => {
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
 }
 
+/* Regular plans hover */
 :deep(.pricing-card:hover) {
-  transform: translateY(-12px) scale(1.05);
+  transform: translateY(-12px) scale(1);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
 }
 
@@ -814,6 +829,15 @@ onUnmounted(() => {
 }
 
 :deep(.popular-plan-container:hover .pricing-card::before) {
+  opacity: 0.15;
+}
+
+/* Override hover for standard plans - let container handle scaling */
+:deep(.standard-plan-container .pricing-card:hover) {
+  transform: translateY(-12px);
+}
+
+:deep(.standard-plan-container:hover .pricing-card::before) {
   opacity: 0.15;
 }
 
