@@ -217,7 +217,7 @@
                   <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">{{ activity.description }}</p>
                   
                   <!-- Invoice details -->
-                  <div v-if="activity.related_data && activity.related_data.invoice_number" class="mt-2 text-sm text-slate-600 space-y-1">
+                  <div v-if="activity.related_data && activity.related_data.invoice_number" class="mt-2 text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
                     <div class="flex items-center">
                       <span class="font-medium mr-2">Invoice:</span>
                       <span>{{ activity.related_data.invoice_number }}</span>
@@ -233,7 +233,7 @@
                   </div>
                   
                   <!-- Client details -->
-                  <div v-else-if="activity.related_data && activity.related_data.client_name" class="mt-2 text-sm text-slate-600 space-y-1">
+                  <div v-else-if="activity.related_data && activity.related_data.client_name" class="mt-2 text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
                     <div class="flex items-center">
                       <span class="font-medium mr-2">Client:</span>
                       <span>{{ activity.related_data.client_name }}</span>
@@ -245,7 +245,7 @@
                   </div>
                   
                   <!-- Metadata from import -->
-                  <div v-else-if="activity.metadata" class="mt-2 text-sm text-slate-600">
+                  <div v-else-if="activity.metadata" class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
                     <div v-if="activity.metadata.imported_clients" class="space-y-1">
                       <div>Imported {{ activity.metadata.imported_clients }} clients</div>
                       <div>Imported {{ activity.metadata.imported_invoices }} invoices</div>
@@ -254,7 +254,7 @@
                   </div>
                 </div>
                 
-                <div class="flex-shrink-0 text-sm text-slate-500">
+                <div class="flex-shrink-0 text-sm text-neutral-500 dark:text-neutral-400">
                   <time>{{ formatDate(activity.created_at) }}</time>
                 </div>
               </div>

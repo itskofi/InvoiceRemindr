@@ -61,7 +61,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, useSlots } from 'vue'
 
 const props = defineProps({
   id: {
@@ -111,6 +111,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'blur', 'focus', 'clear'])
+const slots = useSlots()
 
 const isFocused = ref(false)
 const showError = ref(false)
@@ -154,10 +155,10 @@ const inputClasses = computed(() => {
   classes.push('placeholder-neutral-400 dark:placeholder-neutral-500')
   
   // Icon padding
-  if (props.$slots?.icon) {
+  if (slots.icon) {
     classes.push('pl-10')
   }
-  if (props.$slots?.iconRight || (props.clearable && props.modelValue)) {
+  if (slots.iconRight || (props.clearable && props.modelValue)) {
     classes.push('pr-10')
   }
   

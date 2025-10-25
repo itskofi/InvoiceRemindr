@@ -4,15 +4,15 @@
       <!-- Header -->
       <div class="sm:flex sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50">Reminder Schedules</h1>
-          <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <h1 class="text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Reminder Schedules</h1>
+          <p class="text-neutral-600 dark:text-neutral-400">
             Configure when to send payment reminders relative to invoice due dates
           </p>
         </div>
         <div class="mt-4 sm:mt-0">
           <button
             @click="createSchedule"
-            class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-soft text-sm font-medium text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
+            class="inline-flex items-center px-4 py-2.5 border border-transparent rounded-lg shadow-soft text-base font-semibold text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
           >
             <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
@@ -41,19 +41,19 @@
                   <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                   </svg>
-                  <strong>Negative days:</strong> Send before due date (e.g., -7 = 7 days before)
+                  <strong>Negative days:</strong>&nbsp;Send before due date (e.g., -7 = 7 days before)
                 </li>
                 <li class="flex items-center">
                   <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                   </svg>
-                  <strong>Zero days:</strong> Send on the due date
+                  <strong>Zero days:</strong>&nbsp;Send on the due date
                 </li>
                 <li class="flex items-center">
                   <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                   </svg>
-                  <strong>Positive days:</strong> Send after due date (e.g., +3 = 3 days after)
+                  <strong>Positive days:</strong>&nbsp;Send after due date (e.g., +3 = 3 days after)
                 </li>
               </ul>
             </div>
