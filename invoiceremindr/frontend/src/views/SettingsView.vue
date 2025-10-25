@@ -377,13 +377,13 @@ const loadSettings = async () => {
     
     if (settings.smtp) {
       smtpForm.value = {
-        host: settings.smtp.host || '',
-        port: settings.smtp.port || 587,
-        username: settings.smtp.username || '',
+        host: settings.smtp.smtp_host || '',
+        port: settings.smtp.smtp_port || 587,
+        username: settings.smtp.smtp_username || '',
         password: '', // Don't populate password for security
-        encryption: settings.smtp.encryption || 'tls',
-        from_email: settings.smtp.from_email || '',
-        from_name: settings.smtp.from_name || ''
+        encryption: settings.smtp.smtp_encryption || 'tls',
+        from_email: settings.smtp.smtp_from_address || '',
+        from_name: settings.smtp.smtp_from_name || ''
       }
     }
     
