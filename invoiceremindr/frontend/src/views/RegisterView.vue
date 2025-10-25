@@ -1,11 +1,12 @@
 <template>
   <div class="min-h-screen flex overflow-hidden">
     <!-- Left Side - Brand/Illustration -->
-    <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-secondary-500 via-secondary-600 to-primary-600 p-12 flex-col justify-between overflow-hidden">
-      <!-- Animated Background -->
-      <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-20 right-20 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-xl animate-pulse-subtle animation-delay-1000"></div>
-        <div class="absolute bottom-20 left-20 w-96 h-96 bg-primary-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse-subtle animation-delay-3000"></div>
+    <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-secondary-500 via-secondary-600 to-primary-600 p-12 flex-col justify-between overflow-hidden animate-gradient-shift">
+      <!-- Animated Background with Enhanced Gradient -->
+      <div class="absolute inset-0 opacity-20">
+        <div class="absolute top-20 right-20 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-xl blob-float-1"></div>
+        <div class="absolute bottom-20 left-20 w-96 h-96 bg-primary-300 rounded-full mix-blend-multiply filter blur-xl blob-float-2"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-secondary-300 rounded-full mix-blend-multiply filter blur-2xl blob-float-3"></div>
       </div>
       
       <div class="relative z-10">
@@ -21,6 +22,13 @@
       </div>
       
       <div class="relative z-10 space-y-6 animate-fade-in-up">
+        <!-- Animated Invoice Icon -->
+        <div class="absolute -left-16 top-0 opacity-20 animate-float-slow">
+          <svg class="w-48 h-48 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        
         <h1 class="text-4xl lg:text-5xl font-bold text-white leading-tight">
           Start managing <br />
           <span class="text-primary-200">invoices smarter</span>
@@ -54,10 +62,10 @@
         <!-- Header -->
         <div class="text-center mb-8">
           <h2 class="text-3xl lg:text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-3">
-            Start automating your invoice reminders in 2 minutes
+            Create your free account
           </h2>
-          <p class="text-lg text-neutral-700 dark:text-neutral-300 mb-4">
-            Save hours chasing invoices. Automate your client reminders effortlessly.
+          <p class="text-lg text-neutral-600 dark:text-neutral-400 mb-6">
+            Start automating payment reminders in 2 minutes
           </p>
           
           <!-- Trust Badges -->
@@ -66,24 +74,14 @@
               <svg class="w-5 h-5 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
               </svg>
-              <span>No credit card required</span>
+              <span>Free 30-day trial</span>
             </div>
             <div class="flex items-center space-x-2">
               <svg class="w-5 h-5 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
               </svg>
-              <span>Cancel anytime</span>
+              <span>No credit card required</span>
             </div>
-          </div>
-          
-          <!-- Social Proof -->
-          <div class="flex items-center justify-center space-x-3 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
-            <div class="flex -space-x-2">
-              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-secondary-400 to-primary-500 border-2 border-white dark:border-dark-900"></div>
-              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-secondary-500 border-2 border-white dark:border-dark-900"></div>
-              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-secondary-500 to-primary-400 border-2 border-white dark:border-dark-900"></div>
-            </div>
-            <span>Trusted by 500+ freelancers & agencies</span>
           </div>
           
           <p class="text-neutral-600 dark:text-neutral-400">
@@ -307,12 +305,10 @@ const form = ref({
 const error = ref('')
 
 const benefits = [
-  'Free 30-day trial, no credit card required',
-  'Unlimited invoices and clients',
-  'Automated reminder schedules',
-  'Professional email templates',
-  'Real-time payment tracking',
-  '24/7 email support'
+  'Automated payment reminders',
+  'Customizable email templates',
+  'CSV import for bulk invoices',
+  'Real-time payment tracking'
 ]
 
 const handleRegister = async () => {
@@ -334,5 +330,83 @@ const handleRegister = async () => {
 
 .animation-delay-3000 {
   animation-delay: 3s;
+}
+
+/* Enhanced gradient background animation */
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-shift {
+  background-size: 200% 200%;
+  animation: gradient-shift 15s ease infinite;
+}
+
+/* Floating blob animations */
+@keyframes blob-float-1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-30px, 30px) scale(1.1);
+  }
+  66% {
+    transform: translate(20px, -20px) scale(0.9);
+  }
+}
+
+@keyframes blob-float-2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(40px, -30px) scale(0.95);
+  }
+  66% {
+    transform: translate(-25px, 25px) scale(1.05);
+  }
+}
+
+@keyframes blob-float-3 {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+.blob-float-1 {
+  animation: blob-float-1 22s ease-in-out infinite;
+}
+
+.blob-float-2 {
+  animation: blob-float-2 28s ease-in-out infinite;
+}
+
+.blob-float-3 {
+  animation: blob-float-3 20s ease-in-out infinite;
+}
+
+/* Slow floating animation for invoice icon */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(-5deg);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 8s ease-in-out infinite;
 }
 </style>
