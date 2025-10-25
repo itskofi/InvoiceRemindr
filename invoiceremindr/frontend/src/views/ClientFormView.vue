@@ -281,6 +281,8 @@ const errors = ref({})
 const languageOptions = [
   { value: 'en', label: 'English' },
   { value: 'de', label: 'German (Deutsch)' },
+  { value: 'fr', label: 'French (Français)' },
+  { value: 'es', label: 'Spanish (Español)' },
 ]
 
 const countryOptions = [

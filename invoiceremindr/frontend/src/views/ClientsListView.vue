@@ -137,9 +137,14 @@
 
           <!-- Footer -->
           <div class="pt-4 mt-4 border-t border-neutral-200 dark:border-dark-700 flex items-center justify-between">
-            <Badge variant="info">
-              {{ client.invoices_count || 0 }} invoices
-            </Badge>
+            <div class="flex items-center space-x-2">
+              <Badge variant="info">
+                {{ client.invoices_count || 0 }} invoices
+              </Badge>
+              <Badge v-if="client.language" variant="secondary">
+                {{ getLanguageFlag(client.language) }} {{ getLanguageLabel(client.language) }}
+              </Badge>
+            </div>
             <div class="flex items-center space-x-2">
               <router-link :to="`/clients/${client.id}/edit`">
                 <Button variant="ghost" size="sm">
@@ -238,6 +243,26 @@ const getInitials = (name) => {
     return (parts[0][0] + parts[1][0]).toUpperCase()
   }
   return name.substring(0, 2).toUpperCase()
+}
+
+const getLanguageFlag = (languageCode) => {
+  const flags = {
+    'en': '🇬🇧',
+    'de': '🇩🇪',
+    'fr': '🇫🇷',
+    'es': '🇪🇸'
+  }
+  return flags[languageCode] || '🌐'
+}
+
+const getLanguageLabel = (languageCode) => {
+  const labels = {
+    'en': 'EN',
+    'de': 'DE',
+    'fr': 'FR',
+    'es': 'ES'
+  }
+  return labels[languageCode] || languageCode.toUpperCase()
 }
 
 const formatAddress = (client) => {
