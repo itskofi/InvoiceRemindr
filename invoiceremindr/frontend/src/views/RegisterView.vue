@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen flex overflow-hidden">
     <!-- Left Side - Brand/Illustration -->
-    <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-secondary-500 via-secondary-600 to-primary-600 p-12 flex-col justify-between overflow-hidden animate-gradient-shift">
+    <div class="hidden lg:flex lg:w-[45%] relative bg-gradient-to-br from-secondary-500 via-secondary-600 to-primary-600 p-12 flex-col justify-between overflow-hidden animate-gradient-shift">
       <!-- Animated Background with Enhanced Gradient -->
       <div class="absolute inset-0 opacity-20">
         <div class="absolute top-20 right-20 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-xl blob-float-1"></div>
@@ -52,39 +52,40 @@
     </div>
     
     <!-- Right Side - Registration Form -->
-    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-12 bg-neutral-50 dark:bg-dark-900 overflow-y-auto">
+    <div class="w-full lg:w-[55%] flex items-center justify-center p-6 lg:p-8 bg-neutral-50 dark:bg-dark-900 overflow-y-auto">
       <div class="w-full max-w-md animate-fade-in-up">
         <!-- Dark Mode Toggle (Top Right) -->
-        <div class="flex justify-end mb-8">
+        <div class="flex justify-end mb-6">
           <ThemeToggle />
         </div>
         
         <!-- Header -->
-        <div class="text-center mb-8">
-          <h2 class="text-3xl lg:text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-3">
+        <div class="text-center mb-6">
+          <h2 class="text-2xl lg:text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">
             Create your free account
           </h2>
-          <p class="text-lg text-neutral-600 dark:text-neutral-400 mb-6">
-            Start automating payment reminders in 2 minutes
+          <p class="text-base text-neutral-600 dark:text-neutral-400 mb-4">
+            Automate your payment reminders in just 2 minutes
           </p>
           
           <!-- Trust Badges -->
-          <div class="flex items-center justify-center space-x-6 mb-6 text-sm text-neutral-600 dark:text-neutral-400">
-            <div class="flex items-center space-x-2">
-              <svg class="w-5 h-5 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
+          <div class="flex items-center justify-center space-x-5 mb-4 text-xs text-neutral-600 dark:text-neutral-400">
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-4 h-4 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
               </svg>
               <span>Free 30-day trial</span>
             </div>
-            <div class="flex items-center space-x-2">
-              <svg class="w-5 h-5 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
+            <span class="text-neutral-300 dark:text-neutral-600">·</span>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-4 h-4 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
               </svg>
               <span>No credit card required</span>
             </div>
           </div>
           
-          <p class="text-neutral-600 dark:text-neutral-400">
+          <p class="text-sm text-neutral-600 dark:text-neutral-400">
             Already have an account?
             <router-link to="/login" class="font-semibold text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 transition-colors">
               Sign in
@@ -94,7 +95,7 @@
 
         <!-- Registration Form -->
         <Card :shadow="'elevated'" :padding="'lg'" class="backdrop-blur-sm bg-white/95 dark:bg-dark-800/95 border border-neutral-200 dark:border-dark-700">
-          <form class="space-y-5" @submit.prevent="handleRegister">
+          <form class="form-spacing" @submit.prevent="handleRegister">
             <!-- Name Input -->
             <Input
               v-model="form.name"
@@ -190,24 +191,24 @@
             </div>
 
             <!-- Terms & Privacy -->
-            <div class="flex items-start space-x-3">
+            <div class="flex items-start space-x-2">
               <input
                 id="terms"
                 v-model="form.terms_accepted"
                 type="checkbox"
                 required
-                class="mt-1 w-4 h-4 text-secondary-600 bg-white dark:bg-dark-700 border-neutral-300 dark:border-dark-600 rounded focus:ring-secondary-500 focus:ring-2"
+                class="mt-0.5 w-4 h-4 text-secondary-600 bg-white dark:bg-dark-700 border-neutral-300 dark:border-dark-600 rounded focus:ring-secondary-500 focus:ring-2"
               />
-              <label for="terms" class="text-sm text-neutral-600 dark:text-neutral-400">
+              <label for="terms" class="text-xs text-neutral-600 dark:text-neutral-400">
                 I agree to the
-                <a href="/terms" target="_blank" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Terms of Service</a>
+                <a href="/terms" target="_blank" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Terms</a>
                 and
                 <a href="/privacy" target="_blank" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Privacy Policy</a>
               </label>
             </div>
 
             <!-- Error Message -->
-            <div v-if="error" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-4 animate-shake">
+            <div v-if="error" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-3 animate-shake">
               <div class="flex items-center">
                 <svg class="w-5 h-5 text-danger-600 dark:text-danger-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -233,48 +234,43 @@
                 </svg>
               </span>
             </Button>
-            
-            <!-- Integration Trust Icons -->
-            <div class="pt-4 border-t border-neutral-200 dark:border-dark-700">
-              <p class="text-xs text-center text-neutral-500 dark:text-neutral-400 mb-3">Integrates seamlessly with</p>
-              <div class="flex items-center justify-center space-x-6 opacity-60">
-                <!-- Gmail Icon -->
-                <div class="flex items-center space-x-1.5 text-neutral-600 dark:text-neutral-400">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L12 9.545l8.073-6.052C21.69 2.28 24 3.434 24 5.457z"/>
-                  </svg>
-                  <span class="text-xs font-medium">Gmail</span>
-                </div>
-                
-                <!-- SMTP Icon -->
-                <div class="flex items-center space-x-1.5 text-neutral-600 dark:text-neutral-400">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                  <span class="text-xs font-medium">SMTP</span>
-                </div>
-                
-                <!-- CSV Icon -->
-                <div class="flex items-center space-x-1.5 text-neutral-600 dark:text-neutral-400">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <span class="text-xs font-medium">CSV Import</span>
-                </div>
-              </div>
-            </div>
           </form>
         </Card>
         
-        <!-- Mobile Logo -->
-        <router-link to="/" class="lg:hidden flex items-center justify-center space-x-3 mt-8 text-neutral-600 dark:text-neutral-400 hover:opacity-90 transition-opacity cursor-pointer">
-          <div class="w-8 h-8 bg-gradient-to-br from-secondary-500 to-primary-600 rounded-lg flex items-center justify-center">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
+        <!-- Integration Trust Icons - Below Form -->
+        <div class="mt-4 text-center">
+          <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-2">Integrates seamlessly with</p>
+          <div class="flex items-center justify-center space-x-5 opacity-60">
+            <!-- Gmail Icon -->
+            <div class="flex items-center space-x-1 text-neutral-600 dark:text-neutral-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L12 9.545l8.073-6.052C21.69 2.28 24 3.434 24 5.457z"/>
+              </svg>
+              <span class="text-xs font-medium">Gmail</span>
+            </div>
+            
+            <span class="text-neutral-300 dark:text-neutral-600">·</span>
+            
+            <!-- SMTP Icon -->
+            <div class="flex items-center space-x-1 text-neutral-600 dark:text-neutral-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span class="text-xs font-medium">SMTP</span>
+            </div>
+            
+            <span class="text-neutral-300 dark:text-neutral-600">·</span>
+            
+            <!-- CSV Icon -->
+            <div class="flex items-center space-x-1 text-neutral-600 dark:text-neutral-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+              </svg>
+              <span class="text-xs font-medium">CSV Import</span>
+            </div>
           </div>
-          <span class="text-lg font-semibold">InvoiceRemindr</span>
-        </router-link>
+        </div>
+        
       </div>
     </div>
   </div>
@@ -408,5 +404,10 @@ const handleRegister = async () => {
 
 .animate-float-slow {
   animation: float-slow 8s ease-in-out infinite;
+}
+
+/* Form input spacing - balanced for above-the-fold fit */
+.form-spacing > * + * {
+  margin-top: 1.125rem; /* 18px - between space-y-4 (16px) and space-y-5 (20px) */
 }
 </style>
