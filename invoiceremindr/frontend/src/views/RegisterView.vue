@@ -234,7 +234,7 @@ const handleRegister = async () => {
   
   try {
     await authStore.register(form.value)
-    router.push('/')
+    router.push('/dashboard')
   } catch (err) {
     error.value = err.response?.data?.message || 'Registration failed. Please try again.'
   }

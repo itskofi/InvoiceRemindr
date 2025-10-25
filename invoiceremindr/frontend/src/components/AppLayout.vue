@@ -43,7 +43,7 @@
               <!-- Breadcrumbs -->
               <nav class="hidden sm:flex items-center space-x-2 text-sm">
                 <router-link
-                  to="/"
+                  to="/dashboard"
                   class="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors"
                 >
                   Home

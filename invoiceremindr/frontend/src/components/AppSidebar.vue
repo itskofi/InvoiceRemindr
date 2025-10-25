@@ -17,7 +17,7 @@
       <div class="flex flex-col h-full bg-white dark:bg-dark-800 border-r border-neutral-200 dark:border-dark-700">
         <!-- Logo & Brand -->
         <div class="flex items-center justify-between px-6 py-5 border-b border-neutral-200 dark:border-dark-700">
-          <router-link to="/" class="flex items-center space-x-3 group">
+          <router-link to="/dashboard" class="flex items-center space-x-3 group">
             <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-200 shadow-glow-sm">
               <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -142,7 +142,7 @@ const isMobile = ref(window.innerWidth < 1024)
 const navigation = computed(() => [
   {
     name: 'Dashboard',
-    to: '/',
+    to: '/dashboard',
     icon: h('svg', { class: 'w-5 h-5', fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24' }, [
       h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' })
     ]),
@@ -222,7 +222,7 @@ const sidebarClasses = computed(() => {
 })
 
 const getNavItemClasses = (item) => {
-  const isActive = route.path === item.to || (item.to !== '/' && route.path.startsWith(item.to))
+  const isActive = route.path === item.to || (item.to !== '/dashboard' && route.path.startsWith(item.to))
   
   if (isActive) {
     return 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-glow-sm'
