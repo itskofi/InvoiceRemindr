@@ -88,7 +88,7 @@
                   v-model="form.invoice_date"
                   type="date"
                   required
-                  class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                  class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow dark:[color-scheme:dark]"
                 />
                 <p v-if="errors.invoice_date" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.invoice_date }}</p>
               </div>
@@ -104,7 +104,7 @@
                 v-model="form.due_date"
                 type="date"
                 required
-                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow dark:[color-scheme:dark]"
               />
               <p v-if="errors.due_date" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.due_date }}</p>
             </div>
@@ -192,7 +192,7 @@
                 id="paid_date"
                 v-model="form.paid_date"
                 type="date"
-                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
+                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow dark:[color-scheme:dark]"
               />
             </div>
           </div>

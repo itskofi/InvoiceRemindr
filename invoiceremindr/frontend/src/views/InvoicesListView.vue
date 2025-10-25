@@ -330,6 +330,23 @@
                   <span>{{ formatCurrency(invoice.amount, invoice.currency) }}</span>
                 </div>
               </div>
+              <div v-if="invoice.reminder_schedule" class="flex items-center space-x-2 mt-2">
+                <div class="flex items-center space-x-1.5 text-xs px-2 py-1 rounded-md bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-800">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                  </svg>
+                  <span class="font-medium">Reminders: {{ invoice.reminder_schedule.name }}</span>
+                </div>
+                <span v-if="invoice.reminders_enabled === false" class="text-xs px-2 py-1 rounded-md bg-neutral-100 dark:bg-dark-700 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-dark-600">
+                  (Disabled)
+                </span>
+              </div>
+              <div v-else-if="!invoice.is_paid" class="flex items-center space-x-1.5 text-xs text-neutral-500 dark:text-neutral-400 mt-2">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                </svg>
+                <span>No reminder schedule</span>
+              </div>
             </div>
             <div class="flex items-center space-x-2">
               <router-link :to="`/invoices/${invoice.id}`">
@@ -389,6 +406,25 @@
             <div class="flex items-center justify-between text-sm">
               <span class="text-neutral-600 dark:text-neutral-400">Due Date</span>
               <span class="text-neutral-900 dark:text-neutral-50">{{ formatDate(invoice.due_date) }}</span>
+            </div>
+            <div v-if="invoice.reminder_schedule" class="pt-2 border-t border-neutral-100 dark:border-dark-600">
+              <div class="flex items-start space-x-2">
+                <svg class="w-4 h-4 text-primary-600 dark:text-primary-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                </svg>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-medium text-primary-700 dark:text-primary-400">{{ invoice.reminder_schedule.name }}</p>
+                  <p v-if="invoice.reminders_enabled === false" class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">(Reminders disabled)</p>
+                </div>
+              </div>
+            </div>
+            <div v-else-if="!invoice.is_paid" class="pt-2 border-t border-neutral-100 dark:border-dark-600">
+              <div class="flex items-center space-x-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                </svg>
+                <span>No reminder schedule</span>
+              </div>
             </div>
           </div>
           
