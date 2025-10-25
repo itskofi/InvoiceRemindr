@@ -212,7 +212,7 @@ class InvoiceController extends Controller
             ],
         ]);
 
-        return response()->json($invoice);
+        return response()->json($invoice->load(['client', 'reminderSchedule']));
     }
     
     /**
