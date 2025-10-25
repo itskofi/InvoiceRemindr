@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withSchedule(function (Schedule $schedule): void {
-        $schedule->command('reminders:send')->everyFifteenMinutes();
+        $schedule->command('reminders:send')->everyMinute();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
