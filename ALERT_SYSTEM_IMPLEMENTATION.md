@@ -156,3 +156,4 @@ const confirmed = await notificationStore.confirm({
 6. **Flexibility**: Configurable durations, variants, messages
 7. **Modern**: Promise-based confirmations work with async/await
 
+
