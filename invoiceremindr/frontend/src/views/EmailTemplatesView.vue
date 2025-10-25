@@ -61,23 +61,37 @@
                   <h3 class="text-lg font-medium text-neutral-900 dark:text-neutral-50">{{ template.name }}</h3>
                   <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ template.description }}</p>
                 </div>
-                <!-- Language Badge -->
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 dark:bg-primary-900/40 text-primary-800 dark:text-primary-300">
-                  {{ getLanguageLabel(template.language) }}
-                </span>
               </div>
-              <button
-                @click="toggleEdit(template.id)"
-                class="ml-4 inline-flex items-center px-3 py-2 border border-neutral-300 dark:border-dark-600 shadow-soft text-sm leading-4 font-medium rounded-lg text-neutral-700 dark:text-neutral-300 bg-white dark:bg-dark-700 hover:bg-neutral-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
-              >
-                <svg v-if="editingId !== template.id" class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                </svg>
-                <svg v-else class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-                {{ editingId === template.id ? 'Cancel' : 'Edit' }}
-              </button>
+              <div class="flex items-center gap-3">
+                <!-- Language Selector in View Mode -->
+                <div class="flex items-center gap-2">
+                  <label :for="`view-language-${template.id}`" class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                    Language:
+                  </label>
+                  <select
+                    :id="`view-language-${template.id}`"
+                    v-model="template.selectedLanguage"
+                    @change="switchViewLanguage(template)"
+                    class="block bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-1.5 px-2 pr-8 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm"
+                  >
+                    <option value="en">🇬🇧 EN</option>
+                    <option value="de">🇩🇪 DE</option>
+                    <option value="fr">🇫🇷 FR</option>
+                    <option value="es">🇪🇸 ES</option>
+                  </select>
+                </div>
+                <button
+                  @click="toggleEdit(template.id)"
+                  class="ml-4 inline-flex items-center px-3 py-2 border border-neutral-300 dark:border-dark-600 shadow-soft text-sm leading-4 font-medium rounded-lg text-neutral-700 dark:text-neutral-300 bg-white dark:bg-dark-700 hover:bg-neutral-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
+                >
+                  <svg v-if="editingId !== template.id" class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                  <svg v-else class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                  {{ editingId === template.id ? 'Cancel' : 'Edit' }}
+                </button>
             </div>
           </div>
 
@@ -131,26 +145,6 @@
                 </div>
               </div>
 
-              <!-- Language Selector -->
-              <div>
-                <label :for="`language-${template.id}`" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                  Template Language <span class="text-danger-500 dark:text-danger-400">*</span>
-                </label>
-                <select
-                  :id="`language-${template.id}`"
-                  v-model="editForms[template.id].language"
-                  @change="switchTemplateLanguage(template.id)"
-                  required
-                  class="block w-full bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
-                >
-                  <option value="en">🇬🇧 English</option>
-                  <option value="de">🇩🇪 Deutsch</option>
-                  <option value="fr">🇫🇷 Français</option>
-                  <option value="es">🇪🇸 Español</option>
-                </select>
-                <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Switch to edit this template in a different language</p>
-              </div>
-              
               <div>
                 <label :for="`subject-${template.id}`" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
                   Subject <span class="text-danger-500 dark:text-danger-400">*</span>
@@ -268,6 +262,7 @@
         </div>
       </div>
     </div>
+  </div>
   </AppLayout>
 </template>
 
@@ -801,39 +796,42 @@ const toggleEdit = (templateId) => {
       editForms[templateId] = {
         subject: template.subject,
         body: template.body,
-        language: template.language,
+        language: template.selectedLanguage || template.language,
         template_type: template.template_type
       }
     }
   }
 }
 
-const switchTemplateLanguage = (currentTemplateId) => {
-  const currentTemplate = templates.value.find(t => t.id === currentTemplateId)
-  if (!currentTemplate) return
+const switchViewLanguage = (template) => {
+  const selectedLang = template.selectedLanguage
   
-  const newLanguage = editForms[currentTemplateId].language
-  
-  // Find the template with the same type but different language
+  // Find the template with the same type but the selected language
   const targetTemplate = allTemplates.value.find(t => 
-    t.template_type === currentTemplate.template_type && 
-    t.language === newLanguage
+    t.template_type === template.template_type && 
+    t.language === selectedLang
   )
   
   if (targetTemplate) {
-    // Update the edit form with the target template's data
-    editForms[currentTemplateId] = {
-      subject: targetTemplate.subject,
-      body: targetTemplate.body,
-      language: targetTemplate.language,
-      template_type: targetTemplate.template_type
+    // Update the template in the view
+    const index = templates.value.findIndex(t => t.template_type === template.template_type)
+    if (index !== -1) {
+      // Preserve the friendly name and description
+      const name = templates.value[index].name
+      const description = templates.value[index].description
+      const selectedLanguage = template.selectedLanguage
+      
+      templates.value[index] = {
+        ...targetTemplate,
+        name,
+        description,
+        selectedLanguage
+      }
     }
-    
-    notificationStore.success(`Switched to ${getLanguageLabel(newLanguage)} version`)
   } else {
-    notificationStore.error(`No ${getLanguageLabel(newLanguage)} template found for this type`)
+    notificationStore.error(`No ${getLanguageLabel(selectedLang)} template found for this type`)
     // Revert language selection
-    editForms[currentTemplateId].language = currentTemplate.language
+    template.selectedLanguage = template.language
   }
 }
 
@@ -847,11 +845,24 @@ const saveTemplate = async (templateId) => {
     // Update template via API
     const updatedTemplate = await emailTemplateStore.updateTemplate(templateId, editForms[templateId])
     
-    // Update local data
-    const template = templates.value.find(t => t.id === templateId)
-    if (template) {
-      template.subject = updatedTemplate.subject
-      template.body = updatedTemplate.body
+    // Update the template in templates array
+    const templateIndex = templates.value.findIndex(t => t.id === templateId)
+    if (templateIndex !== -1) {
+      const currentTemplate = templates.value[templateIndex]
+      templates.value[templateIndex] = {
+        ...updatedTemplate,
+        name: currentTemplate.name,
+        description: currentTemplate.description,
+        selectedLanguage: updatedTemplate.language
+      }
+    }
+    
+    // Update the template in allTemplates array
+    const allTemplateIndex = allTemplates.value.findIndex(t => t.id === templateId)
+    if (allTemplateIndex !== -1) {
+      allTemplates.value[allTemplateIndex] = {
+        ...updatedTemplate
+      }
     }
     
     notificationStore.success('Email template updated successfully!')
@@ -972,7 +983,8 @@ const loadAllTemplates = async () => {
     templates.value = templates.value.map(template => ({
       ...template,
       name: templateTypeMap[template.template_type]?.name || template.template_type,
-      description: templateTypeMap[template.template_type]?.description || ''
+      description: templateTypeMap[template.template_type]?.description || '',
+      selectedLanguage: template.language // Initialize selectedLanguage for the view mode selector
     }))
   } catch (error) {
     console.error('Failed to load templates:', error)
