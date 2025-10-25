@@ -192,21 +192,91 @@ class SendReminderEmailJob implements ShouldQueue
 
     protected function getEmailTemplate($user, string $templateType): ?EmailTemplate
     {
-        // Try to get user's custom template first
+        // Use the language you (the user) assigned to this client
+        // This is the language stored in the client record that YOU chose
+        $language = $this->invoice->client->language ?? 'en';
+
+        // Log which language is being used for debugging
+        Log::info('Email template selection', [
+            'client_id' => $this->invoice->client->id,
+            'client_name' => $this->invoice->client->name,
+            'client_language' => $this->invoice->client->language,
+            'selected_language' => $language,
+            'template_type' => $templateType,
+            'invoice_id' => $this->invoice->id,
+        ]);
+
+        // Try to get user's custom template first (in the language you assigned)
         $template = $user->emailTemplates()
-            ->where('language', $user->language)
+            ->where('language', $language)
             ->where('template_type', $templateType)
             ->first();
 
         if ($template) {
+            Log::info('Using user custom template', [
+                'template_id' => $template->id,
+                'language' => $template->language,
+                'template_type' => $template->template_type,
+            ]);
             return $template;
         }
 
-        // Fallback to system default template
-        return EmailTemplate::where('user_id', null)
-            ->where('language', $user->language)
+        // Fallback to system default template (in the language you assigned)
+        $template = EmailTemplate::where('user_id', null)
+            ->where('language', $language)
             ->where('template_type', $templateType)
             ->first();
+
+        if ($template) {
+            Log::info('Using system default template', [
+                'template_id' => $template->id,
+                'language' => $template->language,
+                'template_type' => $template->template_type,
+            ]);
+            return $template;
+        }
+
+        // Final fallback: try English if template in assigned language doesn't exist
+        if ($language !== 'en') {
+            Log::info('No template found in assigned language, trying English fallback', [
+                'assigned_language' => $language,
+            ]);
+            
+            $template = $user->emailTemplates()
+                ->where('language', 'en')
+                ->where('template_type', $templateType)
+                ->first();
+
+            if ($template) {
+                Log::info('Using user custom template (English fallback)', [
+                    'template_id' => $template->id,
+                    'language' => $template->language,
+                ]);
+                return $template;
+            }
+
+            // Last resort: system default in English
+            $template = EmailTemplate::where('user_id', null)
+                ->where('language', 'en')
+                ->where('template_type', $templateType)
+                ->first();
+            
+            if ($template) {
+                Log::info('Using system default template (English fallback)', [
+                    'template_id' => $template->id,
+                    'language' => $template->language,
+                ]);
+            }
+            
+            return $template;
+        }
+
+        Log::warning('No email template found', [
+            'language' => $language,
+            'template_type' => $templateType,
+        ]);
+
+        return null;
     }
 
     protected function getTemplateData(): array

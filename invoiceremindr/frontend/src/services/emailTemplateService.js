@@ -2,10 +2,9 @@ import api from './api'
 
 const emailTemplateService = {
   fetchTemplates(language = null) {
-    let url = '/email-templates?language='
-    if (language) {
-      url += language
-    }
+    // Fetch all templates without language filtering
+    // This ensures templates are independent of user language preference
+    const url = '/email-templates'
     return api.get(url)
   },
 

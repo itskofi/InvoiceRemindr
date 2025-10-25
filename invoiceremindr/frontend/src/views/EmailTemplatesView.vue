@@ -438,12 +438,9 @@ const saveTemplate = async (templateId) => {
 const previewTemplate = async (templateId) => {
   try {
     const formData = editForms[templateId]
-    const template = templates.value.find(t => t.id === templateId)
     
-    // Call the preview API endpoint
+    // Call the preview API endpoint without language dependency
     const preview = await emailTemplateStore.previewTemplate({
-      language: template?.language || 'en',
-      template_type: template?.template_type || 'before_due',
       subject: formData.subject,
       body: formData.body
     })
@@ -502,7 +499,6 @@ const loadPreset = (templateId, tone) => {
 }
 
 const sendTestEmail = async (templateId) => {
-  const template = templates.value.find(t => t.id === templateId)
   const formData = editForms[templateId]
   
   if (!formData || !formData.subject || !formData.body) {
@@ -512,10 +508,8 @@ const sendTestEmail = async (templateId) => {
   
   isSendingTest.value = true
   try {
-    // Call API endpoint to send test email
+    // Call API endpoint to send test email without language dependency
     await emailTemplateStore.sendTestEmail({
-      language: template?.language || 'en',
-      template_type: template?.template_type || 'before_due',
       subject: formData.subject,
       body: formData.body
     })
@@ -532,16 +526,9 @@ const sendTestEmail = async (templateId) => {
 onMounted(async () => {
   isLoading.value = true
   try {
-    // Ensure user is loaded
-    if (!authStore.user) {
-      await authStore.fetchUser()
-    }
-
-    // Get user's language preference (default to 'en' if not set)
-    const userLanguage = authStore.user?.language || 'en'
-    
-    // Fetch templates from API
-    await emailTemplateStore.fetchTemplates(userLanguage)
+    // Fetch templates from API without language filter
+    // This ensures templates are loaded independently of user language preference
+    await emailTemplateStore.fetchTemplates()
     
     templates.value = emailTemplateStore.templates
     
@@ -561,11 +548,10 @@ onMounted(async () => {
       }
     }
     
-    // Enhance templates with friendly names and set language if missing
+    // Enhance templates with friendly names
     templates.value = templates.value.map(template => {
       const enhancedTemplate = {
         ...template,
-        language: template.language || userLanguage,
         name: templateTypeMap[template.template_type]?.name || template.template_type,
         description: templateTypeMap[template.template_type]?.description || ''
       }
