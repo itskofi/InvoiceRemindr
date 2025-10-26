@@ -247,6 +247,12 @@
                     {{ invoice.client.phone }}
                   </a>
                 </div>
+                <div v-if="invoice.client.language" class="flex items-center space-x-3">
+                  <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
+                  </svg>
+                  <span class="text-sm text-neutral-700 dark:text-neutral-300">{{ invoice.client.language.toUpperCase() }}</span>
+                </div>
                 <div v-if="invoice.client.address" class="sm:col-span-2 flex items-start space-x-3">
                   <svg class="w-5 h-5 text-neutral-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
