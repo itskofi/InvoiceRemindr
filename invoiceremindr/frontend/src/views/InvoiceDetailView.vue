@@ -373,12 +373,25 @@
                   <svg class="w-5 h-5 text-secondary-600 dark:text-secondary-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                   </svg>
-                  <div>
+                  <div class="flex-1">
                     <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">{{ invoice.reminder_schedule.name }}</p>
-                    <div class="flex items-center mt-2">
-                      <Badge :variant="invoice.reminders_enabled ? 'success' : 'warning'" class="text-xs">
-                        {{ invoice.reminders_enabled ? 'Enabled' : 'Disabled' }}
+                    <p v-if="invoice.reminder_schedule.description" class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">{{ invoice.reminder_schedule.description }}</p>
+                    <div class="flex items-center gap-2 mt-2 flex-wrap">
+                      <Badge :variant="invoice.reminder_schedule.is_active ? 'success' : 'warning'" class="text-xs">
+                        {{ invoice.reminder_schedule.is_active ? 'Active' : 'Inactive' }}
                       </Badge>
+                      <Badge v-if="invoice.reminder_schedule.skip_weekends" variant="secondary" class="text-xs">
+                        Skips Weekends
+                      </Badge>
+                      <Badge v-if="invoice.reminder_schedule.offsets && invoice.reminder_schedule.offsets.length" variant="primary" class="text-xs">
+                        {{ invoice.reminder_schedule.offsets.length }} Reminder{{ invoice.reminder_schedule.offsets.length !== 1 ? 's' : '' }}
+                      </Badge>
+                    </div>
+                    <div v-if="invoice.reminder_schedule.default_send_time" class="mt-2 flex items-center text-xs text-neutral-600 dark:text-neutral-400">
+                      <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                      Default send time: {{ invoice.reminder_schedule.default_send_time.substring(0, 5) }}
                     </div>
                   </div>
                 </div>

@@ -15,7 +15,7 @@ class InvoiceController extends Controller
      */
     public function index(Request $request)
     {
-        $query = $request->user()->invoices()->with(['client', 'reminderSchedule']);
+        $query = $request->user()->invoices()->with(['client', 'reminderSchedule.offsets']);
 
         // Apply filters
         if ($request->has('is_paid')) {
@@ -82,7 +82,7 @@ class InvoiceController extends Controller
             ],
         ]);
 
-        return response()->json($invoice->load(['client', 'reminderSchedule']), 201);
+        return response()->json($invoice->load(['client', 'reminderSchedule.offsets']), 201);
     }
 
     /**
@@ -95,7 +95,7 @@ class InvoiceController extends Controller
             return response()->json(['message' => 'Forbidden'], 403);
         }
         
-        return response()->json($invoice->load(['client', 'reminderSchedule']));
+        return response()->json($invoice->load(['client', 'reminderSchedule.offsets']));
     }
 
     /**
@@ -141,7 +141,7 @@ class InvoiceController extends Controller
             ],
         ]);
 
-        return response()->json($invoice->load(['client', 'reminderSchedule']));
+        return response()->json($invoice->load(['client', 'reminderSchedule.offsets']));
     }
 
     /**
@@ -212,7 +212,7 @@ class InvoiceController extends Controller
             ],
         ]);
 
-        return response()->json($invoice->load(['client', 'reminderSchedule']));
+        return response()->json($invoice->load(['client', 'reminderSchedule.offsets']));
     }
     
     /**
