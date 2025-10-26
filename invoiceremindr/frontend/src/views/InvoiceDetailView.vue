@@ -453,7 +453,7 @@
               type="button"
               class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-soft px-4 py-2 bg-primary text-base font-medium text-white hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50 transition-colors"
             >
-              {{ isSendingReminder ? 'Sending...' : 'Send Now' }}
+              {{ isSendingReminder ? 'Queueing...' : 'Send Now' }}
             </button>
             <button
               @click="sendTestFromPreview"
@@ -461,7 +461,7 @@
               type="button"
               class="mt-3 w-full inline-flex justify-center rounded-lg border border-neutral-300 dark:border-dark-600 shadow-soft px-4 py-2 bg-white dark:bg-dark-700 text-base font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:mt-0 sm:w-auto sm:text-sm transition-colors"
             >
-              {{ isSendingTest ? 'Sending...' : 'Send Test to Me' }}
+              {{ isSendingTest ? 'Queueing...' : 'Send Test to Me' }}
             </button>
             <button
               @click="closePreview"
@@ -691,10 +691,11 @@ const sendTestFromPreview = async () => {
   isSendingTest.value = true
   try {
     await invoiceStore.sendTestReminder(invoice.value.id)
-    notificationStore.success('Test email sent to your address!')
+    notificationStore.success('Test email queued successfully! It will be sent to your address.')
+    closePreview()
   } catch (error) {
-    notificationStore.error(error.response?.data?.message || 'Failed to send test email')
-    console.error('Failed to send test email:', error)
+    notificationStore.error(error.response?.data?.message || 'Failed to queue test email')
+    console.error('Failed to queue test email:', error)
   } finally {
     isSendingTest.value = false
   }
