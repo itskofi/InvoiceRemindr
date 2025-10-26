@@ -191,21 +191,6 @@ class DashboardController extends Controller
         $userTimezone = $user->timezone ?? 'UTC';
         
         foreach ($invoices as $invoice) {
-            // Calculate day offset (positive = before due, 0 = on due date, negative = overdue)
-            $dayOffset = $invoice->due_date->startOfDay()->diffInDays(now()->startOfDay(), false);
-            
-            // Determine template type based on day offset
-            $templateType = $this->getTemplateType($dayOffset);
-            
-            // Check if reminder already sent for this offset
-            $alreadySent = $invoice->remindersSent()
-                ->where('day_offset', $dayOffset)
-                ->exists();
-            
-            if ($alreadySent) {
-                continue;
-            }
-            
             // Get reminder schedule
             $schedule = $invoice->reminderSchedule ?? $user->reminderSchedules()->where('is_default', true)->first();
             
@@ -213,46 +198,55 @@ class DashboardController extends Controller
                 continue;
             }
             
-            // Check if this offset is configured
-            $scheduleOffset = $schedule->offsets()
-                ->where('day_offset', $dayOffset)
-                ->where('template_type', $templateType)
-                ->first();
-            
-            if (!$scheduleOffset) {
-                continue;
-            }
-            
-            // Calculate scheduled send time in user's timezone
-            $sendTime = \Carbon\Carbon::parse($scheduleOffset->send_time, $userTimezone);
-            
-            // Calculate when the reminder will be sent
-            // dayOffset: positive = before due, 0 = due today, negative = overdue
-            if ($dayOffset > 0) {
-                // Before due date: reminder scheduled for today at send_time
-                $scheduledAt = now()->setTimezone($userTimezone)->startOfDay()->setTimeFrom($sendTime);
-            } else if ($dayOffset < 0) {
-                // Overdue: reminder scheduled for today at send_time
-                $scheduledAt = now()->setTimezone($userTimezone)->startOfDay()->setTimeFrom($sendTime);
-            } else {
-                // Due today: reminder scheduled for today at send_time
-                $scheduledAt = now()->setTimezone($userTimezone)->startOfDay()->setTimeFrom($sendTime);
-            }
-            
-            // Only include if within next 48 hours
-            if ($scheduledAt->isAfter($now) && $scheduledAt->isBefore($now->copy()->addHours(48))) {
-                $upcomingReminders[] = [
-                    'id' => $invoice->id . '_' . $dayOffset,
-                    'invoice_id' => $invoice->id,
-                    'invoice_number' => $invoice->invoice_number,
-                    'client_name' => $invoice->client->name,
-                    'amount' => $invoice->amount,
-                    'currency' => $invoice->currency,
-                    'due_date' => $invoice->due_date,
-                    'scheduled_at' => $scheduledAt->toDateTimeString(),
-                    'reminder_type' => $templateType,
-                    'day_offset' => $dayOffset,
-                ];
+            // Loop through all configured offsets for this schedule
+            foreach ($schedule->offsets as $scheduleOffset) {
+                // Check if reminder already sent for this offset
+                $alreadySent = $invoice->remindersSent()
+                    ->where('day_offset', $scheduleOffset->day_offset)
+                    ->exists();
+                
+                if ($alreadySent) {
+                    continue;
+                }
+                
+                // Calculate when this reminder should be sent
+                // dayOffset: negative = before due, 0 = on due, positive = overdue
+                
+                // Determine the date when this reminder should be sent
+                if ($scheduleOffset->day_offset < 0) {
+                    // Before due date: send X days before due date
+                    $sendDate = $invoice->due_date->copy()->addDays($scheduleOffset->day_offset);
+                } else if ($scheduleOffset->day_offset > 0) {
+                    // Overdue: send X days after due date
+                    $sendDate = $invoice->due_date->copy()->addDays($scheduleOffset->day_offset);
+                } else {
+                    // On due date
+                    $sendDate = $invoice->due_date->copy();
+                }
+                
+                // Parse the send_time from the schedule offset and combine with send date
+                // Use user's timezone for all calculations
+                $timeComponents = explode(':', $scheduleOffset->send_time);
+                $scheduledAt = $sendDate
+                    ->setTimezone($userTimezone)
+                    ->setTime((int)$timeComponents[0], (int)$timeComponents[1], (int)($timeComponents[2] ?? 0));
+                
+                // Only include if within next 48 hours (including current time)
+                if ($scheduledAt->greaterThanOrEqualTo($now) && $scheduledAt->lessThan($now->copy()->addHours(48))) {
+                    $upcomingReminders[] = [
+                        'id' => $invoice->id . '_' . $scheduleOffset->day_offset,
+                        'invoice_id' => $invoice->id,
+                        'invoice_number' => $invoice->invoice_number,
+                        'client_name' => $invoice->client->name,
+                        'amount' => $invoice->amount,
+                        'currency' => $invoice->currency,
+                        'due_date' => $invoice->due_date,
+                        'scheduled_at' => $scheduledAt->toDateTimeString(),
+                        'reminder_type' => $scheduleOffset->template_type,
+                        'day_offset' => $scheduleOffset->day_offset,
+                        'send_time' => $scheduleOffset->send_time,
+                    ];
+                }
             }
         }
         
@@ -271,7 +265,7 @@ class DashboardController extends Controller
      */
     private function getTemplateType(int $dayOffset): string
     {
-        if ($dayOffset > 0) {
+        if ($dayOffset < 0) {
             return 'before_due';
         } elseif ($dayOffset === 0) {
             return 'on_due';
