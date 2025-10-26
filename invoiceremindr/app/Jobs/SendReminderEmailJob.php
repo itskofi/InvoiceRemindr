@@ -297,12 +297,12 @@ class SendReminderEmailJob implements ShouldQueue
     {
         $triggerType = $this->isManual ? 'Manual' : 'Automatic';
         
-        if ($this->dayOffset > 0) {
+        if ($this->dayOffset < 0) {
             // Before due date
             $days = abs($this->dayOffset);
             $dayText = $days === 1 ? '1 day' : "{$days} days";
             return "{$triggerType} reminder - {$dayText} before due date";
-        } elseif ($this->dayOffset < 0) {
+        } elseif ($this->dayOffset > 0) {
             // Overdue
             $days = abs($this->dayOffset);
             $dayText = $days === 1 ? '1 day' : "{$days} days";
