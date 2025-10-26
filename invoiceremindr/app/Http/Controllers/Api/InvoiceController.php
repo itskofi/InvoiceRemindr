@@ -355,6 +355,10 @@ class InvoiceController extends Controller
             return response()->json(['message' => 'Forbidden'], 403);
         }
 
+        if ($invoice->is_paid) {
+            return response()->json(['message' => 'Cannot send test reminder for paid invoice'], 400);
+        }
+
         try {
             // Load necessary relationships
             $invoice->load(['user', 'client']);
@@ -389,61 +393,24 @@ class InvoiceController extends Controller
                 ], 404);
             }
 
-            // Render template with invoice data
-            $templateRenderer = new \App\Services\TemplateRendererService();
-            $templateData = [
-                'invoice_number' => $invoice->invoice_number,
-                'amount' => number_format($invoice->amount, 2),
-                'currency' => $invoice->currency,
-                'due_date' => $invoice->due_date->format('Y-m-d'),
-                'client_name' => $invoice->client->name,
-            ];
-            
-            $renderedSubject = $templateRenderer->render($template->subject, $templateData);
-            $renderedBody = $templateRenderer->render($template->body, $templateData);
+            // Dispatch the test reminder job asynchronously to queue (manual = true, isTest = true)
+            \App\Jobs\SendReminderEmailJob::dispatch($invoice, (int)$daysDifference, $templateType, true, true);
 
-            // Configure mail with user's SMTP settings
-            \Illuminate\Support\Facades\Config::set('mail.mailers.smtp', [
-                'transport' => 'smtp',
-                'host' => $invoice->user->smtp_host,
-                'port' => $invoice->user->smtp_port,
-                'encryption' => $invoice->user->smtp_encryption,
-                'username' => $invoice->user->smtp_username,
-                'password' => $invoice->user->smtp_password,
-                'timeout' => null,
-                'auth_mode' => null,
-            ]);
-
-            \Illuminate\Support\Facades\Config::set('mail.from', [
-                'address' => $invoice->user->smtp_from_address ?? $invoice->user->email,
-                'name' => $invoice->user->smtp_from_name ?? $invoice->user->name,
-            ]);
-
-            // Send test email to authenticated user
-            \Illuminate\Support\Facades\Mail::to($request->user()->email)->send(
-                new \App\Mail\InvoiceReminder(
-                    '[TEST] ' . $renderedSubject, 
-                    $renderedBody,
-                    $invoice->user->smtp_from_address ?? $invoice->user->email,
-                    $invoice->user->smtp_from_name ?? $invoice->user->name
-                )
-            );
-
-            \Illuminate\Support\Facades\Log::info('Test email sent successfully', [
+            \Illuminate\Support\Facades\Log::info('Test email queued successfully', [
                 'invoice_id' => $invoice->id,
                 'email_to' => $request->user()->email,
             ]);
 
-            return response()->json(['message' => 'Test email sent successfully to ' . $request->user()->email]);
+            return response()->json(['message' => 'Test email queued successfully. It will be sent to ' . $request->user()->email]);
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Failed to send test email', [
+            \Illuminate\Support\Facades\Log::error('Failed to queue test email', [
                 'invoice_id' => $invoice->id,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
             
             return response()->json([
-                'message' => 'Failed to send test email: ' . $e->getMessage()
+                'message' => 'Failed to queue test email: ' . $e->getMessage()
             ], 500);
         }
     }
