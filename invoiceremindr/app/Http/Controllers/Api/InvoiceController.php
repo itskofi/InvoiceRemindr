@@ -305,8 +305,9 @@ class InvoiceController extends Controller
                 $templateType = 'overdue';
             }
 
-            // Get email template
-            $template = $this->getEmailTemplate($invoice->user, $templateType);
+            // Get email template using client's language
+            $language = $invoice->client->language ?? $invoice->user->language;
+            $template = $this->getEmailTemplate($invoice->user, $templateType, $language);
 
             if (!$template) {
                 return response()->json([
@@ -378,8 +379,9 @@ class InvoiceController extends Controller
                 $templateType = 'overdue';
             }
 
-            // Get email template
-            $template = $this->getEmailTemplate($invoice->user, $templateType);
+            // Get email template using client's language
+            $language = $invoice->client->language ?? $invoice->user->language;
+            $template = $this->getEmailTemplate($invoice->user, $templateType, $language);
 
             if (!$template) {
                 return response()->json([
@@ -449,11 +451,14 @@ class InvoiceController extends Controller
     /**
      * Get email template for the user.
      */
-    private function getEmailTemplate($user, string $templateType)
+    private function getEmailTemplate($user, string $templateType, string $language = null)
     {
+        // Use provided language or fallback to user's language
+        $language = $language ?? $user->language;
+        
         // Try to get user's custom template first
         $template = $user->emailTemplates()
-            ->where('language', $user->language)
+            ->where('language', $language)
             ->where('template_type', $templateType)
             ->first();
 
@@ -463,7 +468,7 @@ class InvoiceController extends Controller
 
         // Fallback to system default template
         return \App\Models\EmailTemplate::where('user_id', null)
-            ->where('language', $user->language)
+            ->where('language', $language)
             ->where('template_type', $templateType)
             ->first();
     }
