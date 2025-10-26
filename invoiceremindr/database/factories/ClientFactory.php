@@ -30,7 +30,7 @@ class ClientFactory extends Factory
             'name' => $this->faker->name(),
             'email' => $this->faker->unique()->safeEmail(),
             'company_name' => $this->faker->optional()->company(),
-            'language' => $this->faker->randomElement(['en', 'de']),
+            'language' => $this->faker->randomElement(['en', 'de', 'fr', 'es']),
         ];
     }
 }
