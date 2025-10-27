@@ -18,7 +18,19 @@ class ClientController extends Controller
      */
     public function index(Request $request)
     {
-        $clients = $request->user()->clients()->withCount('invoices')->paginate(15);
+        $query = $request->user()->clients()->withCount('invoices');
+
+        // Add search functionality
+        if ($request->has('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('company_name', 'like', "%{$search}%");
+            });
+        }
+
+        $clients = $query->paginate(15);
         return response()->json($clients);
     }
 
@@ -29,7 +41,19 @@ class ClientController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                function ($attribute, $value, $fail) use ($request) {
+                    $exists = Client::where('user_id', $request->user()->id)
+                        ->where('email', $value)
+                        ->exists();
+                    if ($exists) {
+                        $fail('A client with this email already exists.');
+                    }
+                },
+            ],
             'phone' => 'nullable|string|max:255',
             'company_name' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
@@ -64,6 +88,7 @@ class ClientController extends Controller
     public function show(Request $request, Client $client)
     {
         $this->authorize('view', $client);
+        $client->load('invoices');
         return response()->json($client);
     }
 
