@@ -248,8 +248,17 @@
           </template>
           <div class="h-64 w-full">
             <BarChart v-if="reminderEffectivenessData" :data="reminderEffectivenessData" :horizontal="true" :options="reminderEffectivenessOptions" :key="chartKey" />
-            <div v-else class="flex items-center justify-center h-full">
+            <div v-else-if="loading" class="flex items-center justify-center h-full">
               <Spinner size="md" />
+            </div>
+            <div v-else class="flex flex-col items-center justify-center h-full text-center px-4">
+              <div class="inline-flex items-center justify-center w-16 h-16 bg-neutral-100 dark:bg-dark-700 rounded-2xl mb-4">
+                <svg class="w-8 h-8 text-neutral-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+              </div>
+              <p class="text-sm font-medium text-neutral-500 dark:text-neutral-400">No reminder data yet</p>
+              <p class="text-xs text-neutral-400 dark:text-neutral-500 mt-1">Send some reminders and track payments to see effectiveness</p>
             </div>
           </div>
         </Card>
@@ -557,12 +566,27 @@ const revenueChartData = computed(() => {
 
 // Chart Data - Reminder Effectiveness (Horizontal Bar)
 const reminderEffectivenessData = computed(() => {
-  // Mock data - TODO: Replace with actual API data
+  const effectiveness = dashboardStore.reminderEffectiveness
+  
+  // Check if we have any data
+  const hasData = effectiveness.totals.first_reminder > 0 || 
+                  effectiveness.totals.second_reminder > 0 || 
+                  effectiveness.totals.third_plus_reminder > 0
+  
+  if (!hasData) {
+    // Return null to show a "no data" state
+    return null
+  }
+  
   return {
     labels: ['1st Reminder', '2nd Reminder', '3rd+ Reminder'],
     datasets: [{
       label: 'Payment Success Rate',
-      data: [65, 25, 10], // Percentages
+      data: [
+        effectiveness.success_rates.first_reminder || 0,
+        effectiveness.success_rates.second_reminder || 0,
+        effectiveness.success_rates.third_plus_reminder || 0
+      ],
       backgroundColor: [colors.success, colors.warning, colors.danger],
       borderRadius: 8,
       isPercentage: true

@@ -300,4 +300,154 @@ class DashboardTest extends TestCase
                     'unpaid_amount' => 0,
                 ]);
     }
+
+    /** @test */
+    public function test_reminder_effectiveness_calculates_success_rates()
+    {
+        $client = Client::factory()->create(['user_id' => $this->user->id]);
+
+        // Invoice paid after 1st reminder (success)
+        $invoice1 = Invoice::factory()->create([
+            'user_id' => $this->user->id,
+            'client_id' => $client->id,
+            'is_paid' => true,
+            'paid_at' => now()->subDays(1),
+        ]);
+        InvoiceReminderSent::factory()->create([
+            'invoice_id' => $invoice1->id,
+            'day_offset' => -7,
+            'template_type' => 'before_due',
+        ]);
+
+        // Invoice paid after 2nd reminder (second reminder success)
+        $invoice2 = Invoice::factory()->create([
+            'user_id' => $this->user->id,
+            'client_id' => $client->id,
+            'is_paid' => true,
+            'paid_at' => now()->subDays(1),
+        ]);
+        InvoiceReminderSent::factory()->create([
+            'invoice_id' => $invoice2->id,
+            'day_offset' => -7,
+            'template_type' => 'before_due',
+        ]);
+        InvoiceReminderSent::factory()->create([
+            'invoice_id' => $invoice2->id,
+            'day_offset' => 0,
+            'template_type' => 'on_due',
+        ]);
+
+        // Invoice paid after 3+ reminders
+        $invoice3 = Invoice::factory()->create([
+            'user_id' => $this->user->id,
+            'client_id' => $client->id,
+            'is_paid' => true,
+            'paid_at' => now()->subDays(1),
+        ]);
+        InvoiceReminderSent::factory()->create([
+            'invoice_id' => $invoice3->id,
+            'day_offset' => -7,
+            'template_type' => 'before_due',
+        ]);
+        InvoiceReminderSent::factory()->create([
+            'invoice_id' => $invoice3->id,
+            'day_offset' => 0,
+            'template_type' => 'on_due',
+        ]);
+        InvoiceReminderSent::factory()->create([
+            'invoice_id' => $invoice3->id,
+            'day_offset' => 7,
+            'template_type' => 'overdue',
+        ]);
+
+        $response = $this->actingAs($this->user)
+                         ->getJson('/api/dashboard/reminder-effectiveness');
+
+        $response->assertStatus(200)
+                ->assertJsonStructure([
+                    'success_rates' => [
+                        'first_reminder',
+                        'second_reminder',
+                        'third_plus_reminder',
+                    ],
+                    'totals' => [
+                        'first_reminder',
+                        'second_reminder',
+                        'third_plus_reminder',
+                    ],
+                    'reminders_by_type' => [
+                        'before_due',
+                        'on_due',
+                        'overdue',
+                    ],
+                ]);
+
+        // Verify totals
+        $this->assertEquals(3, $response->json('totals.first_reminder'));
+        $this->assertEquals(2, $response->json('totals.second_reminder'));
+        $this->assertEquals(1, $response->json('totals.third_plus_reminder'));
+        
+        // Verify reminders by type
+        $this->assertEquals(3, $response->json('reminders_by_type.before_due'));
+        $this->assertEquals(2, $response->json('reminders_by_type.on_due'));
+        $this->assertEquals(1, $response->json('reminders_by_type.overdue'));
+    }
+
+    /** @test */
+    public function test_reminder_effectiveness_returns_zeros_when_no_data()
+    {
+        $response = $this->actingAs($this->user)
+                         ->getJson('/api/dashboard/reminder-effectiveness');
+
+        $response->assertStatus(200)
+                ->assertJson([
+                    'success_rates' => [
+                        'first_reminder' => 0,
+                        'second_reminder' => 0,
+                        'third_plus_reminder' => 0,
+                    ],
+                    'totals' => [
+                        'first_reminder' => 0,
+                        'second_reminder' => 0,
+                        'third_plus_reminder' => 0,
+                    ],
+                    'reminders_by_type' => [
+                        'before_due' => 0,
+                        'on_due' => 0,
+                        'overdue' => 0,
+                    ],
+                ]);
+    }
+
+    /** @test */
+    public function test_reminder_effectiveness_only_shows_user_data()
+    {
+        $otherUser = User::factory()->create();
+        $otherClient = Client::factory()->create(['user_id' => $otherUser->id]);
+
+        // Create invoices with reminders for other user
+        $otherInvoice = Invoice::factory()->create([
+            'user_id' => $otherUser->id,
+            'client_id' => $otherClient->id,
+            'is_paid' => true,
+        ]);
+        InvoiceReminderSent::factory()->create([
+            'invoice_id' => $otherInvoice->id,
+            'day_offset' => -7,
+            'template_type' => 'before_due',
+        ]);
+
+        $response = $this->actingAs($this->user)
+                         ->getJson('/api/dashboard/reminder-effectiveness');
+
+        $response->assertStatus(200)
+                ->assertJson([
+                    'totals' => [
+                        'first_reminder' => 0,
+                        'second_reminder' => 0,
+                        'third_plus_reminder' => 0,
+                    ],
+                ]);
+    }
 }
+

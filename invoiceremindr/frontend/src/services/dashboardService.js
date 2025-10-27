@@ -19,6 +19,11 @@ const dashboardService = {
   async fetchUpcomingReminders() {
     const response = await api.get('/dashboard/upcoming-reminders')
     return response
+  },
+
+  async fetchReminderEffectiveness() {
+    const response = await api.get('/dashboard/reminder-effectiveness')
+    return response
   }
 }
 

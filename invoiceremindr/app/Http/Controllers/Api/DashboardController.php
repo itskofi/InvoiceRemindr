@@ -275,6 +275,91 @@ class DashboardController extends Controller
     }
     
     /**
+     * Get reminder effectiveness statistics
+     */
+    public function reminderEffectiveness(Request $request)
+    {
+        $user = $request->user();
+        
+        // Get all invoices that have had reminders sent and were eventually paid
+        $invoicesWithReminders = Invoice::where('user_id', $user->id)
+            ->where('is_paid', true)
+            ->whereHas('remindersSent')
+            ->with('remindersSent')
+            ->get();
+        
+        // Initialize counters for each reminder sequence
+        $firstReminderSuccess = 0;  // Paid after 1st reminder
+        $secondReminderSuccess = 0; // Paid after 2nd reminder
+        $thirdPlusReminderSuccess = 0; // Paid after 3+ reminders
+        
+        $firstReminderTotal = 0;
+        $secondReminderTotal = 0;
+        $thirdPlusReminderTotal = 0;
+        
+        foreach ($invoicesWithReminders as $invoice) {
+            $reminderCount = $invoice->remindersSent->count();
+            
+            if ($reminderCount >= 1) {
+                $firstReminderTotal++;
+                
+                // If paid after first reminder (assuming payment happened after first reminder was sent)
+                if ($reminderCount == 1) {
+                    $firstReminderSuccess++;
+                } elseif ($reminderCount == 2) {
+                    $secondReminderTotal++;
+                    $secondReminderSuccess++;
+                } elseif ($reminderCount >= 3) {
+                    $secondReminderTotal++;
+                    $thirdPlusReminderTotal++;
+                    $thirdPlusReminderSuccess++;
+                }
+            }
+        }
+        
+        // Calculate success rates as percentages
+        $firstReminderRate = $firstReminderTotal > 0 
+            ? round(($firstReminderSuccess / $firstReminderTotal) * 100, 1) 
+            : 0;
+            
+        $secondReminderRate = $secondReminderTotal > 0 
+            ? round(($secondReminderSuccess / $secondReminderTotal) * 100, 1) 
+            : 0;
+            
+        $thirdPlusReminderRate = $thirdPlusReminderTotal > 0 
+            ? round(($thirdPlusReminderSuccess / $thirdPlusReminderTotal) * 100, 1) 
+            : 0;
+        
+        // Get total reminders sent by type
+        $remindersByType = DB::table('invoice_reminders_sent')
+            ->join('invoices', 'invoice_reminders_sent.invoice_id', '=', 'invoices.id')
+            ->where('invoices.user_id', $user->id)
+            ->select('invoice_reminders_sent.template_type', DB::raw('count(*) as count'))
+            ->groupBy('invoice_reminders_sent.template_type')
+            ->get()
+            ->pluck('count', 'template_type')
+            ->toArray();
+        
+        return response()->json([
+            'success_rates' => [
+                'first_reminder' => $firstReminderRate,
+                'second_reminder' => $secondReminderRate,
+                'third_plus_reminder' => $thirdPlusReminderRate,
+            ],
+            'totals' => [
+                'first_reminder' => $firstReminderTotal,
+                'second_reminder' => $secondReminderTotal,
+                'third_plus_reminder' => $thirdPlusReminderTotal,
+            ],
+            'reminders_by_type' => [
+                'before_due' => $remindersByType['before_due'] ?? 0,
+                'on_due' => $remindersByType['on_due'] ?? 0,
+                'overdue' => $remindersByType['overdue'] ?? 0,
+            ],
+        ]);
+    }
+    
+    /**
      * Get human-readable activity description
      */
     private function getActivityDescription($log)

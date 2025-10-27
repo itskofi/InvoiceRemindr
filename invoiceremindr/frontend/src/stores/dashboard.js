@@ -12,6 +12,23 @@ export const useDashboardStore = defineStore('dashboard', {
     recentActivity: [],
     overdueInvoices: [],
     upcomingReminders: [],
+    reminderEffectiveness: {
+      success_rates: {
+        first_reminder: 0,
+        second_reminder: 0,
+        third_plus_reminder: 0,
+      },
+      totals: {
+        first_reminder: 0,
+        second_reminder: 0,
+        third_plus_reminder: 0,
+      },
+      reminders_by_type: {
+        before_due: 0,
+        on_due: 0,
+        overdue: 0,
+      }
+    },
     loading: false,
     error: null,
   }),
@@ -22,11 +39,12 @@ export const useDashboardStore = defineStore('dashboard', {
       this.error = null
       try {
         // Fetch all dashboard data in parallel
-        const [statsResponse, activityResponse, overdueResponse, remindersResponse] = await Promise.all([
+        const [statsResponse, activityResponse, overdueResponse, remindersResponse, effectivenessResponse] = await Promise.all([
           dashboardService.fetchStats(),
           dashboardService.fetchRecentActivity(),
           dashboardService.fetchOverdueInvoices(),
-          dashboardService.fetchUpcomingReminders()
+          dashboardService.fetchUpcomingReminders(),
+          dashboardService.fetchReminderEffectiveness()
         ])
         
         // Update stats - map from backend field names
@@ -46,11 +64,31 @@ export const useDashboardStore = defineStore('dashboard', {
         // Update upcoming reminders
         this.upcomingReminders = remindersResponse.data.data || []
         
+        // Update reminder effectiveness
+        this.reminderEffectiveness = effectivenessResponse.data || {
+          success_rates: {
+            first_reminder: 0,
+            second_reminder: 0,
+            third_plus_reminder: 0,
+          },
+          totals: {
+            first_reminder: 0,
+            second_reminder: 0,
+            third_plus_reminder: 0,
+          },
+          reminders_by_type: {
+            before_due: 0,
+            on_due: 0,
+            overdue: 0,
+          }
+        }
+        
         return {
           stats: this.stats,
           recentActivity: this.recentActivity,
           overdueInvoices: this.overdueInvoices,
-          upcomingReminders: this.upcomingReminders
+          upcomingReminders: this.upcomingReminders,
+          reminderEffectiveness: this.reminderEffectiveness
         }
       } catch (error) {
         this.error = error.message || 'Failed to fetch dashboard data'
@@ -128,6 +166,37 @@ export const useDashboardStore = defineStore('dashboard', {
       }
     },
 
+    async fetchReminderEffectiveness() {
+      this.loading = true
+      this.error = null
+      try {
+        const response = await dashboardService.fetchReminderEffectiveness()
+        this.reminderEffectiveness = response.data || {
+          success_rates: {
+            first_reminder: 0,
+            second_reminder: 0,
+            third_plus_reminder: 0,
+          },
+          totals: {
+            first_reminder: 0,
+            second_reminder: 0,
+            third_plus_reminder: 0,
+          },
+          reminders_by_type: {
+            before_due: 0,
+            on_due: 0,
+            overdue: 0,
+          }
+        }
+        return this.reminderEffectiveness
+      } catch (error) {
+        this.error = error.message || 'Failed to fetch reminder effectiveness'
+        throw error
+      } finally {
+        this.loading = false
+      }
+    },
+
     clearDashboard() {
       this.stats = {
         total_open: 0,
@@ -138,6 +207,23 @@ export const useDashboardStore = defineStore('dashboard', {
       this.recentActivity = []
       this.overdueInvoices = []
       this.upcomingReminders = []
+      this.reminderEffectiveness = {
+        success_rates: {
+          first_reminder: 0,
+          second_reminder: 0,
+          third_plus_reminder: 0,
+        },
+        totals: {
+          first_reminder: 0,
+          second_reminder: 0,
+          third_plus_reminder: 0,
+        },
+        reminders_by_type: {
+          before_due: 0,
+          on_due: 0,
+          overdue: 0,
+        }
+      }
       this.error = null
     }
   }
