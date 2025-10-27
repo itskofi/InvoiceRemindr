@@ -30,6 +30,29 @@ class ClientController extends Controller
             });
         }
 
+        // Add sorting functionality
+        if ($request->has('sort')) {
+            $sort = $request->input('sort');
+            switch ($sort) {
+                case 'name':
+                    $query->orderBy('name', 'asc');
+                    break;
+                case 'name_desc':
+                    $query->orderBy('name', 'desc');
+                    break;
+                case 'created_at':
+                    $query->orderBy('created_at', 'desc');
+                    break;
+                case 'created_at_desc':
+                    $query->orderBy('created_at', 'asc');
+                    break;
+                default:
+                    $query->orderBy('name', 'asc');
+            }
+        } else {
+            $query->orderBy('name', 'asc');
+        }
+
         $clients = $query->paginate(15);
         return response()->json($clients);
     }

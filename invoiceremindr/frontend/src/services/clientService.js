@@ -1,8 +1,19 @@
 import api from './api'
 
 const clientService = {
-  async fetchClients(page = 1, search = '') {
-    const response = await api.get(`/clients?page=${page}&search=${search}`)
+  async fetchClients(page = 1, filters = {}) {
+    const params = new URLSearchParams()
+    params.append('page', page)
+    
+    if (filters.search) {
+      params.append('search', filters.search)
+    }
+    
+    if (filters.sort) {
+      params.append('sort', filters.sort)
+    }
+    
+    const response = await api.get(`/clients?${params.toString()}`)
     return response
   },
 
