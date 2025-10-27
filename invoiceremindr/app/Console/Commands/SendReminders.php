@@ -76,15 +76,6 @@ class SendReminders extends Command
                 continue;
             }
 
-            // Check if current time has passed the default send time in user's timezone
-            $defaultSendTime = $schedule->default_send_time ?? '09:00:00';
-            $sendTimeToday = \Carbon\Carbon::parse($todayInUserTimezone->format('Y-m-d') . ' ' . $defaultSendTime, $userTimezone);
-            
-            if ($nowInUserTimezone->lt($sendTimeToday)) {
-                // Current time in user's timezone is before the send time, skip this invoice
-                continue;
-            }
-
             // Check if this offset is configured in the schedule
             $scheduleOffset = $schedule->offsets()
                 ->where('day_offset', $dayOffset)
@@ -112,10 +103,16 @@ class SendReminders extends Command
                             ->exists();
                         
                         if (!$alreadySent) {
-                            // Send the Saturday reminder on Monday
-                            SendReminderEmailJob::dispatch($invoice, $saturdayOffset, $this->getTemplateType($saturdayOffset));
-                            $sentCount++;
-                            $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$saturdayOffset}, type: {$this->getTemplateType($saturdayOffset)})");
+                            // Check if current time has passed the send time for this offset
+                            $sendTime = $scheduleOffset->send_time ?? $schedule->default_send_time ?? '09:00:00';
+                            $sendTimeToday = \Carbon\Carbon::parse($todayInUserTimezone->format('Y-m-d') . ' ' . $sendTime, $userTimezone);
+                            
+                            if ($nowInUserTimezone->gte($sendTimeToday)) {
+                                // Send the Saturday reminder on Monday
+                                SendReminderEmailJob::dispatch($invoice, $saturdayOffset, $this->getTemplateType($saturdayOffset));
+                                $sentCount++;
+                                $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$saturdayOffset}, type: {$this->getTemplateType($saturdayOffset)})");
+                            }
                         }
                     }
                     
@@ -133,13 +130,29 @@ class SendReminders extends Command
                             ->exists();
                         
                         if (!$alreadySent) {
-                            // Send the Sunday reminder on Monday
-                            SendReminderEmailJob::dispatch($invoice, $sundayOffset, $this->getTemplateType($sundayOffset));
-                            $sentCount++;
-                            $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$sundayOffset}, type: {$this->getTemplateType($sundayOffset)})");
+                            // Check if current time has passed the send time for this offset
+                            $sendTime = $scheduleOffset->send_time ?? $schedule->default_send_time ?? '09:00:00';
+                            $sendTimeToday = \Carbon\Carbon::parse($todayInUserTimezone->format('Y-m-d') . ' ' . $sendTime, $userTimezone);
+                            
+                            if ($nowInUserTimezone->gte($sendTimeToday)) {
+                                // Send the Sunday reminder on Monday
+                                SendReminderEmailJob::dispatch($invoice, $sundayOffset, $this->getTemplateType($sundayOffset));
+                                $sentCount++;
+                                $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$sundayOffset}, type: {$this->getTemplateType($sundayOffset)})");
+                            }
                         }
                     }
                 }
+                continue;
+            }
+
+            // Check if current time has passed the send time for this specific offset
+            // Use offset's send_time if set, otherwise fall back to schedule's default_send_time
+            $sendTime = $scheduleOffset->send_time ?? $schedule->default_send_time ?? '09:00:00';
+            $sendTimeToday = \Carbon\Carbon::parse($todayInUserTimezone->format('Y-m-d') . ' ' . $sendTime, $userTimezone);
+            
+            if ($nowInUserTimezone->lt($sendTimeToday)) {
+                // Current time in user's timezone is before the send time for this offset
                 continue;
             }
 

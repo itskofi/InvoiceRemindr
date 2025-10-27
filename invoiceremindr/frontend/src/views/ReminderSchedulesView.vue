@@ -97,6 +97,12 @@
                   </svg>
                   <strong>Overdue:</strong>&nbsp;Send reminders after the due date (e.g., 3 days after)
                 </li>
+                <li class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                  <strong>Send Time:</strong>&nbsp;Set a default time for all reminders, or customize per offset (respects your timezone)
+                </li>
               </ul>
             </div>
           </div>
@@ -205,7 +211,9 @@
                       {{ formatOffsetDescription(offset.day_offset) }}
                     </p>
                     <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                      Type: {{ formatTemplateType(offset.template_type) }} • Time: {{ offset.send_time ? offset.send_time.substring(0, 5) : '09:00' }}
+                      Type: {{ formatTemplateType(offset.template_type) }} • 
+                      Time: {{ offset.send_time ? offset.send_time.substring(0, 5) : (schedule.default_send_time ? schedule.default_send_time.substring(0, 5) : '09:00') }}
+                      <span v-if="!offset.send_time" class="text-primary-500 dark:text-primary-400">(default)</span>
                     </p>
                   </div>
                 </div>
@@ -285,7 +293,9 @@
                         type="time"
                         class="block w-full bg-white dark:bg-dark-900 border border-secondary-300 dark:border-secondary-700 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary sm:text-sm dark:[color-scheme:dark]"
                       />
-                      <p class="mt-1 text-xs text-secondary-600 dark:text-secondary-400">Timezone-aware send time</p>
+                      <p class="mt-1 text-xs text-secondary-600 dark:text-secondary-400">
+                        Applies to all reminders unless overridden per offset
+                      </p>
                     </div>
                     <div class="flex items-center">
                       <div class="flex items-start h-full pt-6">
@@ -327,33 +337,43 @@
                       <div
                         v-for="(offset, index) in scheduleForm.offsets"
                         :key="index"
-                        class="flex items-center space-x-2 p-3 bg-neutral-50 dark:bg-dark-700 rounded-lg"
+                        class="flex items-start space-x-2 p-3 bg-neutral-50 dark:bg-dark-700 rounded-lg"
                       >
-                        <select
-                          v-model="offset.template_type"
-                          required
-                          class="block w-36 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
-                        >
-                          <option value="before_due">Before Due</option>
-                          <option value="on_due">On Due Date</option>
-                          <option value="overdue">Overdue</option>
-                        </select>
-                        <input
-                          v-model.number="offset.days"
-                          type="number"
-                          placeholder="Days"
-                          :required="offset.template_type !== 'on_due'"
-                          :disabled="offset.template_type === 'on_due'"
-                          min="0"
-                          class="block w-20 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                        />
-                        <span class="text-sm text-neutral-500 dark:text-neutral-400">days at</span>
-                        <input
-                          v-model="offset.send_time"
-                          type="time"
-                          required
-                          class="block w-28 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm dark:[color-scheme:dark]"
-                        />
+                        <div class="flex items-center space-x-2 flex-1">
+                          <select
+                            v-model="offset.template_type"
+                            required
+                            class="block w-36 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
+                          >
+                            <option value="before_due">Before Due</option>
+                            <option value="on_due">On Due Date</option>
+                            <option value="overdue">Overdue</option>
+                          </select>
+                          <input
+                            v-model.number="offset.days"
+                            type="number"
+                            placeholder="Days"
+                            :required="offset.template_type !== 'on_due'"
+                            :disabled="offset.template_type === 'on_due'"
+                            min="0"
+                            class="block w-20 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                          />
+                          <span class="text-sm text-neutral-500 dark:text-neutral-400 whitespace-nowrap">days at</span>
+                          <div class="flex flex-col">
+                            <div class="flex items-center space-x-2">
+                              <input
+                                v-model="offset.send_time"
+                                type="time"
+                                :placeholder="scheduleForm.default_send_time || '09:00'"
+                                class="block w-28 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm dark:[color-scheme:dark]"
+                                :class="{ 'border-primary-300 dark:border-primary-700': !offset.send_time }"
+                              />
+                            </div>
+                            <span v-if="!offset.send_time" class="text-xs text-primary-600 dark:text-primary-400 mt-1">
+                              Using default ({{ scheduleForm.default_send_time || '09:00' }})
+                            </span>
+                          </div>
+                        </div>
                         <button
                           type="button"
                           @click="removeOffset(index)"
@@ -425,9 +445,9 @@ const schedulePresets = [
     description: 'Polite reminders with more buffer time. Best for long-term clients.',
     colorClass: 'from-success-500 to-success-600',
     offsets: [
-      { days: 7, template_type: 'before_due', send_time: '09:00' },
-      { days: 0, template_type: 'on_due', send_time: '09:00' },
-      { days: 7, template_type: 'overdue', send_time: '09:00' }
+      { days: 7, template_type: 'before_due', send_time: '' },
+      { days: 0, template_type: 'on_due', send_time: '' },
+      { days: 7, template_type: 'overdue', send_time: '' }
     ]
   },
   {
@@ -436,10 +456,10 @@ const schedulePresets = [
     description: 'Standard reminder cadence. Works for most invoicing scenarios.',
     colorClass: 'from-primary-500 to-primary-600',
     offsets: [
-      { days: 3, template_type: 'before_due', send_time: '09:00' },
-      { days: 0, template_type: 'on_due', send_time: '09:00' },
-      { days: 3, template_type: 'overdue', send_time: '09:00' },
-      { days: 7, template_type: 'overdue', send_time: '09:00' }
+      { days: 3, template_type: 'before_due', send_time: '' },
+      { days: 0, template_type: 'on_due', send_time: '' },
+      { days: 3, template_type: 'overdue', send_time: '' },
+      { days: 7, template_type: 'overdue', send_time: '' }
     ]
   },
   {
@@ -448,11 +468,11 @@ const schedulePresets = [
     description: 'Aggressive reminder schedule. Best for quick payment expectations.',
     colorClass: 'from-danger-500 to-danger-600',
     offsets: [
-      { days: 3, template_type: 'before_due', send_time: '09:00' },
-      { days: 0, template_type: 'on_due', send_time: '09:00' },
-      { days: 1, template_type: 'overdue', send_time: '09:00' },
-      { days: 3, template_type: 'overdue', send_time: '09:00' },
-      { days: 7, template_type: 'overdue', send_time: '09:00' }
+      { days: 3, template_type: 'before_due', send_time: '' },
+      { days: 0, template_type: 'on_due', send_time: '' },
+      { days: 1, template_type: 'overdue', send_time: '' },
+      { days: 3, template_type: 'overdue', send_time: '' },
+      { days: 7, template_type: 'overdue', send_time: '' }
     ]
   }
 ]
@@ -499,7 +519,7 @@ const createSchedule = () => {
   scheduleForm.is_active = true
   scheduleForm.default_send_time = '09:00'
   scheduleForm.skip_weekends = false
-  scheduleForm.offsets = [{ days: 7, template_type: 'before_due', send_time: '09:00' }]
+  scheduleForm.offsets = [{ days: 7, template_type: 'before_due', send_time: '' }]
   showModal.value = true
 }
 
@@ -514,7 +534,7 @@ const editSchedule = (schedule) => {
   scheduleForm.offsets = schedule.offsets.map(o => ({
     days: Math.abs(o.day_offset),
     template_type: o.template_type,
-    send_time: o.send_time ? o.send_time.substring(0, 5) : '09:00' // Convert HH:MM:SS to HH:MM
+    send_time: o.send_time ? o.send_time.substring(0, 5) : '' // Convert HH:MM:SS to HH:MM, or empty to use default
   }))
   showModal.value = true
 }
@@ -525,7 +545,7 @@ const closeModal = () => {
 }
 
 const addOffset = () => {
-  scheduleForm.offsets.push({ days: 1, template_type: 'before_due', send_time: '09:00' })
+  scheduleForm.offsets.push({ days: 1, template_type: 'before_due', send_time: '' })
 }
 
 const removeOffset = (index) => {
@@ -554,7 +574,7 @@ const saveSchedule = async () => {
         return {
           day_offset: dayOffset,
           template_type: o.template_type,
-          send_time: o.send_time + ':00' // Convert HH:MM to HH:MM:SS
+          send_time: o.send_time ? (o.send_time + ':00') : null // Convert HH:MM to HH:MM:SS, or null to use default
         }
       })
     }

@@ -42,6 +42,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $reminderSchedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -82,6 +83,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $reminderSchedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -124,6 +126,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $reminderSchedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -169,6 +172,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $scheduleTokyo->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -196,6 +200,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $scheduleLA->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -246,6 +251,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -290,6 +296,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -331,6 +338,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -377,6 +385,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -420,6 +429,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -464,6 +474,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -503,6 +514,7 @@ class ReminderTimeCheckTest extends TestCase
             'default_send_time' => '09:00:00',
         ]);
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule1->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -524,6 +536,7 @@ class ReminderTimeCheckTest extends TestCase
             'default_send_time' => '11:00:00',
         ]);
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule2->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -545,6 +558,7 @@ class ReminderTimeCheckTest extends TestCase
             'default_send_time' => '08:00:00',
         ]);
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule3->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -594,6 +608,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -635,6 +650,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -676,6 +692,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
@@ -718,6 +735,7 @@ class ReminderTimeCheckTest extends TestCase
         ]);
 
         ReminderScheduleOffset::factory()->create([
+            'send_time' => null, // Use schedule's default_send_time
             'reminder_schedule_id' => $schedule->id,
             'day_offset' => -7,
             'template_type' => 'before_due',
