@@ -83,13 +83,13 @@ class ReminderScheduleController extends Controller
         }
 
         $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'sometimes|required|string|max:255',
             'description' => 'nullable|string',
             'is_default' => 'boolean',
             'is_active' => 'boolean',
             'default_send_time' => 'nullable|date_format:H:i:s',
             'skip_weekends' => 'boolean',
-            'offsets' => 'required|array|min:1',
+            'offsets' => 'sometimes|required|array|min:1',
             'offsets.*.day_offset' => 'required|integer',
             'offsets.*.template_type' => 'required|string|in:before_due,on_due,overdue',
             'offsets.*.send_time' => 'nullable|date_format:H:i:s',
@@ -100,19 +100,22 @@ class ReminderScheduleController extends Controller
             $request->user()->reminderSchedules()->where('id', '!=', $reminderSchedule->id)->update(['is_default' => false]);
         }
 
-        $reminderSchedule->update([
-            'name' => $request->name,
-            'description' => $request->description,
-            'is_default' => $request->boolean('is_default'),
-            'is_active' => $request->boolean('is_active', true),
-            'default_send_time' => $request->input('default_send_time', '09:00:00'),
-            'skip_weekends' => $request->boolean('skip_weekends', false),
-        ]);
+        $reminderSchedule->update($request->only([
+            'name',
+            'description',
+            'is_default',
+            'is_active',
+            'default_send_time',
+            'skip_weekends',
+        ]));
 
-        // Delete existing offsets and create new ones
-        $reminderSchedule->offsets()->delete();
-        foreach ($request->offsets as $offset) {
-            $reminderSchedule->offsets()->create($offset);
+        // Update offsets if provided
+        if ($request->has('offsets')) {
+            // Delete existing offsets and create new ones
+            $reminderSchedule->offsets()->delete();
+            foreach ($request->offsets as $offset) {
+                $reminderSchedule->offsets()->create($offset);
+            }
         }
 
         return response()->json($reminderSchedule->load('offsets'));
@@ -126,6 +129,13 @@ class ReminderScheduleController extends Controller
         // Check if schedule belongs to user
         if ($reminderSchedule->user_id !== $request->user()->id) {
             return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        // Cannot delete default schedule
+        if ($reminderSchedule->is_default) {
+            return response()->json([
+                'message' => 'Cannot delete the default reminder schedule'
+            ], 400);
         }
         
         $reminderSchedule->delete();
