@@ -42,9 +42,17 @@ class SendReminders extends Command
         foreach ($invoices as $invoice) {
             $processedCount++;
             
-            // Calculate day offset
+            // Get the current date in the USER's timezone (not system timezone)
+            $userTimezone = $invoice->user->timezone ?? 'UTC';
+            $todayInUserTimezone = now($userTimezone)->startOfDay();
+            
+            // Parse the due date in the user's timezone
+            // The due_date is stored as a date (no time), so we parse it as if it's in the user's timezone
+            $dueDateInUserTimezone = \Carbon\Carbon::parse($invoice->due_date->format('Y-m-d'), $userTimezone)->startOfDay();
+            
+            // Calculate day offset based on user's timezone
             // Negative = days before due date, Positive = days overdue
-            $daysUntilDue = now()->startOfDay()->diffInDays($invoice->due_date->startOfDay(), false);
+            $daysUntilDue = $todayInUserTimezone->diffInDays($dueDateInUserTimezone, false);
             $dayOffset = -$daysUntilDue; // Negate so negative = before, positive = after
             
             // Determine template type based on day offset
@@ -74,7 +82,72 @@ class SendReminders extends Command
                 ->first();
 
             if (!$scheduleOffset) {
+                // If no exact offset match, check if we should catch up weekend reminders on Monday
+                if ($schedule->skip_weekends && $todayInUserTimezone->dayOfWeek === 1) { // Monday
+                    // Check if there are offsets for Saturday (-2 days ago) or Sunday (-1 day ago)
+                    $saturdayOffset = $dayOffset - 2; // What the offset would have been on Saturday
+                    $sundayOffset = $dayOffset - 1;   // What the offset would have been on Sunday
+                    
+                    // Check Saturday's offset
+                    $scheduleOffset = $schedule->offsets()
+                        ->where('day_offset', $saturdayOffset)
+                        ->where('template_type', $this->getTemplateType($saturdayOffset))
+                        ->first();
+                    
+                    if ($scheduleOffset) {
+                        // Check if reminder wasn't already sent
+                        $alreadySent = $invoice->remindersSent()
+                            ->where('day_offset', $saturdayOffset)
+                            ->where('is_manual', false)
+                            ->exists();
+                        
+                        if (!$alreadySent) {
+                            // Send the Saturday reminder on Monday
+                            SendReminderEmailJob::dispatch($invoice, $saturdayOffset, $this->getTemplateType($saturdayOffset));
+                            $sentCount++;
+                            $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$saturdayOffset}, type: {$this->getTemplateType($saturdayOffset)})");
+                        }
+                    }
+                    
+                    // Check Sunday's offset
+                    $scheduleOffset = $schedule->offsets()
+                        ->where('day_offset', $sundayOffset)
+                        ->where('template_type', $this->getTemplateType($sundayOffset))
+                        ->first();
+                    
+                    if ($scheduleOffset) {
+                        // Check if reminder wasn't already sent
+                        $alreadySent = $invoice->remindersSent()
+                            ->where('day_offset', $sundayOffset)
+                            ->where('is_manual', false)
+                            ->exists();
+                        
+                        if (!$alreadySent) {
+                            // Send the Sunday reminder on Monday
+                            SendReminderEmailJob::dispatch($invoice, $sundayOffset, $this->getTemplateType($sundayOffset));
+                            $sentCount++;
+                            $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$sundayOffset}, type: {$this->getTemplateType($sundayOffset)})");
+                        }
+                    }
+                }
                 continue;
+            }
+
+            // Handle weekend skipping logic
+            if ($schedule->skip_weekends) {
+                $reminderDate = $dueDateInUserTimezone->copy()->subDays(-$dayOffset); // Calculate when reminder should be sent
+                $dayOfWeek = $reminderDate->dayOfWeek; // 0 = Sunday, 6 = Saturday
+                $todayDayOfWeek = $todayInUserTimezone->dayOfWeek;
+                
+                // If reminder date is on a weekend (Saturday=6 or Sunday=0)
+                if ($dayOfWeek === 0 || $dayOfWeek === 6) {
+                    // Skip - will be handled by Monday catch-up logic above
+                    continue;
+                }
+                // If today is a weekend, skip sending any reminders
+                elseif ($todayDayOfWeek === 0 || $todayDayOfWeek === 6) {
+                    continue;
+                }
             }
 
             // Dispatch job to send reminder

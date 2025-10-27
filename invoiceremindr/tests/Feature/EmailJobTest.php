@@ -427,4 +427,304 @@ class EmailJobTest extends TestCase
         $reminder = InvoiceReminderSent::where('invoice_id', $invoice->id)->where('day_offset', 5)->first();
         $this->assertEquals('Automatic reminder - 5 days overdue', $reminder->reminder_description);
     }
+
+    public function test_multiple_reminders_for_same_invoice_different_offsets()
+    {
+        Mail::fake();
+        
+        $user = User::factory()->create([
+            'smtp_host' => 'smtp.test.com',
+            'smtp_port' => 587,
+            'smtp_username' => 'test@test.com',
+            'smtp_password' => 'password',
+            'smtp_encryption' => 'tls',
+        ]);
+        $client = Client::factory()->create(['user_id' => $user->id]);
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'client_id' => $client->id,
+        ]);
+
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => $user->language,
+            'template_type' => 'before_due',
+            'subject' => 'Payment Reminder',
+            'body' => 'Invoice {{invoice_number}}.',
+        ]);
+
+        // Send reminders at different offsets
+        $job1 = new SendReminderEmailJob($invoice, -14, 'before_due', false);
+        $job1->handle();
+
+        $job2 = new SendReminderEmailJob($invoice, -7, 'before_due', false);
+        $job2->handle();
+
+        $job3 = new SendReminderEmailJob($invoice, -3, 'before_due', false);
+        $job3->handle();
+
+        // All three should be sent and logged
+        $reminders = InvoiceReminderSent::where('invoice_id', $invoice->id)->get();
+        $this->assertCount(3, $reminders);
+        
+        $offsets = $reminders->pluck('day_offset')->toArray();
+        $this->assertContains(-14, $offsets);
+        $this->assertContains(-7, $offsets);
+        $this->assertContains(-3, $offsets);
+    }
+
+    public function test_test_email_does_not_create_database_records()
+    {
+        Mail::fake();
+        
+        $user = User::factory()->create([
+            'smtp_host' => 'smtp.test.com',
+            'smtp_port' => 587,
+            'smtp_username' => 'test@test.com',
+            'smtp_password' => 'password',
+            'smtp_encryption' => 'tls',
+        ]);
+        $client = Client::factory()->create(['user_id' => $user->id]);
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'client_id' => $client->id,
+        ]);
+
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => $user->language,
+            'template_type' => 'before_due',
+            'subject' => 'Test Email',
+            'body' => 'This is a test.',
+        ]);
+
+        // Send test email
+        $job = new SendReminderEmailJob($invoice, -7, 'before_due', false, true);
+        $job->handle();
+
+        // Email should be sent
+        Mail::assertSent(\App\Mail\InvoiceReminder::class);
+
+        // But no database records should be created
+        $this->assertDatabaseCount('invoice_reminders_sent', 0);
+        $this->assertDatabaseCount('audit_logs', 0);
+    }
+
+    public function test_email_template_language_fallback()
+    {
+        Mail::fake();
+        
+        $user = User::factory()->create([
+            'smtp_host' => 'smtp.test.com',
+            'smtp_port' => 587,
+            'smtp_username' => 'test@test.com',
+            'smtp_password' => 'password',
+            'smtp_encryption' => 'tls',
+            'language' => 'en',
+        ]);
+        $client = Client::factory()->create([
+            'user_id' => $user->id,
+            'language' => 'de', // German client
+        ]);
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'client_id' => $client->id,
+        ]);
+
+        // Only create English template (no German template)
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => 'en',
+            'template_type' => 'before_due',
+            'subject' => 'Payment Reminder (EN)',
+            'body' => 'This is English template.',
+        ]);
+
+        // Should fallback to English template
+        $job = new SendReminderEmailJob($invoice, -7, 'before_due', false);
+        $job->handle();
+
+        $reminder = InvoiceReminderSent::where('invoice_id', $invoice->id)->first();
+        $this->assertNotNull($reminder);
+        $this->assertEquals('Payment Reminder (EN)', $reminder->subject);
+    }
+
+    public function test_concurrent_manual_reminders_all_logged()
+    {
+        Mail::fake();
+        
+        $user = User::factory()->create([
+            'smtp_host' => 'smtp.test.com',
+            'smtp_port' => 587,
+            'smtp_username' => 'test@test.com',
+            'smtp_password' => 'password',
+            'smtp_encryption' => 'tls',
+        ]);
+        $client = Client::factory()->create(['user_id' => $user->id]);
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'client_id' => $client->id,
+        ]);
+
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => $user->language,
+            'template_type' => 'overdue',
+            'subject' => 'Payment Overdue',
+            'body' => 'Invoice {{invoice_number}} is overdue.',
+        ]);
+
+        // Send multiple manual reminders at same offset
+        for ($i = 0; $i < 3; $i++) {
+            $job = new SendReminderEmailJob($invoice, 5, 'overdue', true);
+            $job->handle();
+        }
+
+        // All three manual reminders should be logged
+        $reminders = InvoiceReminderSent::where('invoice_id', $invoice->id)
+            ->where('is_manual', true)
+            ->get();
+        $this->assertCount(3, $reminders);
+    }
+
+    public function test_different_template_types_use_correct_templates()
+    {
+        Mail::fake();
+        
+        $user = User::factory()->create([
+            'smtp_host' => 'smtp.test.com',
+            'smtp_port' => 587,
+            'smtp_username' => 'test@test.com',
+            'smtp_password' => 'password',
+            'smtp_encryption' => 'tls',
+        ]);
+        $client = Client::factory()->create(['user_id' => $user->id]);
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'client_id' => $client->id,
+        ]);
+
+        // Create templates for each type
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => $user->language,
+            'template_type' => 'before_due',
+            'subject' => 'BEFORE DUE',
+            'body' => 'Before due template.',
+        ]);
+        
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => $user->language,
+            'template_type' => 'on_due',
+            'subject' => 'ON DUE',
+            'body' => 'On due template.',
+        ]);
+        
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => $user->language,
+            'template_type' => 'overdue',
+            'subject' => 'OVERDUE',
+            'body' => 'Overdue template.',
+        ]);
+
+        // Test each template type
+        $job1 = new SendReminderEmailJob($invoice, -7, 'before_due', false);
+        $job1->handle();
+        
+        $job2 = new SendReminderEmailJob($invoice, 0, 'on_due', false);
+        $job2->handle();
+        
+        $job3 = new SendReminderEmailJob($invoice, 7, 'overdue', false);
+        $job3->handle();
+
+        $reminders = InvoiceReminderSent::where('invoice_id', $invoice->id)->get();
+        $this->assertCount(3, $reminders);
+
+        $beforeDue = $reminders->where('template_type', 'before_due')->first();
+        $this->assertEquals('BEFORE DUE', $beforeDue->subject);
+
+        $onDue = $reminders->where('template_type', 'on_due')->first();
+        $this->assertEquals('ON DUE', $onDue->subject);
+
+        $overdue = $reminders->where('template_type', 'overdue')->first();
+        $this->assertEquals('OVERDUE', $overdue->subject);
+    }
+
+    public function test_smtp_from_address_configuration()
+    {
+        Mail::fake();
+        
+        $user = User::factory()->create([
+            'smtp_host' => 'smtp.test.com',
+            'smtp_port' => 587,
+            'smtp_username' => 'test@test.com',
+            'smtp_password' => 'password',
+            'smtp_encryption' => 'tls',
+            'smtp_from_address' => 'noreply@company.com',
+            'smtp_from_name' => 'Company Name',
+        ]);
+        $client = Client::factory()->create(['user_id' => $user->id]);
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'client_id' => $client->id,
+        ]);
+
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => $user->language,
+            'template_type' => 'before_due',
+            'subject' => 'Payment Reminder',
+            'body' => 'Invoice {{invoice_number}}.',
+        ]);
+
+        $job = new SendReminderEmailJob($invoice, -7, 'before_due', false);
+        $job->handle();
+
+        Mail::assertSent(\App\Mail\InvoiceReminder::class, function ($mail) {
+            return $mail->fromAddress === 'noreply@company.com' 
+                && $mail->fromName === 'Company Name';
+        });
+    }
+
+    public function test_failed_test_email_does_not_create_database_records()
+    {
+        Mail::fake();
+        Mail::shouldReceive('to')->andThrow(new \Exception('SMTP error'));
+        
+        $user = User::factory()->create([
+            'smtp_host' => 'smtp.test.com',
+            'smtp_port' => 587,
+            'smtp_username' => 'test@test.com',
+            'smtp_password' => 'password',
+            'smtp_encryption' => 'tls',
+        ]);
+        $client = Client::factory()->create(['user_id' => $user->id]);
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'client_id' => $client->id,
+        ]);
+
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => $user->language,
+            'template_type' => 'before_due',
+            'subject' => 'Test Email',
+            'body' => 'This is a test.',
+        ]);
+
+        // Send test email that fails
+        $job = new SendReminderEmailJob($invoice, -7, 'before_due', false, true);
+        
+        try {
+            $job->handle();
+        } catch (\Exception $e) {
+            // Expected to fail
+        }
+
+        // No database records should be created even on failure
+        $this->assertDatabaseCount('invoice_reminders_sent', 0);
+        $this->assertDatabaseCount('audit_logs', 0);
+    }
 }
