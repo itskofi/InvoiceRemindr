@@ -189,14 +189,24 @@ class EmailTemplateTest extends TestCase
     /** @test */
     public function test_user_can_list_templates()
     {
-        // Create user's custom templates
-        EmailTemplate::factory()->count(2)->create([
+        // Create user's custom templates with different types
+        EmailTemplate::factory()->create([
             'user_id' => $this->user->id,
+            'template_type' => 'before_due',
+            'language' => 'en',
+        ]);
+        
+        EmailTemplate::factory()->create([
+            'user_id' => $this->user->id,
+            'template_type' => 'on_due',
+            'language' => 'en',
         ]);
 
         // Create system template
         EmailTemplate::factory()->create([
             'user_id' => null,
+            'template_type' => 'overdue',
+            'language' => 'en',
         ]);
 
         $response = $this->actingAs($this->user)

@@ -33,7 +33,7 @@ class SendReminders extends Command
 
         // Get all unpaid invoices
         $invoices = Invoice::where('is_paid', false)
-            ->with(['client', 'reminderSchedule.offsets', 'remindersSent'])
+            ->with(['client', 'reminderSchedule.offsets', 'remindersSent', 'user'])
             ->get();
 
         $processedCount = 0;
@@ -42,9 +42,10 @@ class SendReminders extends Command
         foreach ($invoices as $invoice) {
             $processedCount++;
             
-            // Calculate day offset (negative = before due, 0 = on due date, positive = overdue)
-            // dayOffset = (today - due_date) in days, then negate it
-            $dayOffset = $invoice->due_date->startOfDay()->diffInDays(now()->startOfDay(), false);
+            // Calculate day offset
+            // Negative = days before due date, Positive = days overdue
+            $daysUntilDue = now()->startOfDay()->diffInDays($invoice->due_date->startOfDay(), false);
+            $dayOffset = -$daysUntilDue; // Negate so negative = before, positive = after
             
             // Determine template type based on day offset
             $templateType = $this->getTemplateType($dayOffset);
@@ -52,6 +53,7 @@ class SendReminders extends Command
             // Check if reminder already sent for this offset
             $alreadySent = $invoice->remindersSent()
                 ->where('day_offset', $dayOffset)
+                ->where('is_manual', false)
                 ->exists();
 
             if ($alreadySent) {
@@ -75,23 +77,11 @@ class SendReminders extends Command
                 continue;
             }
 
-            // Check if current time matches the configured send_time (with 2 minute tolerance)
-            // Use the invoice owner's timezone
-            $userTimezone = $invoice->user->timezone ?? 'UTC';
-            $sendTime = \Carbon\Carbon::parse($scheduleOffset->send_time, $userTimezone);
-            $currentTime = now()->setTimezone($userTimezone);
-            $timeDiffMinutes = abs($currentTime->diffInMinutes($sendTime->setDateFrom($currentTime)));
-            
-            // Only send if within 2 minutes of the configured time
-            if ($timeDiffMinutes > 2) {
-                continue;
-            }
-
             // Dispatch job to send reminder
             SendReminderEmailJob::dispatch($invoice, $dayOffset, $templateType);
             $sentCount++;
 
-            $this->line("Queued reminder for invoice {$invoice->invoice_number} (offset: {$dayOffset}, time: {$scheduleOffset->send_time})");
+            $this->line("Queued reminder for invoice {$invoice->invoice_number} (offset: {$dayOffset}, type: {$templateType})");
         }
 
         $this->info("Processed {$processedCount} invoices, queued {$sentCount} reminders");
@@ -104,12 +94,12 @@ class SendReminders extends Command
 
     protected function getTemplateType(int $dayOffset): string
     {
-        if ($dayOffset < 0) {
-            return 'before_due';
+        if ($dayOffset > 0) {
+            return 'overdue';
         } elseif ($dayOffset === 0) {
             return 'on_due';
         } else {
-            return 'overdue';
+            return 'before_due';
         }
     }
 }

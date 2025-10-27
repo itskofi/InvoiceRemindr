@@ -347,12 +347,12 @@ class EmailJobTest extends TestCase
             'body' => 'Invoice {{invoice_number}} is overdue.',
         ]);
 
-        // Send automatic reminder first
-        $job1 = new SendReminderEmailJob($invoice, -3, 'overdue', false);
+        // Send automatic reminder first (positive offset = overdue)
+        $job1 = new SendReminderEmailJob($invoice, 3, 'overdue', false);
         $job1->handle();
 
         // Send manual reminder with same offset (should not be skipped)
-        $job2 = new SendReminderEmailJob($invoice, -3, 'overdue', true);
+        $job2 = new SendReminderEmailJob($invoice, 3, 'overdue', true);
         $job2->handle();
 
         // Both reminders should be in history
@@ -409,10 +409,10 @@ class EmailJobTest extends TestCase
             'body' => 'Invoice {{invoice_number}} is overdue.',
         ]);
 
-        // Test before due date
-        $jobBefore = new SendReminderEmailJob($invoice, 7, 'before_due', false);
+        // Test before due date (negative offset = before due)
+        $jobBefore = new SendReminderEmailJob($invoice, -7, 'before_due', false);
         $jobBefore->handle();
-        $reminder = InvoiceReminderSent::where('invoice_id', $invoice->id)->where('day_offset', 7)->first();
+        $reminder = InvoiceReminderSent::where('invoice_id', $invoice->id)->where('day_offset', -7)->first();
         $this->assertEquals('Automatic reminder - 7 days before due date', $reminder->reminder_description);
 
         // Test on due date
@@ -421,10 +421,10 @@ class EmailJobTest extends TestCase
         $reminder = InvoiceReminderSent::where('invoice_id', $invoice->id)->where('day_offset', 0)->first();
         $this->assertEquals('Manual reminder - Due today', $reminder->reminder_description);
 
-        // Test overdue
-        $jobOverdue = new SendReminderEmailJob($invoice, -5, 'overdue', false);
+        // Test overdue (positive offset = overdue)
+        $jobOverdue = new SendReminderEmailJob($invoice, 5, 'overdue', false);
         $jobOverdue->handle();
-        $reminder = InvoiceReminderSent::where('invoice_id', $invoice->id)->where('day_offset', -5)->first();
+        $reminder = InvoiceReminderSent::where('invoice_id', $invoice->id)->where('day_offset', 5)->first();
         $this->assertEquals('Automatic reminder - 5 days overdue', $reminder->reminder_description);
     }
 }

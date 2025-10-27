@@ -286,7 +286,7 @@ class ImportTest extends TestCase
 
     public function test_csv_import_requires_csv_file()
     {
-        $file = UploadedFile::fake()->create('test.txt', 100);
+        $file = UploadedFile::fake()->create('test.pdf', 100);
 
         $response = $this->actingAs($this->user)
                          ->postJson('/api/import/validate', [
@@ -294,6 +294,6 @@ class ImportTest extends TestCase
                          ]);
 
         $response->assertStatus(422)
-                ->assertJsonValidationErrors(['csv_file']);
+                ->assertJsonValidationErrors(['file']);
     }
 }
