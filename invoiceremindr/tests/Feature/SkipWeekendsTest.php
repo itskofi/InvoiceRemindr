@@ -39,6 +39,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => true,
         ]);
 
@@ -80,6 +81,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => true,
         ]);
 
@@ -125,6 +127,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => true,
         ]);
 
@@ -166,6 +169,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => true,
         ]);
 
@@ -209,6 +213,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => false, // Do NOT skip weekends
         ]);
 
@@ -253,6 +258,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => true,
         ]);
 
@@ -295,6 +301,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => true,
         ]);
 
@@ -340,6 +347,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => true,
         ]);
 
@@ -382,6 +390,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => true,
         ]);
 
@@ -423,6 +432,7 @@ class SkipWeekendsTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
             'skip_weekends' => true,
         ]);
 

@@ -42,9 +42,10 @@ class SendReminders extends Command
         foreach ($invoices as $invoice) {
             $processedCount++;
             
-            // Get the current date in the USER's timezone (not system timezone)
+            // Get the current date and time in the USER's timezone (not system timezone)
             $userTimezone = $invoice->user->timezone ?? 'UTC';
-            $todayInUserTimezone = now($userTimezone)->startOfDay();
+            $nowInUserTimezone = now($userTimezone);
+            $todayInUserTimezone = $nowInUserTimezone->copy()->startOfDay();
             
             // Parse the due date in the user's timezone
             // The due_date is stored as a date (no time), so we parse it as if it's in the user's timezone
@@ -72,6 +73,15 @@ class SendReminders extends Command
             $schedule = $invoice->reminderSchedule ?? $invoice->user->reminderSchedules()->where('is_default', true)->first();
             
             if (!$schedule) {
+                continue;
+            }
+
+            // Check if current time has passed the default send time in user's timezone
+            $defaultSendTime = $schedule->default_send_time ?? '09:00:00';
+            $sendTimeToday = \Carbon\Carbon::parse($todayInUserTimezone->format('Y-m-d') . ' ' . $defaultSendTime, $userTimezone);
+            
+            if ($nowInUserTimezone->lt($sendTimeToday)) {
+                // Current time in user's timezone is before the send time, skip this invoice
                 continue;
             }
 

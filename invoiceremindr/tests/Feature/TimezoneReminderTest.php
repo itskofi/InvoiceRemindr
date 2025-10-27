@@ -41,6 +41,8 @@ class TimezoneReminderTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
+            'default_send_time' => '00:00:00', // Send at midnight to always pass time check
         ]);
 
         ReminderScheduleOffset::factory()->create([
@@ -101,6 +103,7 @@ class TimezoneReminderTest extends TestCase
             $schedule = ReminderSchedule::factory()->create([
                 'user_id' => $user->id,
                 'is_default' => true,
+            'default_send_time' => '00:00:00',
             ]);
 
             ReminderScheduleOffset::factory()->create([
@@ -172,6 +175,7 @@ class TimezoneReminderTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
         ]);
 
         ReminderScheduleOffset::factory()->create([
@@ -212,6 +216,7 @@ class TimezoneReminderTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
         ]);
 
         ReminderScheduleOffset::factory()->create([
@@ -255,6 +260,7 @@ class TimezoneReminderTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
         ]);
 
         ReminderScheduleOffset::factory()->create([
@@ -299,6 +305,7 @@ class TimezoneReminderTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
         ]);
 
         ReminderScheduleOffset::factory()->create([
@@ -342,6 +349,7 @@ class TimezoneReminderTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
         ]);
 
         ReminderScheduleOffset::factory()->create([
@@ -393,6 +401,7 @@ class TimezoneReminderTest extends TestCase
             $schedule = ReminderSchedule::factory()->create([
                 'user_id' => $user->id,
                 'is_default' => true,
+            'default_send_time' => '00:00:00',
             ]);
 
             ReminderScheduleOffset::factory()->create([
@@ -454,6 +463,7 @@ class TimezoneReminderTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
         ]);
 
         ReminderScheduleOffset::factory()->create([
@@ -498,6 +508,7 @@ class TimezoneReminderTest extends TestCase
         $reminderSchedule = ReminderSchedule::factory()->create([
             'user_id' => $user->id,
             'is_default' => true,
+            'default_send_time' => '00:00:00',
         ]);
 
         ReminderScheduleOffset::factory()->create([
