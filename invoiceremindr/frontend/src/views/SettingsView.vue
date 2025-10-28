@@ -237,10 +237,10 @@
               </form>
             </Card>
 
-            <!-- Email Deliverability Card -->
+            <!-- TODO: Email Deliverability Card - Muss später noch eingebunden werden -->
+            <!--
             <Card title="Email Deliverability" class="mt-6 animate-fade-in-up animation-delay-100">
               <div class="space-y-6">
-                <!-- Deliverability Info -->
                 <div class="bg-gradient-to-r from-info-50 to-primary-50 dark:from-info-900/20 dark:to-primary-900/20 border border-info-200 dark:border-info-800 rounded-xl p-4">
                   <div class="flex items-start">
                     <div class="flex-shrink-0">
@@ -257,7 +257,6 @@
                   </div>
                 </div>
 
-                <!-- Deliverability Status Indicators -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div class="p-4 bg-white dark:bg-dark-700 border border-neutral-200 dark:border-dark-600 rounded-lg">
                     <div class="flex items-center justify-between mb-2">
@@ -288,7 +287,6 @@
                   </div>
                 </div>
 
-                <!-- SMTP Provider Helper Links -->
                 <div>
                   <h4 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50 mb-3">Quick Setup Guides</h4>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -364,6 +362,7 @@
                 </div>
               </div>
             </Card>
+            -->
           </div>
 
           <!-- Preferences Tab -->
@@ -574,11 +573,14 @@ const preferencesForm = ref({
   reply_to_email: ''
 })
 
+// TODO: Muss später noch eingebunden werden
+/*
 const deliverabilityStatus = ref({
   spf: false,
   dkim: false,
   dmarc: false
 })
+*/
 
 // Methods
 const loadSettings = async () => {
