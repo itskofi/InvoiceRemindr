@@ -205,10 +205,10 @@
           </div>
           
           <!-- Spacer -->
-          <div class="hidden lg:block lg:col-span-2"></div>
+          <div class="hidden lg:block"></div>
           
           <!-- Action Buttons -->
-          <div class="lg:col-span-1 flex items-end gap-3">
+          <div class="lg:col-span-2 flex items-end gap-3">
             <Button @click="applyFilters" variant="primary" class="flex-1">
               <template #icon>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -219,7 +219,7 @@
             </Button>
             <button
               @click="clearFilters"
-              class="group px-4 py-2.5 rounded-lg border-2 border-neutral-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-neutral-700 dark:text-neutral-300 hover:border-danger-400 dark:hover:border-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20 hover:text-danger-600 dark:hover:text-danger-400 transition-all duration-200 flex items-center gap-2 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-danger-500 focus:ring-offset-2 dark:focus:ring-offset-dark-800"
+              class="group px-4 py-2.5 rounded-lg border-2 border-neutral-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-neutral-700 dark:text-neutral-300 hover:border-danger-400 dark:hover:border-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20 hover:text-danger-600 dark:hover:text-danger-400 transition-all duration-200 flex items-center gap-2 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-danger-500 focus:ring-offset-2 dark:focus:ring-offset-dark-800 whitespace-nowrap"
               title="Clear all filters"
             >
               <svg class="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
