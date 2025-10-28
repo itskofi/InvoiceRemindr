@@ -25,6 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/overdue-invoices', [\App\Http\Controllers\Api\DashboardController::class, 'overdueInvoices']);
         Route::get('/upcoming-reminders', [\App\Http\Controllers\Api\DashboardController::class, 'upcomingReminders']);
         Route::get('/reminder-effectiveness', [\App\Http\Controllers\Api\DashboardController::class, 'reminderEffectiveness']);
+        Route::get('/revenue-trends', [\App\Http\Controllers\Api\DashboardController::class, 'revenueTrends']);
     });
 
     // Clients routes

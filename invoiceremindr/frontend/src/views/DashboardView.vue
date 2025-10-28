@@ -301,8 +301,17 @@
         </template>
         <div class="h-96 w-full">
           <LineChart v-if="revenueChartData" :data="revenueChartData" :key="chartKey" />
-          <div v-else class="flex items-center justify-center h-full">
+          <div v-else-if="loading" class="flex items-center justify-center h-full">
             <Spinner size="md" />
+          </div>
+          <div v-else class="flex flex-col items-center justify-center h-full text-center px-4">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-neutral-100 dark:bg-dark-700 rounded-2xl mb-4">
+              <svg class="w-8 h-8 text-neutral-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-neutral-500 dark:text-neutral-400">No revenue data yet</p>
+            <p class="text-xs text-neutral-400 dark:text-neutral-500 mt-1">Create invoices to see revenue trends</p>
           </div>
         </div>
       </Card>
@@ -465,8 +474,9 @@ const revenueDataViews = [
   { label: 'Collected', value: 'collected' }
 ]
 
-// Watch for period/view changes and force chart update
-watch([selectedRevenuePeriod, revenueDataView], () => {
+// Watch for period/view changes and reload revenue trends
+watch([selectedRevenuePeriod, revenueDataView], async ([newPeriod]) => {
+  await dashboardStore.fetchRevenueTrends(newPeriod)
   chartKey.value++
 })
 
@@ -515,21 +525,18 @@ const statusChartData = computed(() => {
 
 // Chart Data - Revenue Trends (Line)
 const revenueChartData = computed(() => {
-  const months = []
-  const invoiced = []
-  const collected = []
-  const now = new Date()
-  const numMonths = selectedRevenuePeriod.value
+  const trends = dashboardStore.revenueTrends
   
-  for (let i = numMonths - 1; i >= 0; i--) {
-    const date = new Date(now.getFullYear(), now.getMonth() - i, 1)
-    const monthName = date.toLocaleDateString('en-US', { month: 'short', year: numMonths > 6 ? '2-digit' : undefined })
-    months.push(monthName)
-    
-    // Mock data - TODO: Replace with actual API data
-    invoiced.push(Math.random() * 15000 + 5000)
-    collected.push(Math.random() * 12000 + 4000)
+  if (!trends || trends.length === 0) {
+    return null
   }
+  
+  const months = trends.map(t => {
+    // Use month_name or month_year based on period
+    return selectedRevenuePeriod.value > 6 ? t.month_year : t.month_name
+  })
+  const invoiced = trends.map(t => t.invoiced)
+  const collected = trends.map(t => t.collected)
   
   const datasets = []
   

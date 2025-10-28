@@ -29,6 +29,8 @@ export const useDashboardStore = defineStore('dashboard', {
         overdue: 0,
       }
     },
+    revenueTrends: [],
+    revenueCurrency: 'EUR',
     loading: false,
     error: null,
   }),
@@ -39,12 +41,13 @@ export const useDashboardStore = defineStore('dashboard', {
       this.error = null
       try {
         // Fetch all dashboard data in parallel
-        const [statsResponse, activityResponse, overdueResponse, remindersResponse, effectivenessResponse] = await Promise.all([
+        const [statsResponse, activityResponse, overdueResponse, remindersResponse, effectivenessResponse, trendsResponse] = await Promise.all([
           dashboardService.fetchStats(),
           dashboardService.fetchRecentActivity(),
           dashboardService.fetchOverdueInvoices(),
           dashboardService.fetchUpcomingReminders(),
-          dashboardService.fetchReminderEffectiveness()
+          dashboardService.fetchReminderEffectiveness(),
+          dashboardService.fetchRevenueTrends(6)
         ])
         
         // Update stats - map from backend field names
@@ -83,12 +86,17 @@ export const useDashboardStore = defineStore('dashboard', {
           }
         }
         
+        // Update revenue trends
+        this.revenueTrends = trendsResponse.data.data || []
+        this.revenueCurrency = trendsResponse.data.currency || 'EUR'
+        
         return {
           stats: this.stats,
           recentActivity: this.recentActivity,
           overdueInvoices: this.overdueInvoices,
           upcomingReminders: this.upcomingReminders,
-          reminderEffectiveness: this.reminderEffectiveness
+          reminderEffectiveness: this.reminderEffectiveness,
+          revenueTrends: this.revenueTrends
         }
       } catch (error) {
         this.error = error.message || 'Failed to fetch dashboard data'
@@ -197,6 +205,22 @@ export const useDashboardStore = defineStore('dashboard', {
       }
     },
 
+    async fetchRevenueTrends(months = 6) {
+      this.loading = true
+      this.error = null
+      try {
+        const response = await dashboardService.fetchRevenueTrends(months)
+        this.revenueTrends = response.data.data || []
+        this.revenueCurrency = response.data.currency || 'EUR'
+        return this.revenueTrends
+      } catch (error) {
+        this.error = error.message || 'Failed to fetch revenue trends'
+        throw error
+      } finally {
+        this.loading = false
+      }
+    },
+
     clearDashboard() {
       this.stats = {
         total_open: 0,
@@ -224,6 +248,8 @@ export const useDashboardStore = defineStore('dashboard', {
           overdue: 0,
         }
       }
+      this.revenueTrends = []
+      this.revenueCurrency = 'EUR'
       this.error = null
     }
   }

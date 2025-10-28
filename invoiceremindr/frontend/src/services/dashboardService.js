@@ -24,6 +24,11 @@ const dashboardService = {
   async fetchReminderEffectiveness() {
     const response = await api.get('/dashboard/reminder-effectiveness')
     return response
+  },
+
+  async fetchRevenueTrends(months = 6) {
+    const response = await api.get(`/dashboard/revenue-trends?months=${months}`)
+    return response
   }
 }
 

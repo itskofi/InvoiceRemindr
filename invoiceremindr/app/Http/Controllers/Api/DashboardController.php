@@ -360,6 +360,52 @@ class DashboardController extends Controller
     }
     
     /**
+     * Get revenue trends
+     */
+    public function revenueTrends(Request $request)
+    {
+        $user = $request->user();
+        $months = $request->get('months', 6); // Default to 6 months
+        
+        // Validate months parameter
+        if (!in_array($months, [3, 6, 12])) {
+            $months = 6;
+        }
+        
+        $trends = [];
+        $now = now();
+        
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $monthStart = $now->copy()->subMonths($i)->startOfMonth();
+            $monthEnd = $now->copy()->subMonths($i)->endOfMonth();
+            
+            // Get invoiced amount (all invoices created in this month)
+            $invoiced = Invoice::where('user_id', $user->id)
+                ->whereBetween('invoice_date', [$monthStart, $monthEnd])
+                ->sum('amount');
+            
+            // Get collected amount (invoices paid in this month)
+            $collected = Invoice::where('user_id', $user->id)
+                ->where('is_paid', true)
+                ->whereBetween('paid_at', [$monthStart, $monthEnd])
+                ->sum('amount');
+            
+            $trends[] = [
+                'month' => $monthStart->format('Y-m'),
+                'month_name' => $monthStart->format('M'),
+                'month_year' => $monthStart->format('M Y'),
+                'invoiced' => round((float)$invoiced, 2),
+                'collected' => round((float)$collected, 2),
+            ];
+        }
+        
+        return response()->json([
+            'data' => $trends,
+            'currency' => $user->default_currency ?? 'EUR',
+        ]);
+    }
+    
+    /**
      * Get human-readable activity description
      */
     private function getActivityDescription($log)
