@@ -102,7 +102,7 @@
               v-model="filters.search"
               type="text"
               label="Search"
-              placeholder="Invoice number or client"
+              placeholder="Search by invoice number or client name..."
             >
               <template #icon>
                 <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -847,13 +847,13 @@ const deleteInvoice = async (id) => {
 
 const previousPage = () => {
   if (invoiceStore.pagination.current_page > 1) {
-    invoiceStore.fetchInvoices({ page: invoiceStore.pagination.current_page - 1 })
+    invoiceStore.fetchInvoices(invoiceStore.pagination.current_page - 1, filters.value)
   }
 }
 
 const nextPage = () => {
   if (invoiceStore.pagination.current_page < invoiceStore.pagination.last_page) {
-    invoiceStore.fetchInvoices({ page: invoiceStore.pagination.current_page + 1 })
+    invoiceStore.fetchInvoices(invoiceStore.pagination.current_page + 1, filters.value)
   }
 }
 

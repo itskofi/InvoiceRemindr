@@ -40,6 +40,26 @@ class InvoiceController extends Controller
             });
         }
 
+        if ($request->has('client_id')) {
+            $query->where('client_id', $request->get('client_id'));
+        }
+
+        if ($request->has('due_from')) {
+            $query->where('due_date', '>=', $request->get('due_from'));
+        }
+
+        if ($request->has('due_to')) {
+            $query->where('due_date', '<=', $request->get('due_to'));
+        }
+
+        if ($request->has('amount_min')) {
+            $query->where('amount', '>=', $request->get('amount_min'));
+        }
+
+        if ($request->has('amount_max')) {
+            $query->where('amount', '<=', $request->get('amount_max'));
+        }
+
         $invoices = $query->orderBy('due_date', 'desc')->paginate(15);
         return response()->json($invoices);
     }

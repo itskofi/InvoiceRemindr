@@ -6,6 +6,11 @@ const invoiceService = {
     if (filters.is_paid !== undefined && filters.is_paid !== null) query += `&is_paid=${filters.is_paid}`
     if (filters.overdue !== undefined && filters.overdue !== false) query += `&overdue=${filters.overdue}`
     if (filters.search !== undefined && filters.search !== '') query += `&search=${encodeURIComponent(filters.search)}`
+    if (filters.client_id !== undefined && filters.client_id !== null) query += `&client_id=${filters.client_id}`
+    if (filters.due_from !== undefined && filters.due_from !== null && filters.due_from !== '') query += `&due_from=${filters.due_from}`
+    if (filters.due_to !== undefined && filters.due_to !== null && filters.due_to !== '') query += `&due_to=${filters.due_to}`
+    if (filters.amount_min !== undefined && filters.amount_min !== null && filters.amount_min !== '') query += `&amount_min=${filters.amount_min}`
+    if (filters.amount_max !== undefined && filters.amount_max !== null && filters.amount_max !== '') query += `&amount_max=${filters.amount_max}`
     
     const response = await api.get(`/invoices?${query}`)
     return response
