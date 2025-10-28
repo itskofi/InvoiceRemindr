@@ -380,8 +380,9 @@ class DashboardController extends Controller
             $monthEnd = $now->copy()->subMonths($i)->endOfMonth();
             
             // Get invoiced amount (all invoices created in this month)
+            // Use toDateString() for date comparison since invoice_date is a DATE field
             $invoiced = Invoice::where('user_id', $user->id)
-                ->whereBetween('invoice_date', [$monthStart, $monthEnd])
+                ->whereBetween('invoice_date', [$monthStart->toDateString(), $monthEnd->toDateString()])
                 ->sum('amount');
             
             // Get collected amount (invoices paid in this month)
