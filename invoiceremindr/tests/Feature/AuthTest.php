@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RegistrationConfirmation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -185,5 +187,70 @@ class AuthTest extends TestCase
 
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['language']);
+    }
+
+    public function test_registration_sends_confirmation_email()
+    {
+        Mail::fake();
+
+        $userData = [
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'timezone' => 'Europe/Berlin',
+            'language' => 'en',
+        ];
+
+        $response = $this->postJson('/api/auth/register', $userData);
+
+        $response->assertStatus(201);
+
+        // Assert that the registration confirmation email was queued
+        Mail::assertQueued(RegistrationConfirmation::class, function ($mail) use ($userData) {
+            return $mail->hasTo($userData['email']) &&
+                   $mail->user->email === $userData['email'] &&
+                   $mail->user->name === $userData['name'];
+        });
+    }
+
+    public function test_registration_confirmation_email_contains_correct_data()
+    {
+        Mail::fake();
+
+        $userData = [
+            'name' => 'Jane Smith',
+            'email' => 'jane.smith@example.com',
+            'password' => 'securePassword456',
+            'password_confirmation' => 'securePassword456',
+            'timezone' => 'America/New_York',
+            'language' => 'en',
+        ];
+
+        $this->postJson('/api/auth/register', $userData);
+
+        Mail::assertQueued(RegistrationConfirmation::class, function ($mail) use ($userData) {
+            // Verify the mail was sent to the correct recipient
+            if (!$mail->hasTo($userData['email'])) {
+                return false;
+            }
+
+            // Verify the user data is correct
+            if ($mail->user->name !== $userData['name']) {
+                return false;
+            }
+
+            if ($mail->user->email !== $userData['email']) {
+                return false;
+            }
+
+            // Verify the mail subject
+            $envelope = $mail->envelope();
+            if ($envelope->subject !== 'Welcome to InvoiceRemindr - Registration Successful') {
+                return false;
+            }
+
+            return true;
+        });
     }
 }

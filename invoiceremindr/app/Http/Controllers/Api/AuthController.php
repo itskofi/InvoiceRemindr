@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\RegistrationConfirmation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -29,6 +31,9 @@ class AuthController extends Controller
             'timezone' => $request->timezone,
             'language' => $request->language,
         ]);
+
+        // Send registration confirmation email
+        Mail::to($user->email)->send(new RegistrationConfirmation($user));
 
         $token = $user->createToken('auth-token')->plainTextToken;
 
