@@ -92,9 +92,9 @@
       </Card>
     </div>
 
-    <!-- Filters - Sticky on Scroll -->
-    <div class="sticky top-0 z-10 bg-neutral-50 dark:bg-dark-900 pt-4 -mt-4">
-      <Card class="mb-6 animate-fade-in-down shadow-lg">
+    <!-- Filters -->
+    <div class="mb-6">
+      <Card class="animate-fade-in-down shadow-lg">
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-6">
           <!-- Search -->
           <div class="lg:col-span-2">
@@ -144,23 +144,37 @@
           <!-- Due Date From -->
           <div>
             <label for="due_from" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Due From</label>
-            <input
-              id="due_from"
-              v-model="filters.due_from"
-              type="date"
-              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-            />
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <input
+                id="due_from"
+                v-model="filters.due_from"
+                type="date"
+                class="block w-full pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all dark:[color-scheme:dark]"
+              />
+            </div>
           </div>
           
           <!-- Due Date To -->
           <div>
             <label for="due_to" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Due To</label>
-            <input
-              id="due_to"
-              v-model="filters.due_to"
-              type="date"
-              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-            />
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <input
+                id="due_to"
+                v-model="filters.due_to"
+                type="date"
+                class="block w-full pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all dark:[color-scheme:dark]"
+              />
+            </div>
           </div>
         </div>
         
