@@ -357,10 +357,26 @@ const handleSubmit = async () => {
 onMounted(async () => {
   const invoiceId = route.params.id
   
-  // Load clients
+  // Load all clients for the dropdown (without pagination limits)
   try {
-    await clientStore.fetchClients(1, null)
-    clients.value = clientStore.clients
+    // Load clients - we'll load multiple pages to get all clients
+    let allClients = []
+    let currentPage = 1
+    let hasMorePages = true
+    
+    while (hasMorePages) {
+      await clientStore.fetchClients(currentPage, null)
+      allClients = [...allClients, ...clientStore.clients]
+      
+      // Check if there are more pages
+      if (clientStore.pagination.current_page < clientStore.pagination.last_page) {
+        currentPage++
+      } else {
+        hasMorePages = false
+      }
+    }
+    
+    clients.value = allClients
   } catch (error) {
     console.error('Failed to load clients:', error)
   }
@@ -378,6 +394,17 @@ onMounted(async () => {
     
     try {
       const invoice = await invoiceStore.fetchInvoice(invoiceId)
+      
+      // If the invoice's client is not in the loaded clients list, fetch it separately
+      if (invoice.client_id && !clients.value.find(c => c.id === invoice.client_id)) {
+        try {
+          const client = await clientStore.fetchClient(invoice.client_id)
+          clients.value.push(client)
+        } catch (error) {
+          console.error('Failed to load invoice client:', error)
+        }
+      }
+      
       form.value = {
         client_id: invoice.client_id,
         invoice_number: invoice.invoice_number,
