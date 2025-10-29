@@ -63,7 +63,9 @@ class EmailVerificationController extends Controller
             return redirect($frontendUrl . '/verify-email?status=already-verified');
         }
 
+        // Mark email as verified and fire the Verified event
         if ($user->markEmailAsVerified()) {
+            // Fire the Verified event to trigger welcome email
             event(new Verified($user));
         }
 

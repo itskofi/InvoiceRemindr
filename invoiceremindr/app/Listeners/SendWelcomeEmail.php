@@ -26,6 +26,7 @@ class SendWelcomeEmail implements ShouldQueue
     public function handle(Verified $event): void
     {
         // Send welcome email after successful email verification
+        // Only send once - Laravel's event system should only fire this once per verification
         Mail::to($event->user->email)->send(new RegistrationConfirmation($event->user));
     }
 }

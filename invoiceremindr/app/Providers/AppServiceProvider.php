@@ -22,10 +22,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Send welcome email after email verification
-        Event::listen(
-            Verified::class,
-            SendWelcomeEmail::class,
-        );
+        //
     }
 }
