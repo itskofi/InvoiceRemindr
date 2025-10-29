@@ -313,9 +313,17 @@ const handleRegister = async () => {
   error.value = ''
   
   try {
-    await authStore.register(form.value)
-    notificationStore.success('Registration successful! A confirmation email has been sent to your email address. Please check your inbox.')
-    router.push('/dashboard')
+    const response = await authStore.register(form.value)
+    notificationStore.success('Registration successful! Please check your email to verify your account before logging in.')
+    
+    // Redirect to a verification pending page or login
+    router.push({
+      name: 'login',
+      query: { 
+        email: form.value.email,
+        verified: 'pending'
+      }
+    })
   } catch (err) {
     error.value = err.response?.data?.message || 'Registration failed. Please try again.'
   }

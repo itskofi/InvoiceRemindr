@@ -22,10 +22,8 @@ class CustomVerifyEmail extends VerifyEmailBase implements ShouldQueue
      */
     protected function verificationUrl($notifiable)
     {
-        $frontendUrl = config('app.frontend_url', 'http://localhost:5173');
-        
-        // Create a temporary signed URL for API verification
-        $apiUrl = URL::temporarySignedRoute(
+        // Create a temporary signed URL for API verification that redirects to frontend
+        return URL::temporarySignedRoute(
             'verification.verify',
             Carbon::now()->addMinutes(60),
             [
@@ -33,18 +31,6 @@ class CustomVerifyEmail extends VerifyEmailBase implements ShouldQueue
                 'hash' => sha1($notifiable->getEmailForVerification()),
             ]
         );
-
-        // Parse the API URL to get query parameters
-        $parsedUrl = parse_url($apiUrl);
-        parse_str($parsedUrl['query'] ?? '', $queryParams);
-
-        // Build frontend verification URL with API parameters
-        return $frontendUrl . '/verify-email?' . http_build_query([
-            'id' => $notifiable->getKey(),
-            'hash' => sha1($notifiable->getEmailForVerification()),
-            'expires' => $queryParams['expires'] ?? '',
-            'signature' => $queryParams['signature'] ?? '',
-        ]);
     }
 
     /**

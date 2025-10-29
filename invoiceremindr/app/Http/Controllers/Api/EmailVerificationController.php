@@ -42,29 +42,32 @@ class EmailVerificationController extends Controller
         $request->validate([
             'id' => 'required|integer',
             'hash' => 'required|string',
+            'expires' => 'required',
+            'signature' => 'required|string',
         ]);
+
+        $frontendUrl = config('app.frontend_url', 'http://localhost:5173');
+
+        // Verify the signature is valid
+        if (!$request->hasValidSignature()) {
+            return redirect($frontendUrl . '/verify-email?status=invalid');
+        }
 
         $user = User::findOrFail($request->id);
 
         if (!hash_equals((string) $request->hash, sha1($user->getEmailForVerification()))) {
-            return response()->json([
-                'message' => 'Invalid verification link.',
-            ], 403);
+            return redirect($frontendUrl . '/verify-email?status=invalid&email=' . urlencode($user->email));
         }
 
         if ($user->hasVerifiedEmail()) {
-            return response()->json([
-                'message' => 'Email already verified.',
-            ], 400);
+            return redirect($frontendUrl . '/verify-email?status=already-verified');
         }
 
         if ($user->markEmailAsVerified()) {
             event(new Verified($user));
         }
 
-        return response()->json([
-            'message' => 'Email verified successfully!',
-        ]);
+        return redirect($frontendUrl . '/verify-email?status=success');
     }
 
     /**

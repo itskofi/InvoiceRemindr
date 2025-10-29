@@ -100,6 +100,28 @@
           </p>
         </div>
 
+        <!-- Email Verification Pending Notice -->
+        <div v-if="showVerificationNotice" class="mb-6">
+          <Card padding="normal" class="bg-info-50 dark:bg-info-900/20 border-info-200 dark:border-info-800">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-info-600 dark:text-info-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-semibold text-info-800 dark:text-info-300">
+                  Please verify your email address
+                </h3>
+                <p class="mt-1 text-sm text-info-700 dark:text-info-400">
+                  We've sent a verification email to <strong>{{ route.query.email }}</strong>. 
+                  Please click the link in the email to verify your account before logging in.
+                </p>
+              </div>
+            </div>
+          </Card>
+        </div>
+
         <!-- Login Form -->
         <Card :shadow="'soft-lg'" :padding="'lg'" class="backdrop-blur-sm border border-neutral-200 dark:border-neutral-800">
           <form class="space-y-5" @submit.prevent="handleLogin">
@@ -250,8 +272,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
@@ -259,6 +281,7 @@ import Card from '@/components/ui/Card.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 
 const form = ref({
@@ -272,6 +295,18 @@ const errors = ref({
 })
 
 const error = ref('')
+
+// Show verification notice if user was redirected from registration
+const showVerificationNotice = computed(() => {
+  return route.query.verified === 'pending' && route.query.email
+})
+
+// Pre-fill email if available from query
+onMounted(() => {
+  if (route.query.email) {
+    form.value.email = route.query.email
+  }
+})
 
 const features = [
   'Automated payment reminders',

@@ -23,6 +23,11 @@ const router = createRouter({
       meta: { requiresGuest: true }
     },
     {
+      path: '/verify-email',
+      name: 'verify-email',
+      component: () => import('../views/EmailVerificationView.vue')
+    },
+    {
       path: '/dashboard',
       name: 'dashboard',
       component: () => import('../views/DashboardView.vue'),

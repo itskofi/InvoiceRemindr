@@ -37,7 +37,7 @@ export const useAuthStore = defineStore('auth', {
       this.error = null
       try {
         const response = await authService.register(userData)
-        this.setAuth(response.data.user, response.data.token)
+        // Don't auto-login after registration - user must verify email first
         return response.data
       } catch (error) {
         this.error = error.message || 'Registration failed'

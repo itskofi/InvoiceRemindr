@@ -53,6 +53,16 @@ const authService = {
 
   isAuthenticated() {
     return !!this.getToken()
+  },
+
+  async resendVerificationEmail(email) {
+    const response = await api.post('/email/verification-notification', { email })
+    return response
+  },
+
+  async getVerificationStatus() {
+    const response = await api.get('/email/verification-status')
+    return response
   }
 }
 

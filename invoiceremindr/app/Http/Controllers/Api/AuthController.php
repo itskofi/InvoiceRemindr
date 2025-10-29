@@ -36,7 +36,7 @@ class AuthController extends Controller
         $user->sendEmailVerificationNotification();
 
         return response()->json([
-            'message' => 'Registration successful! Please check your email to verify your account.',
+            'message' => 'Registration successful! Please check your email to verify your account before logging in.',
             'email' => $user->email,
         ], 201);
     }
@@ -60,7 +60,7 @@ class AuthController extends Controller
         if (!$user->hasVerifiedEmail()) {
             Auth::logout();
             throw ValidationException::withMessages([
-                'email' => ['Please verify your email address before logging in.'],
+                'email' => ['Please verify your email address before logging in. Check your inbox for the verification email.'],
             ]);
         }
 
