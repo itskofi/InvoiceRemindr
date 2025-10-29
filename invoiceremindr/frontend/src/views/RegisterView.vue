@@ -280,6 +280,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notifications'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import Card from '@/components/ui/Card.vue'
@@ -287,6 +288,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const notificationStore = useNotificationStore()
 
 const form = ref({
   name: '',
@@ -312,6 +314,7 @@ const handleRegister = async () => {
   
   try {
     await authStore.register(form.value)
+    notificationStore.success('Registration successful! A confirmation email has been sent to your email address. Please check your inbox.')
     router.push('/dashboard')
   } catch (err) {
     error.value = err.response?.data?.message || 'Registration failed. Please try again.'
