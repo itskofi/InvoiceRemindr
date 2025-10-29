@@ -16,6 +16,13 @@ Route::prefix('auth')->group(function () {
     Route::get('/user', [AuthController::class, 'user'])->middleware('auth:sanctum');
 });
 
+// Email verification routes
+Route::prefix('email')->group(function () {
+    Route::post('/verification-notification', [\App\Http\Controllers\Api\EmailVerificationController::class, 'send'])->name('verification.send');
+    Route::get('/verify', [\App\Http\Controllers\Api\EmailVerificationController::class, 'verify'])->name('verification.verify');
+    Route::get('/verification-status', [\App\Http\Controllers\Api\EmailVerificationController::class, 'status'])->middleware('auth:sanctum')->name('verification.status');
+});
+
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
     // Dashboard routes

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -15,6 +16,8 @@ class AuthTest extends TestCase
 
     public function test_user_can_register()
     {
+        Mail::fake();
+
         $userData = [
             'name' => 'John Doe',
             'email' => 'john@example.com',
@@ -28,21 +31,22 @@ class AuthTest extends TestCase
 
         $response->assertStatus(201)
                 ->assertJsonStructure([
-                    'user' => [
-                        'id',
-                        'name',
-                        'email',
-                        'timezone',
-                        'language',
-                        'created_at',
-                    ],
-                    'token',
+                    'message',
+                    'email',
+                ])
+                ->assertJson([
+                    'message' => 'Registration successful! Please check your email to verify your account.',
+                    'email' => 'john@example.com',
                 ]);
 
         $this->assertDatabaseHas('users', [
             'email' => 'john@example.com',
             'name' => 'John Doe',
         ]);
+
+        // Check that user email is not verified yet
+        $user = User::where('email', 'john@example.com')->first();
+        $this->assertNull($user->email_verified_at);
     }
 
     public function test_user_can_login()
@@ -50,6 +54,7 @@ class AuthTest extends TestCase
         $user = User::factory()->create([
             'email' => 'john@example.com',
             'password' => bcrypt('password123'),
+            'email_verified_at' => now(), // Email must be verified
         ]);
 
         $loginData = [
@@ -87,7 +92,9 @@ class AuthTest extends TestCase
 
     public function test_user_can_logout()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
         $token = $user->createToken('test-token')->plainTextToken;
 
         $response = $this->withHeaders([
@@ -104,7 +111,9 @@ class AuthTest extends TestCase
 
     public function test_user_can_get_authenticated_user()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
         $token = $user->createToken('test-token')->plainTextToken;
 
         $response = $this->withHeaders([
@@ -189,9 +198,9 @@ class AuthTest extends TestCase
                 ->assertJsonValidationErrors(['language']);
     }
 
-    public function test_registration_sends_confirmation_email()
+    public function test_registration_sends_verification_email()
     {
-        Mail::fake();
+        Notification::fake();
 
         $userData = [
             'name' => 'John Doe',
@@ -206,51 +215,135 @@ class AuthTest extends TestCase
 
         $response->assertStatus(201);
 
-        // Assert that the registration confirmation email was queued
-        Mail::assertQueued(RegistrationConfirmation::class, function ($mail) use ($userData) {
-            return $mail->hasTo($userData['email']) &&
-                   $mail->user->email === $userData['email'] &&
-                   $mail->user->name === $userData['name'];
-        });
+        $user = User::where('email', 'john@example.com')->first();
+
+        // Assert that the verification notification was sent
+        Notification::assertSentTo(
+            $user,
+            \App\Notifications\CustomVerifyEmail::class
+        );
     }
 
-    public function test_registration_confirmation_email_contains_correct_data()
+    public function test_user_cannot_login_without_verified_email()
+    {
+        $user = User::factory()->create([
+            'email' => 'john@example.com',
+            'password' => bcrypt('password123'),
+            'email_verified_at' => null, // Email not verified
+        ]);
+
+        $loginData = [
+            'email' => 'john@example.com',
+            'password' => 'password123',
+        ];
+
+        $response = $this->postJson('/api/auth/login', $loginData);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['email'])
+                ->assertJson([
+                    'errors' => [
+                        'email' => ['Please verify your email address before logging in.']
+                    ]
+                ]);
+    }
+
+    public function test_user_can_verify_email()
+    {
+        $user = User::factory()->create([
+            'email_verified_at' => null,
+        ]);
+
+        $hash = sha1($user->getEmailForVerification());
+
+        $response = $this->getJson("/api/email/verify?id={$user->id}&hash={$hash}");
+
+        $response->assertStatus(200)
+                ->assertJson([
+                    'message' => 'Email verified successfully!',
+                ]);
+
+        $user->refresh();
+        $this->assertNotNull($user->email_verified_at);
+    }
+
+    public function test_email_verification_fails_with_invalid_hash()
+    {
+        $user = User::factory()->create([
+            'email_verified_at' => null,
+        ]);
+
+        $invalidHash = 'invalid-hash';
+
+        $response = $this->getJson("/api/email/verify?id={$user->id}&hash={$invalidHash}");
+
+        $response->assertStatus(403)
+                ->assertJson([
+                    'message' => 'Invalid verification link.',
+                ]);
+
+        $user->refresh();
+        $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_already_verified_email_returns_error()
+    {
+        $user = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+
+        $hash = sha1($user->getEmailForVerification());
+
+        $response = $this->getJson("/api/email/verify?id={$user->id}&hash={$hash}");
+
+        $response->assertStatus(400)
+                ->assertJson([
+                    'message' => 'Email already verified.',
+                ]);
+    }
+
+    public function test_can_resend_verification_email()
+    {
+        Notification::fake();
+
+        $user = User::factory()->create([
+            'email' => 'john@example.com',
+            'email_verified_at' => null,
+        ]);
+
+        $response = $this->postJson('/api/email/verification-notification', [
+            'email' => 'john@example.com',
+        ]);
+
+        $response->assertStatus(200)
+                ->assertJson([
+                    'message' => 'Verification link sent!',
+                ]);
+
+        Notification::assertSentTo(
+            $user,
+            \App\Notifications\CustomVerifyEmail::class
+        );
+    }
+
+    public function test_welcome_email_sent_after_verification()
     {
         Mail::fake();
 
-        $userData = [
-            'name' => 'Jane Smith',
-            'email' => 'jane.smith@example.com',
-            'password' => 'securePassword456',
-            'password_confirmation' => 'securePassword456',
-            'timezone' => 'America/New_York',
-            'language' => 'en',
-        ];
+        $user = User::factory()->create([
+            'email_verified_at' => null,
+        ]);
 
-        $this->postJson('/api/auth/register', $userData);
+        $hash = sha1($user->getEmailForVerification());
 
-        Mail::assertQueued(RegistrationConfirmation::class, function ($mail) use ($userData) {
-            // Verify the mail was sent to the correct recipient
-            if (!$mail->hasTo($userData['email'])) {
-                return false;
-            }
+        $response = $this->getJson("/api/email/verify?id={$user->id}&hash={$hash}");
 
-            // Verify the user data is correct
-            if ($mail->user->name !== $userData['name']) {
-                return false;
-            }
+        $response->assertStatus(200);
 
-            if ($mail->user->email !== $userData['email']) {
-                return false;
-            }
-
-            // Verify the mail subject
-            $envelope = $mail->envelope();
-            if ($envelope->subject !== 'Welcome to InvoiceRemindr - Registration Successful') {
-                return false;
-            }
-
-            return true;
+        // Assert that the welcome email was queued after verification
+        Mail::assertQueued(RegistrationConfirmation::class, function ($mail) use ($user) {
+            return $mail->hasTo($user->email) &&
+                   $mail->user->id === $user->id;
         });
     }
 }

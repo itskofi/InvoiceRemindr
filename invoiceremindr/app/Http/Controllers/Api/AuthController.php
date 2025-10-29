@@ -32,14 +32,12 @@ class AuthController extends Controller
             'language' => $request->language,
         ]);
 
-        // Send registration confirmation email
-        Mail::to($user->email)->send(new RegistrationConfirmation($user));
-
-        $token = $user->createToken('auth-token')->plainTextToken;
+        // Send email verification notification
+        $user->sendEmailVerificationNotification();
 
         return response()->json([
-            'user' => $user,
-            'token' => $token,
+            'message' => 'Registration successful! Please check your email to verify your account.',
+            'email' => $user->email,
         ], 201);
     }
 
@@ -57,6 +55,15 @@ class AuthController extends Controller
         }
 
         $user = Auth::user();
+
+        // Check if email is verified
+        if (!$user->hasVerifiedEmail()) {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => ['Please verify your email address before logging in.'],
+            ]);
+        }
+
         $token = $user->createToken('auth-token')->plainTextToken;
 
         return response()->json([
