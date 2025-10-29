@@ -346,4 +346,124 @@ class AuthTest extends TestCase
                    $mail->user->id === $user->id;
         });
     }
+
+    public function test_user_can_delete_account()
+    {
+        $user = User::factory()->create([
+            'email' => 'john@example.com',
+            'password' => bcrypt('password123'),
+            'email_verified_at' => now(),
+        ]);
+        $token = $user->createToken('test-token')->plainTextToken;
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->deleteJson('/api/auth/account', [
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(200)
+                ->assertJson([
+                    'message' => 'Account deleted successfully',
+                ]);
+
+        // Assert user is deleted from database
+        $this->assertDatabaseMissing('users', [
+            'id' => $user->id,
+            'email' => 'john@example.com',
+        ]);
+
+        // Assert all user's tokens are deleted
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'tokenable_id' => $user->id,
+        ]);
+    }
+
+    public function test_user_cannot_delete_account_with_wrong_password()
+    {
+        $user = User::factory()->create([
+            'email' => 'john@example.com',
+            'password' => bcrypt('password123'),
+            'email_verified_at' => now(),
+        ]);
+        $token = $user->createToken('test-token')->plainTextToken;
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->deleteJson('/api/auth/account', [
+            'password' => 'wrongpassword',
+        ]);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['password'])
+                ->assertJson([
+                    'errors' => [
+                        'password' => ['The provided password is incorrect.']
+                    ]
+                ]);
+
+        // Assert user is still in database
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'email' => 'john@example.com',
+        ]);
+    }
+
+    public function test_unauthenticated_user_cannot_delete_account()
+    {
+        $response = $this->deleteJson('/api/auth/account', [
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(401);
+    }
+
+    public function test_delete_account_requires_password()
+    {
+        $user = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+        $token = $user->createToken('test-token')->plainTextToken;
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->deleteJson('/api/auth/account', []);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['password']);
+
+        // Assert user is still in database
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+        ]);
+    }
+
+    public function test_deleting_account_cascades_related_data()
+    {
+        $user = User::factory()->create([
+            'password' => bcrypt('password123'),
+            'email_verified_at' => now(),
+        ]);
+        $token = $user->createToken('test-token')->plainTextToken;
+
+        // Create related data
+        $client = \App\Models\Client::factory()->create(['user_id' => $user->id]);
+        $invoice = \App\Models\Invoice::factory()->create([
+            'user_id' => $user->id,
+            'client_id' => $client->id,
+        ]);
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->deleteJson('/api/auth/account', [
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(200);
+
+        // Assert user and related data are deleted
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        $this->assertDatabaseMissing('clients', ['id' => $client->id]);
+        $this->assertDatabaseMissing('invoices', ['id' => $invoice->id]);
+    }
 }

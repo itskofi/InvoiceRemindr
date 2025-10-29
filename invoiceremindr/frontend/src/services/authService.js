@@ -21,6 +21,11 @@ const authService = {
     return response
   },
 
+  async deleteAccount(password) {
+    const response = await api.delete('/auth/account', { data: { password } })
+    return response
+  },
+
   setToken(token) {
     localStorage.setItem('auth_token', token)
   },

@@ -29,6 +29,8 @@ class ReminderScheduleFactory extends Factory
             'user_id' => User::factory(),
             'name' => $this->faker->words(3, true),
             'is_default' => false,
+            'default_send_time' => '00:00:00', // Set to midnight so tests always pass time check
+            'skip_weekends' => false,
         ];
     }
 

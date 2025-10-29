@@ -365,6 +365,42 @@
             -->
           </div>
 
+          <!-- Account Tab -->
+          <div v-show="activeTab === 'account'" class="animate-fade-in space-y-6">
+            <!-- Danger Zone -->
+            <Card title="Danger Zone" class="border-danger-200 dark:border-danger-800">
+              <div class="space-y-4">
+                <div class="bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 rounded-lg p-4">
+                  <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                      <svg class="h-5 w-5 text-danger-600 dark:text-danger-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                      </svg>
+                    </div>
+                    <div class="ml-3 flex-1">
+                      <h4 class="text-sm font-semibold text-danger-900 dark:text-danger-300 mb-1">Delete Account</h4>
+                      <p class="text-sm text-danger-800 dark:text-danger-400 mb-3">
+                        Once you delete your account, there is no going back. All your data including clients, invoices, and templates will be permanently deleted.
+                      </p>
+                      <Button
+                        @click="showDeleteAccountDialog = true"
+                        variant="danger"
+                        size="sm"
+                      >
+                        <template #icon>
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                          </svg>
+                        </template>
+                        Delete Account
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+
           <!-- Preferences Tab -->
           <div v-show="activeTab === 'preferences'" class="animate-fade-in">
             <Card title="Application Preferences" class="animate-fade-in-up">
@@ -497,20 +533,32 @@
         </div>
       </div>
     </div>
+
+    <!-- Delete Account Dialog -->
+    <DeleteAccountDialog
+      v-model="showDeleteAccountDialog"
+      @confirm="handleDeleteAccount"
+    />
   </AppLayout>
 </template>
 
 <script setup>
 import { ref, onMounted, h } from 'vue'
+import { useRouter } from 'vue-router'
 import AppLayout from '@/components/AppLayout.vue'
 import Card from '@/components/ui/Card.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import Spinner from '@/components/ui/Spinner.vue'
+import DeleteAccountDialog from '@/components/DeleteAccountDialog.vue'
 import settingsService from '@/services/settings'
+import authService from '@/services/authService'
 import { useNotificationStore } from '@/stores/notifications'
+import { useAuthStore } from '@/stores/auth'
 
 const notificationStore = useNotificationStore()
+const authStore = useAuthStore()
+const router = useRouter()
 
 // Tab configuration
 const tabs = ref([
@@ -535,6 +583,13 @@ const tabs = ref([
       h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' }),
       h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M15 12a3 3 0 11-6 0 3 3 0 016 0z' })
     ])
+  },
+  {
+    id: 'account',
+    label: 'Account',
+    icon: () => h('svg', { class: 'w-5 h-5', fill: 'none', stroke: 'currentColor', viewBox: '0 0 24 24' }, [
+      h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' })
+    ])
   }
 ])
 
@@ -544,6 +599,7 @@ const isSavingProfile = ref(false)
 const isSavingSmtp = ref(false)
 const isSavingPreferences = ref(false)
 const isTestingSmtp = ref(false)
+const showDeleteAccountDialog = ref(false)
 
 // Forms
 const profileForm = ref({
@@ -696,6 +752,28 @@ const testSmtp = async () => {
     notificationStore.error(error.response?.data?.message || 'SMTP connection failed')
   } finally {
     isTestingSmtp.value = false
+  }
+}
+
+const handleDeleteAccount = async (password) => {
+  try {
+    await authService.deleteAccount(password)
+    
+    // Clear auth data
+    authStore.logout()
+    authService.removeToken()
+    authService.removeUser()
+    
+    // Show success message
+    notificationStore.success('Your account has been deleted successfully')
+    
+    // Close dialog and redirect to login
+    showDeleteAccountDialog.value = false
+    router.push('/login')
+  } catch (error) {
+    console.error('Failed to delete account:', error)
+    notificationStore.error(error.response?.data?.message || 'Failed to delete account')
+    showDeleteAccountDialog.value = false
   }
 }
 

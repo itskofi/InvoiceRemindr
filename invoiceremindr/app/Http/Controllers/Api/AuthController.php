@@ -83,4 +83,30 @@ class AuthController extends Controller
     {
         return response()->json($request->user());
     }
+
+    public function deleteAccount(Request $request)
+    {
+        $request->validate([
+            'password' => 'required|string',
+        ]);
+
+        $user = $request->user();
+
+        // Verify password
+        if (!Hash::check($request->password, $user->password)) {
+            throw ValidationException::withMessages([
+                'password' => ['The provided password is incorrect.'],
+            ]);
+        }
+
+        // Delete all user's tokens
+        $user->tokens()->delete();
+
+        // Delete the user (this will cascade delete related data based on foreign key constraints)
+        $user->delete();
+
+        return response()->json([
+            'message' => 'Account deleted successfully',
+        ], 200);
+    }
 }
