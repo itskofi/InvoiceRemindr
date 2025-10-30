@@ -201,9 +201,9 @@
               />
               <label for="terms" class="text-xs text-neutral-600 dark:text-neutral-400">
                 I agree to the
-                <a href="/terms" target="_blank" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Terms</a>
+                <router-link to="/terms-of-service" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Terms</router-link>
                 and
-                <a href="/privacy" target="_blank" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Privacy Policy</a>
+                <router-link to="/privacy-policy" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Privacy Policy</router-link>
               </label>
             </div>
 

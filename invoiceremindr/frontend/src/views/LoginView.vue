@@ -248,13 +248,13 @@
           
           <!-- Footer Links -->
           <div class="flex items-center justify-center space-x-4 text-xs">
-            <a href="#" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
+            <router-link to="/privacy-policy" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
               Privacy Policy
-            </a>
+            </router-link>
             <span class="text-neutral-300 dark:text-neutral-700">•</span>
-            <a href="#" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
+            <router-link to="/terms-of-service" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
               Terms of Service
-            </a>
+            </router-link>
             <span class="text-neutral-300 dark:text-neutral-700">•</span>
             <a href="#" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
               Support

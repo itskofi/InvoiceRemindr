@@ -342,3 +342,5 @@ Für lokale Tests kannst du [Mailtrap](https://mailtrap.io/) oder [MailHog](http
 
 Bei Fragen oder Problemen mit dem E-Mail-Verifikations-System kontaktiere das Entwicklerteam.
 
+
+

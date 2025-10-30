@@ -657,8 +657,8 @@
             © 2025 InvoiceRemindr. All rights reserved.
           </p>
           <div class="flex space-x-6 mt-4 md:mt-0">
-            <a href="#" class="text-sm hover:text-primary-400 transition-colors">Privacy Policy</a>
-            <a href="#" class="text-sm hover:text-primary-400 transition-colors">Terms of Service</a>
+            <router-link to="/privacy-policy" class="text-sm hover:text-primary-400 transition-colors">Privacy Policy</router-link>
+            <router-link to="/terms-of-service" class="text-sm hover:text-primary-400 transition-colors">Terms of Service</router-link>
           </div>
         </div>
       </div>
