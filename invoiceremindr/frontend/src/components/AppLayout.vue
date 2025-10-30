@@ -165,6 +165,7 @@ const breadcrumbs = computed(() => {
     'import': [{ label: 'Import' }],
     'reminder-schedules': [{ label: 'Reminder Schedules' }],
     'email-templates': [{ label: 'Email Templates' }],
+    'subscription': [{ label: 'Subscription & Billing' }],
     'settings': [{ label: 'Settings' }],
   }
   

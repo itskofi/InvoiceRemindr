@@ -6,7 +6,7 @@
       class="bg-white rounded-lg border-2 transition-all duration-200"
       :class="[
         isCurrentPlan(plan.id) ? 'border-primary-500 shadow-lg' : 'border-slate-200 hover:border-slate-300',
-        plan.amount === 0 ? 'opacity-90' : ''
+        isAmountZero(plan.amount) ? 'opacity-90' : ''
       ]"
     >
       <div class="p-6">
@@ -55,15 +55,15 @@
         <button
           v-if="!isCurrentPlan(plan.id)"
           @click="$emit('select-plan', plan)"
-          :disabled="plan.amount === 0 && currentSubscription"
+          :disabled="isAmountZero(plan.amount) && currentSubscription"
           class="w-full px-4 py-2 rounded-lg font-medium transition-colors"
           :class="
-            plan.amount === 0 && currentSubscription
+            isAmountZero(plan.amount) && currentSubscription
               ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
               : 'bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500'
           "
         >
-          {{ plan.amount === 0 ? 'Free Plan' : 'Select Plan' }}
+          {{ isAmountZero(plan.amount) ? 'Free Plan' : 'Select Plan' }}
         </button>
         <div
           v-else
@@ -97,10 +97,24 @@ const isCurrentPlan = (planId) => {
   return props.currentSubscription?.plan_id === planId
 }
 
+// Helper to normalize amount (handles both string and number)
+const normalizeAmount = (amount) => {
+  if (amount === null || amount === undefined) return 0
+  return typeof amount === 'string' ? parseFloat(amount) || 0 : amount
+}
+
+// Helper to check if amount is zero (handles both string and number)
+const isAmountZero = (amount) => {
+  const numAmount = normalizeAmount(amount)
+  return numAmount === 0 || !numAmount
+}
+
 const formatPrice = (amount, currency) => {
-  if (amount === 0) return 'Free'
+  const numAmount = normalizeAmount(amount)
+  
+  if (isAmountZero(amount)) return 'Free'
   const symbol = currency === 'USD' ? '$' : currency === 'EUR' ? '€' : `${currency} `
-  return `${symbol}${amount.toFixed(2)}`
+  return `${symbol}${numAmount.toFixed(2)}`
 }
 </script>
 
