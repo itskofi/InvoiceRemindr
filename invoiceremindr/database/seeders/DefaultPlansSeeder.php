@@ -98,3 +98,4 @@ class DefaultPlansSeeder extends Seeder
     }
 }
 
+
