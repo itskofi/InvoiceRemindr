@@ -97,6 +97,47 @@ class CsvImportService
         $skippedInvoices = 0;
         $errors = [];
 
+        // Check subscription limit before importing
+        $invoiceLimit = $user->invoiceLimit();
+        $currentUnpaidCount = $user->invoices()->where('is_paid', false)->count();
+        
+        // Count how many valid invoices we're trying to import
+        $validInvoicesToImport = 0;
+        foreach ($data as $row) {
+            $rowErrors = $this->validateRow($row, 0, $user, false);
+            if (empty($rowErrors)) {
+                // Check if invoice doesn't already exist
+                $existingInvoice = $user->invoices()
+                    ->where('invoice_number', $row['invoice_number'])
+                    ->first();
+                if (!$existingInvoice) {
+                    $validInvoicesToImport++;
+                }
+            }
+        }
+
+        // Check if import would exceed limit
+        if ($invoiceLimit !== PHP_INT_MAX && ($currentUnpaidCount + $validInvoicesToImport) > $invoiceLimit) {
+            $remainingSlots = max(0, $invoiceLimit - $currentUnpaidCount);
+            return [
+                'imported_clients' => 0,
+                'imported_invoices' => 0,
+                'skipped_invoices' => 0,
+                'errors' => [
+                    'subscription_limit' => [
+                        'You would exceed your invoice limit. You can import up to ' . $remainingSlots . ' more invoices. Please upgrade your subscription for higher limits.',
+                        'Current unpaid: ' . $currentUnpaidCount,
+                        'Trying to import: ' . $validInvoicesToImport,
+                        'Limit: ' . $invoiceLimit,
+                        'Remaining slots: ' . $remainingSlots,
+                    ],
+                ],
+                'requires_subscription' => true,
+                'invoice_limit' => $invoiceLimit,
+                'remaining_slots' => $remainingSlots,
+            ];
+        }
+
         DB::transaction(function () use ($data, $user, &$importedClients, &$importedInvoices, &$skippedInvoices, &$errors) {
             foreach ($data as $rowIndex => $row) {
                 // Row number is rowIndex + 2 because row 1 is the header
@@ -119,6 +160,15 @@ class CsvImportService
                     if ($existingInvoice) {
                         $skippedInvoices++;
                         continue; // Skip without adding to errors for duplicates
+                    }
+
+                    // Check subscription limit before creating each invoice
+                    if (!$user->canCreateInvoice()) {
+                        $skippedInvoices++;
+                        $errors["row_" . $rowNumber] = [
+                            'subscription_limit' => ['Invoice limit reached. Please upgrade your subscription to import more invoices.']
+                        ];
+                        continue;
                     }
 
                     // Handle reminder schedule if provided

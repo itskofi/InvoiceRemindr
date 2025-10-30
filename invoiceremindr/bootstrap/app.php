@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'subscription' => \App\Http\Middleware\EnsureHasActiveSubscription::class,
+        ]);
     })
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('reminders:send')->everyMinute();

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\WebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -83,4 +84,32 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Audit logs routes
     Route::get('/audit-logs', [\App\Http\Controllers\Api\AuditLogController::class, 'index']);
+
+    // Subscription routes
+    Route::prefix('subscriptions')->group(function () {
+        Route::get('/plans', [\App\Http\Controllers\Api\SubscriptionController::class, 'plans']);
+        Route::get('/current', [\App\Http\Controllers\Api\SubscriptionController::class, 'current']);
+        Route::post('/create', [\App\Http\Controllers\Api\SubscriptionController::class, 'create']);
+        Route::post('/update', [\App\Http\Controllers\Api\SubscriptionController::class, 'update']);
+        Route::post('/cancel', [\App\Http\Controllers\Api\SubscriptionController::class, 'cancel']);
+        Route::post('/resume', [\App\Http\Controllers\Api\SubscriptionController::class, 'resume']);
+    });
+
+    // Payment method routes
+    Route::prefix('payment-methods')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\PaymentMethodController::class, 'index']);
+        Route::post('/{id}/default', [\App\Http\Controllers\Api\PaymentMethodController::class, 'setDefault']);
+        Route::delete('/{id}', [\App\Http\Controllers\Api\PaymentMethodController::class, 'destroy']);
+    });
+
+    // Billing routes
+    Route::prefix('billing')->group(function () {
+        Route::get('/history', [\App\Http\Controllers\Api\BillingController::class, 'history']);
+        Route::get('/upcoming', [\App\Http\Controllers\Api\BillingController::class, 'upcoming']);
+        Route::post('/portal', [\App\Http\Controllers\Api\BillingController::class, 'portal']);
+    });
 });
+
+// Webhook routes (no auth required, but signature verification)
+Route::post('/webhooks/stripe', [WebhookController::class, 'handleStripeWebhook'])
+    ->middleware('web');

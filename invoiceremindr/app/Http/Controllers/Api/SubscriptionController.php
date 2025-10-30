@@ -1,0 +1,216 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Plan;
+use App\Models\Subscription;
+use App\Services\SubscriptionService;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+
+class SubscriptionController extends Controller
+{
+    public function __construct(
+        protected SubscriptionService $subscriptionService
+    ) {
+    }
+
+    /**
+     * Get all available plans
+     */
+    public function plans(): JsonResponse
+    {
+        $plans = Plan::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('amount')
+            ->get();
+
+        return response()->json([
+            'data' => $plans,
+        ]);
+    }
+
+    /**
+     * Get current user's subscription
+     */
+    public function current(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (!$user->subscription) {
+            return response()->json([
+                'subscription' => null,
+                'plan' => null,
+                'invoice_limit' => $user->invoiceLimit(),
+                'remaining_slots' => $user->remainingInvoiceSlots(),
+            ]);
+        }
+
+        $subscription = $user->subscription->load('plan');
+
+        return response()->json([
+            'subscription' => $subscription,
+            'plan' => $subscription->plan,
+            'invoice_limit' => $user->invoiceLimit(),
+            'remaining_slots' => $user->remainingInvoiceSlots(),
+            'is_active' => $user->hasActiveSubscription(),
+            'on_trial' => $user->onTrial(),
+        ]);
+    }
+
+    /**
+     * Create new subscription
+     */
+    public function create(Request $request): JsonResponse
+    {
+        $request->validate([
+            'plan_id' => 'required|exists:plans,id',
+            'payment_method_id' => 'required|string',
+        ]);
+
+        $user = $request->user();
+        $plan = Plan::findOrFail($request->plan_id);
+
+        // Check if user already has an active subscription
+        if ($user->hasActiveSubscription()) {
+            return response()->json([
+                'message' => 'You already have an active subscription.',
+            ], 400);
+        }
+
+        try {
+            $subscription = $this->subscriptionService->createSubscription(
+                $user,
+                $plan,
+                $request->payment_method_id
+            );
+
+            // Get the client secret if needed for confirmation
+            $stripeService = app(\App\Services\StripeService::class);
+            $stripeSubscription = $stripeService->retrieveSubscription($subscription->stripe_subscription_id);
+            $clientSecret = null;
+
+            if ($stripeSubscription->status === 'incomplete') {
+                $latestInvoice = $stripeSubscription->latest_invoice;
+                if ($latestInvoice && $latestInvoice->payment_intent) {
+                    $clientSecret = $latestInvoice->payment_intent->client_secret;
+                }
+            }
+
+            return response()->json([
+                'subscription' => $subscription->load('plan'),
+                'client_secret' => $clientSecret,
+                'requires_action' => $stripeSubscription->status === 'incomplete',
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to create subscription.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Update subscription plan
+     */
+    public function update(Request $request): JsonResponse
+    {
+        $request->validate([
+            'plan_id' => 'required|exists:plans,id',
+        ]);
+
+        $user = $request->user();
+
+        if (!$user->subscription) {
+            return response()->json([
+                'message' => 'No active subscription found.',
+            ], 404);
+        }
+
+        $plan = Plan::findOrFail($request->plan_id);
+
+        try {
+            $subscription = $this->subscriptionService->updateSubscription(
+                $user->subscription,
+                $plan
+            );
+
+            return response()->json([
+                'subscription' => $subscription->load('plan'),
+                'message' => 'Subscription updated successfully.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to update subscription.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Cancel subscription
+     */
+    public function cancel(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (!$user->subscription) {
+            return response()->json([
+                'message' => 'No active subscription found.',
+            ], 404);
+        }
+
+        $immediately = $request->boolean('immediately', false);
+
+        try {
+            $subscription = $this->subscriptionService->cancelSubscription(
+                $user->subscription,
+                $immediately
+            );
+
+            return response()->json([
+                'subscription' => $subscription->load('plan'),
+                'message' => $immediately 
+                    ? 'Subscription cancelled immediately.' 
+                    : 'Subscription will be cancelled at the end of the billing period.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to cancel subscription.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Resume cancelled subscription
+     */
+    public function resume(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (!$user->subscription) {
+            return response()->json([
+                'message' => 'No active subscription found.',
+            ], 404);
+        }
+
+        try {
+            $subscription = $this->subscriptionService->resumeSubscription(
+                $user->subscription
+            );
+
+            return response()->json([
+                'subscription' => $subscription->load('plan'),
+                'message' => 'Subscription resumed successfully.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to resume subscription.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+}
+

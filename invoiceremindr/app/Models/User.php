@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -33,6 +34,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'smtp_from_address',
         'smtp_from_name',
         'company_name',
+        'stripe_customer_id',
+        'subscription_id',
+        'subscription_ends_at',
     ];
 
     /**
@@ -57,6 +61,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'smtp_password' => 'encrypted',
+            'subscription_ends_at' => 'datetime',
         ];
     }
 
@@ -83,6 +88,93 @@ class User extends Authenticatable implements MustVerifyEmail
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
+    }
+
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(Subscription::class);
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /**
+     * Check if user has an active subscription
+     */
+    public function hasActiveSubscription(): bool
+    {
+        if (!$this->subscription) {
+            return false;
+        }
+
+        return $this->subscription->isActive() && 
+               (!$this->subscription->ends_at || $this->subscription->ends_at->isFuture());
+    }
+
+    /**
+     * Check if user is on trial
+     */
+    public function onTrial(): bool
+    {
+        return $this->subscription && $this->subscription->onTrial();
+    }
+
+    /**
+     * Get invoice limit based on subscription
+     */
+    public function invoiceLimit(): int
+    {
+        if ($this->hasActiveSubscription() && $this->subscription->plan) {
+            return $this->subscription->plan->invoice_limit === -1 
+                ? PHP_INT_MAX 
+                : $this->subscription->plan->invoice_limit;
+        }
+
+        // Free tier limit
+        return 5;
+    }
+
+    /**
+     * Check if user can create more invoices
+     */
+    public function canCreateInvoice(): bool
+    {
+        $limit = $this->invoiceLimit();
+        
+        if ($limit === PHP_INT_MAX) {
+            return true;
+        }
+
+        $unpaidCount = $this->invoices()
+            ->where('is_paid', false)
+            ->count();
+
+        return $unpaidCount < $limit;
+    }
+
+    /**
+     * Get remaining invoice slots
+     */
+    public function remainingInvoiceSlots(): int
+    {
+        $limit = $this->invoiceLimit();
+        
+        if ($limit === PHP_INT_MAX) {
+            return PHP_INT_MAX;
+        }
+
+        $unpaidCount = $this->invoices()
+            ->where('is_paid', false)
+            ->count();
+
+        return max(0, $limit - $unpaidCount);
     }
 
     /**

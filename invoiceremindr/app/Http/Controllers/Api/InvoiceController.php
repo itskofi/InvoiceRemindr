@@ -87,7 +87,19 @@ class InvoiceController extends Controller
             $request->user()->reminderSchedules()->findOrFail($request->reminder_schedule_id);
         }
 
-        $invoice = $request->user()->invoices()->create($request->all());
+        // Check subscription limit before creating invoice
+        $user = $request->user();
+        if (!$user->canCreateInvoice()) {
+            $remainingSlots = $user->remainingInvoiceSlots();
+            return response()->json([
+                'message' => 'You have reached your invoice limit. Please upgrade your subscription to create more invoices.',
+                'requires_subscription' => true,
+                'invoice_limit' => $user->invoiceLimit(),
+                'remaining_slots' => $remainingSlots,
+            ], 403);
+        }
+
+        $invoice = $user->invoices()->create($request->all());
 
         // Log the activity
         AuditLog::create([
