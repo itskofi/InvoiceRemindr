@@ -32,5 +32,9 @@ class DatabaseSeeder extends Seeder
 
         // Create default reminder schedule for the test user
         $this->call(DefaultReminderScheduleSeeder::class, false, ['user' => $user]);
+
+        // Seed Stripe test data (optional - for development and testing)
+        // Uncomment the line below to seed test users with various Stripe subscription states
+        // $this->call(StripeTestDataSeeder::class);
     }
 }
