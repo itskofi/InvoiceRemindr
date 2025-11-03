@@ -27,15 +27,15 @@ const authService = {
   },
 
   setToken(token) {
-    localStorage.setItem('auth_token', token)
+    localStorage.setItem('authToken', token)
   },
 
   getToken() {
-    return localStorage.getItem('auth_token')
+    return localStorage.getItem('authToken')
   },
 
   removeToken() {
-    localStorage.removeItem('auth_token')
+    localStorage.removeItem('authToken')
   },
 
   setUser(user) {
