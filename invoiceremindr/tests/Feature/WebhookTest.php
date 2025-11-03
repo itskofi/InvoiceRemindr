@@ -17,6 +17,9 @@ class WebhookTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        
+        // Set webhook secret for testing
+        config(['stripe.webhook.secret' => 'whsec_test_secret']);
     }
 
     public function test_webhook_rejects_request_without_signature()
@@ -26,9 +29,15 @@ class WebhookTest extends TestCase
             'data' => [],
         ]);
 
-        $response = $this->post('/api/webhooks/stripe', [], [], [], [], [
-            'CONTENT_TYPE' => 'application/json',
-        ], $payload);
+        $response = $this->call(
+            'POST',
+            '/api/webhooks/stripe',
+            [],
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            $payload
+        );
 
         $response->assertStatus(400);
     }
@@ -61,14 +70,22 @@ class WebhookTest extends TestCase
         ]);
 
         $timestamp = time();
-        $secret = config('stripe.webhook.secret', 'whsec_test');
+        $secret = config('stripe.webhook.secret');
         $signedPayload = $timestamp . '.' . $payload;
         $signature = hash_hmac('sha256', $signedPayload, $secret);
 
-        $response = $this->post('/api/webhooks/stripe', [], [], [], [], [
-            'CONTENT_TYPE' => 'application/json',
-            'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
-        ], $payload);
+        $response = $this->call(
+            'POST',
+            '/api/webhooks/stripe',
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
+            ],
+            $payload
+        );
 
         // The signature verification might fail if webhook secret is not set
         // But it should at least process the request (may return 400 if signature invalid)
@@ -103,14 +120,22 @@ class WebhookTest extends TestCase
         ]);
 
         $timestamp = time();
-        $secret = config('stripe.webhook.secret', 'whsec_test');
+        $secret = config('stripe.webhook.secret');
         $signedPayload = $timestamp . '.' . $payload;
         $signature = hash_hmac('sha256', $signedPayload, $secret);
 
-        $response = $this->post('/api/webhooks/stripe', [], [], [], [], [
-            'CONTENT_TYPE' => 'application/json',
-            'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
-        ], $payload);
+        $response = $this->call(
+            'POST',
+            '/api/webhooks/stripe',
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
+            ],
+            $payload
+        );
 
         // The signature verification might fail if webhook secret is not set
         $this->assertContains($response->getStatusCode(), [200, 400, 500]);
@@ -141,14 +166,22 @@ class WebhookTest extends TestCase
         ]);
 
         $timestamp = time();
-        $secret = config('stripe.webhook.secret', 'whsec_test');
+        $secret = config('stripe.webhook.secret');
         $signedPayload = $timestamp . '.' . $payload;
         $signature = hash_hmac('sha256', $signedPayload, $secret);
 
-        $response = $this->post('/api/webhooks/stripe', [], [], [], [], [
-            'CONTENT_TYPE' => 'application/json',
-            'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
-        ], $payload);
+        $response = $this->call(
+            'POST',
+            '/api/webhooks/stripe',
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
+            ],
+            $payload
+        );
 
         // The signature verification might fail if webhook secret is not set
         $this->assertContains($response->getStatusCode(), [200, 400, 500]);
@@ -165,14 +198,22 @@ class WebhookTest extends TestCase
         ]);
 
         $timestamp = time();
-        $secret = config('stripe.webhook.secret', 'whsec_test');
+        $secret = config('stripe.webhook.secret');
         $signedPayload = $timestamp . '.' . $payload;
         $signature = hash_hmac('sha256', $signedPayload, $secret);
 
-        $response = $this->post('/api/webhooks/stripe', [], [], [], [], [
-            'CONTENT_TYPE' => 'application/json',
-            'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
-        ], $payload);
+        $response = $this->call(
+            'POST',
+            '/api/webhooks/stripe',
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
+            ],
+            $payload
+        );
 
         // Should return OK but log the unhandled event (or 400 if signature invalid)
         $this->assertContains($response->getStatusCode(), [200, 400]);
