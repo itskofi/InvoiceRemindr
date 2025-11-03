@@ -88,13 +88,29 @@ class SubscriptionController extends Controller
 
             // Get the client secret if needed for confirmation
             $stripeService = app(\App\Services\StripeService::class);
-            $stripeSubscription = $stripeService->retrieveSubscription($subscription->stripe_subscription_id);
+            
+            // Retrieve subscription with expanded payment_intent
+            $stripe = new \Stripe\StripeClient(config('stripe.secret_key'));
+            $stripeSubscription = $stripe->subscriptions->retrieve(
+                $subscription->stripe_subscription_id,
+                ['expand' => ['latest_invoice.payment_intent']]
+            );
+            
             $clientSecret = null;
 
             if ($stripeSubscription->status === 'incomplete') {
                 $latestInvoice = $stripeSubscription->latest_invoice;
-                if ($latestInvoice && $latestInvoice->payment_intent) {
-                    $clientSecret = $latestInvoice->payment_intent->client_secret;
+                if ($latestInvoice && isset($latestInvoice->payment_intent)) {
+                    $paymentIntent = $latestInvoice->payment_intent;
+                    
+                    // Check if payment_intent is an object or string
+                    if (is_object($paymentIntent) && isset($paymentIntent->client_secret)) {
+                        $clientSecret = $paymentIntent->client_secret;
+                    } elseif (is_string($paymentIntent)) {
+                        // Retrieve the payment intent if it's just an ID
+                        $paymentIntentObj = $stripe->paymentIntents->retrieve($paymentIntent);
+                        $clientSecret = $paymentIntentObj->client_secret;
+                    }
                 }
             }
 

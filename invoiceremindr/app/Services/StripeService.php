@@ -80,9 +80,24 @@ class StripeService
             'expand' => ['latest_invoice.payment_intent'],
         ]);
 
+        // Get client secret - check if payment_intent is an object or string
+        $clientSecret = null;
+        if (isset($subscription->latest_invoice->payment_intent)) {
+            $paymentIntent = $subscription->latest_invoice->payment_intent;
+            // If it's an object, get the client_secret property
+            if (is_object($paymentIntent) && isset($paymentIntent->client_secret)) {
+                $clientSecret = $paymentIntent->client_secret;
+            }
+            // If it's a string (payment intent ID), we need to retrieve it
+            elseif (is_string($paymentIntent)) {
+                $paymentIntentObj = $this->getStripe()->paymentIntents->retrieve($paymentIntent);
+                $clientSecret = $paymentIntentObj->client_secret;
+            }
+        }
+
         return [
             'subscription_id' => $subscription->id,
-            'client_secret' => $subscription->latest_invoice->payment_intent->client_secret ?? null,
+            'client_secret' => $clientSecret,
         ];
     }
 
