@@ -68,6 +68,27 @@ A lightweight SaaS application for automated payment reminders for freelancers a
 - Email: test@example.com
 - Password: password
 
+## Stripe Configuration (Optional)
+
+To enable payment processing and subscriptions, you need to configure Stripe:
+
+1. **Get your Stripe API keys** from [Stripe Dashboard](https://dashboard.stripe.com/apikeys)
+2. **Backend Configuration**: Add to `invoiceremindr/.env`:
+   ```env
+   STRIPE_KEY=pk_test_your_publishable_key_here
+   STRIPE_SECRET=sk_test_your_secret_key_here
+   STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret_here
+   ```
+
+3. **Frontend Configuration**: Create `frontend/.env`:
+   ```env
+   VITE_STRIPE_PUBLISHABLE_KEY=pk_test_your_publishable_key_here
+   ```
+
+4. **Restart servers** after adding environment variables
+
+📖 See [STRIPE_SETUP.md](invoiceremindr/STRIPE_SETUP.md) for detailed instructions.
+
 ## Project Structure
 
 ```
