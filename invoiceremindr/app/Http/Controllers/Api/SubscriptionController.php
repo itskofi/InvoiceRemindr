@@ -8,6 +8,7 @@ use App\Models\Subscription;
 use App\Services\SubscriptionService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class SubscriptionController extends Controller
 {
@@ -48,6 +49,24 @@ class SubscriptionController extends Controller
         }
 
         $subscription = $user->subscription->load('plan');
+        
+        // Load current_period_end from Stripe subscription if available
+        try {
+            if ($subscription->stripe_subscription_id) {
+                $stripeService = app(\App\Services\StripeService::class);
+                $stripeSubscription = $stripeService->retrieveSubscription($subscription->stripe_subscription_id);
+                
+                if ($stripeSubscription && isset($stripeSubscription->current_period_end)) {
+                    $subscription->current_period_end = \Carbon\Carbon::createFromTimestamp($stripeSubscription->current_period_end);
+                }
+            }
+        } catch (\Exception $e) {
+            // If Stripe fetch fails, continue without current_period_end
+            Log::warning('Failed to fetch Stripe subscription details', [
+                'subscription_id' => $subscription->id,
+                'error' => $e->getMessage()
+            ]);
+        }
 
         return response()->json([
             'subscription' => $subscription,

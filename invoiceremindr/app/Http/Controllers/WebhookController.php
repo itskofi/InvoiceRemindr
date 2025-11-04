@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\SubscriptionActivated;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\PaymentService;
@@ -9,6 +10,7 @@ use App\Services\SubscriptionService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Stripe\Webhook;
 use Stripe\Exception\SignatureVerificationException;
 
@@ -176,9 +178,27 @@ class WebhookController extends Controller
             ],
         ]);
 
-        // Update subscription status if needed
+        // Update subscription status if needed and send activation email
         if ($subscription->status === 'incomplete') {
             $subscription->update(['status' => 'active']);
+            
+            // Send subscription activation email
+            try {
+                $subscription->load('plan');
+                Mail::to($user->email)->send(new SubscriptionActivated($user, $subscription));
+                
+                Log::info('Subscription activation email sent', [
+                    'user_id' => $user->id,
+                    'subscription_id' => $subscription->id,
+                    'plan' => $subscription->plan->name,
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to send subscription activation email', [
+                    'user_id' => $user->id,
+                    'subscription_id' => $subscription->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
     }
 

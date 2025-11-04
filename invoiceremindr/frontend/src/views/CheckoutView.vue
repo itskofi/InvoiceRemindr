@@ -183,10 +183,9 @@ const handlePaymentMethodCreated = async (paymentMethodId) => {
       }
     }
 
-    // Redirect to subscription page on success
+    // Redirect to thank you page on success
     router.push({
-      name: 'subscription',
-      query: { success: 'true' },
+      name: 'subscription-thank-you'
     })
   } catch (err) {
     error.value = err.response?.data?.message || err.message || 'Failed to create subscription'

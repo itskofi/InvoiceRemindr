@@ -106,6 +106,12 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: '/subscription/thank-you',
+      name: 'subscription-thank-you',
+      component: () => import('../views/SubscriptionThankYouView.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
       path: '/checkout',
       name: 'checkout',
       component: () => import('../views/CheckoutView.vue'),
