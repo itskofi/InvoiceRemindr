@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'subscription' => \App\Http\Middleware\EnsureHasActiveSubscription::class,
         ]);
+        
+        // API CORS - Erlaubt Zugriff von allen IPs im lokalen Netzwerk
+        $middleware->api(prepend: [
+            \Illuminate\Http\Middleware\HandleCors::class,
+        ]);
     })
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('reminders:send')->everyMinute();

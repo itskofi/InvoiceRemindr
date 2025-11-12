@@ -5,7 +5,10 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Mail\SubscriptionActivated;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class SubscriptionService
 {
@@ -53,7 +56,29 @@ class SubscriptionService
             'plan_id' => $plan->id,
         ]);
 
-        return $subscription->fresh(['plan']);
+        $subscription = $subscription->fresh(['plan']);
+
+        // Send plan change confirmation email
+        try {
+            $user = $subscription->user;
+            if ($user) {
+                Mail::to($user->email)->send(new SubscriptionActivated($user, $subscription));
+                
+                Log::info('Plan change confirmation email sent', [
+                    'user_id' => $user->id,
+                    'subscription_id' => $subscription->id,
+                    'new_plan' => $subscription->plan->name,
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to send plan change confirmation email', [
+                'user_id' => $subscription->user_id,
+                'subscription_id' => $subscription->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return $subscription;
     }
 
     /**
@@ -127,7 +152,7 @@ class SubscriptionService
 
             return $subscription->fresh();
         } catch (\Exception $e) {
-            \Log::error('Failed to sync subscription status', [
+            Log::error('Failed to sync subscription status', [
                 'subscription_id' => $subscription->id,
                 'error' => $e->getMessage(),
             ]);

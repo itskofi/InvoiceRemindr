@@ -24,6 +24,11 @@
     </div>
 
     <div v-else class="space-y-4">
+      <!-- Debug info - Remove this after testing -->
+      <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 text-xs">
+        <p><strong>Debug:</strong> Status: {{ subscription.status }} | Ends At: {{ subscription.ends_at || 'null' }}</p>
+      </div>
+      
       <div>
         <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400">Current Plan</p>
         <p class="text-xl font-bold text-neutral-900 dark:text-neutral-50 mt-1">{{ plan?.name || 'N/A' }}</p>
@@ -59,7 +64,8 @@
         <p class="text-neutral-900 dark:text-neutral-50 mt-1">{{ formatDate(subscription.trial_ends_at) }}</p>
       </div>
 
-      <div class="pt-4 border-t border-neutral-200 dark:border-dark-700 flex gap-3">
+      <div class="pt-4 border-t border-neutral-200 dark:border-dark-700 flex flex-wrap gap-3">
+        <!-- Resume button: Shows when cancelled or scheduled for cancellation -->
         <button
           v-if="subscription.status === 'canceled' || subscription.ends_at"
           @click="$emit('resume')"
@@ -67,13 +73,17 @@
         >
           Resume Subscription
         </button>
+        
+        <!-- Cancel button: Shows when subscription is active/trialing and not cancelled -->
         <button
-          v-if="subscription.status === 'active' && !subscription.ends_at"
+          v-if="(subscription.status === 'active' || subscription.status === 'trialing') && !subscription.ends_at"
           @click="$emit('cancel')"
           class="px-4 py-2 bg-danger-600 text-white rounded-lg font-medium hover:bg-danger-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-danger-500 transition-colors"
         >
           Cancel Subscription
         </button>
+        
+        <!-- Change plan button: Always available -->
         <button
           @click="$emit('change-plan')"
           class="px-4 py-2 bg-neutral-100 dark:bg-dark-700 text-neutral-700 dark:text-neutral-300 rounded-lg font-medium hover:bg-neutral-200 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors"

@@ -1,9 +1,10 @@
 import axios from 'axios'
 
+// API-URL: Leer lassen damit relative URLs verwendet werden (über Vite Proxy)
 const apiUrl = import.meta.env.VITE_API_URL || ''
 
 const api = axios.create({
-  baseURL: `${apiUrl}/api`,
+  baseURL: apiUrl ? `${apiUrl}/api` : '/api',
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
