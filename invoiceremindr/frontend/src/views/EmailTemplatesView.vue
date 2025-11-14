@@ -63,23 +63,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-3">
-                <!-- Language Selector in View Mode -->
-                <div class="flex items-center gap-2">
-                  <label :for="`view-language-${template.id}`" class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
-                    Language:
-                  </label>
-                  <select
-                    :id="`view-language-${template.id}`"
-                    v-model="template.selectedLanguage"
-                    @change="switchViewLanguage(template)"
-                    class="block bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-1.5 px-2 pr-8 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm"
-                  >
-                    <option value="en">🇬🇧 EN</option>
-                    <option value="de">🇩🇪 DE</option>
-                    <option value="fr">🇫🇷 FR</option>
-                    <option value="es">🇪🇸 ES</option>
-                  </select>
-                </div>
+                <!-- English-only: language selector removed -->
                 <button
                   @click="toggleEdit(template.id)"
                   class="ml-4 inline-flex items-center px-3 py-2 border border-neutral-300 dark:border-dark-600 shadow-soft text-sm leading-4 font-medium rounded-lg text-neutral-700 dark:text-neutral-300 bg-white dark:bg-dark-700 hover:bg-neutral-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
@@ -284,7 +268,7 @@ const isSendingTest = ref(false)
 const editingId = ref(null)
 const editForms = reactive({})
 const previewData = ref(null)
-const allTemplates = ref([]) // Store all templates for all languages
+// English-only: store templates (language fixed to 'en')
 
 // High-converting preset templates with multi-language support
 const tonePresets = {
@@ -796,42 +780,10 @@ const toggleEdit = (templateId) => {
       editForms[templateId] = {
         subject: template.subject,
         body: template.body,
-        language: template.selectedLanguage || template.language,
+        language: 'en',
         template_type: template.template_type
       }
     }
-  }
-}
-
-const switchViewLanguage = (template) => {
-  const selectedLang = template.selectedLanguage
-  
-  // Find the template with the same type but the selected language
-  const targetTemplate = allTemplates.value.find(t => 
-    t.template_type === template.template_type && 
-    t.language === selectedLang
-  )
-  
-  if (targetTemplate) {
-    // Update the template in the view
-    const index = templates.value.findIndex(t => t.template_type === template.template_type)
-    if (index !== -1) {
-      // Preserve the friendly name and description
-      const name = templates.value[index].name
-      const description = templates.value[index].description
-      const selectedLanguage = template.selectedLanguage
-      
-      templates.value[index] = {
-        ...targetTemplate,
-        name,
-        description,
-        selectedLanguage
-      }
-    }
-  } else {
-    notificationStore.error(`No ${getLanguageLabel(selectedLang)} template found for this type`)
-    // Revert language selection
-    template.selectedLanguage = template.language
   }
 }
 
@@ -853,17 +805,11 @@ const saveTemplate = async (templateId) => {
         ...updatedTemplate,
         name: currentTemplate.name,
         description: currentTemplate.description,
-        selectedLanguage: updatedTemplate.language
+        selectedLanguage: 'en'
       }
     }
     
-    // Update the template in allTemplates array
-    const allTemplateIndex = allTemplates.value.findIndex(t => t.id === templateId)
-    if (allTemplateIndex !== -1) {
-      allTemplates.value[allTemplateIndex] = {
-        ...updatedTemplate
-      }
-    }
+    // (English-only) no global multi-language store to update
     
     notificationStore.success('Email template updated successfully!')
     editingId.value = null
@@ -924,71 +870,38 @@ const closePreview = () => {
   previewData.value = null
 }
 
-const getLanguageLabel = (languageCode) => {
-  const labels = {
-    'en': '🇬🇧 English',
-    'de': '🇩🇪 Deutsch',
-    'fr': '🇫🇷 Français',
-    'es': '🇪🇸 Español'
-  }
-  return labels[languageCode] || languageCode
-}
-
 const loadAllTemplates = async () => {
   isLoading.value = true
   try {
-    // Load templates for all languages
-    const languages = ['en', 'de', 'fr', 'es']
-    const allTemplatesData = []
-    
-    for (const lang of languages) {
-      await emailTemplateStore.fetchTemplates(lang)
-      allTemplatesData.push(...emailTemplateStore.templates.map(t => ({ ...t, language: lang })))
-    }
-    
-    allTemplates.value = allTemplatesData
-    
-    // Get user's preferred language (default to 'en' if not set)
-    const userLanguage = authStore.user?.language || 'en'
-    
-    // Group templates by type and show one of each type (default to user's language)
+    // Load English templates only
+    await emailTemplateStore.fetchTemplates('en')
+    const allTemplatesData = emailTemplateStore.templates.map(t => ({ ...t, language: 'en' }))
+
+    // Group templates by type and show one of each required type
     const templatesByType = {}
     const requiredTypes = ['before_due', 'on_due', 'overdue']
-    
+
     requiredTypes.forEach(type => {
-      // Try to find user's language version first, fallback to English, then any language
-      const template = allTemplatesData.find(t => t.template_type === type && t.language === userLanguage) ||
-                      allTemplatesData.find(t => t.template_type === type && t.language === 'en') ||
+      const template = allTemplatesData.find(t => t.template_type === type && t.language === 'en') ||
                       allTemplatesData.find(t => t.template_type === type)
-      if (template) {
-        templatesByType[type] = template
-      }
+      if (template) templatesByType[type] = template
     })
-    
+
     templates.value = Object.values(templatesByType)
-    
+
     // Map template types to friendly names and descriptions
     const templateTypeMap = {
-      'before_due': {
-        name: 'Before Due Date',
-        description: 'Sent before the invoice is due'
-      },
-      'on_due': {
-        name: 'On Due Date',
-        description: 'Sent on the day the invoice is due'
-      },
-      'overdue': {
-        name: 'After Due Date',
-        description: 'Sent after the invoice is overdue'
-      }
+      'before_due': { name: 'Before Due Date', description: 'Sent before the invoice is due' },
+      'on_due': { name: 'On Due Date', description: 'Sent on the day the invoice is due' },
+      'overdue': { name: 'After Due Date', description: 'Sent after the invoice is overdue' }
     }
-    
-    // Enhance templates with friendly names
+
+    // Enhance templates with friendly names and fix language to 'en'
     templates.value = templates.value.map(template => ({
       ...template,
       name: templateTypeMap[template.template_type]?.name || template.template_type,
       description: templateTypeMap[template.template_type]?.description || '',
-      selectedLanguage: template.language // Initialize selectedLanguage for the view mode selector
+      selectedLanguage: 'en'
     }))
   } catch (error) {
     console.error('Failed to load templates:', error)

@@ -141,9 +141,7 @@
               <Badge variant="info">
                 {{ client.invoices_count || 0 }} invoices
               </Badge>
-              <Badge v-if="client.language" variant="secondary">
-                {{ getLanguageFlag(client.language) }} {{ getLanguageLabel(client.language) }}
-              </Badge>
+              <!-- Language badge removed (English-only) -->
             </div>
             <div class="flex items-center space-x-2">
               <router-link :to="`/clients/${client.id}/edit`">
@@ -245,25 +243,7 @@ const getInitials = (name) => {
   return name.substring(0, 2).toUpperCase()
 }
 
-const getLanguageFlag = (languageCode) => {
-  const flags = {
-    'en': '🇬🇧',
-    'de': '🇩🇪',
-    'fr': '🇫🇷',
-    'es': '🇪🇸'
-  }
-  return flags[languageCode] || '🌐'
-}
-
-const getLanguageLabel = (languageCode) => {
-  const labels = {
-    'en': 'EN',
-    'de': 'DE',
-    'fr': 'FR',
-    'es': 'ES'
-  }
-  return labels[languageCode] || languageCode.toUpperCase()
-}
+// English-only: language helpers removed
 
 const formatAddress = (client) => {
   const parts = [

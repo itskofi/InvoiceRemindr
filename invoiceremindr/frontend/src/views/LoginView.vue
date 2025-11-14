@@ -207,7 +207,7 @@
         
         <!-- Trust Signals -->
         <div class="mt-8 space-y-4">
-          <!-- Security Badge with Lock Icon -->
+                    <!-- Security Badge with Lock Icon -->
           <div class="flex items-center justify-center space-x-2 text-xs text-neutral-500 dark:text-neutral-400">
             <svg class="w-4 h-4 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
@@ -215,32 +215,6 @@
             <span class="font-medium">Secure & encrypted login</span>
           </div>
           
-          <!-- Integration Logos -->
-          <div class="flex items-center justify-center space-x-3 py-3">
-            <span class="text-xs text-neutral-400 dark:text-neutral-500 font-medium">Integrates with:</span>
-            <div class="flex items-center space-x-4">
-              <!-- Google Icon -->
-              <div class="group relative" title="Gmail / Google SMTP">
-                <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition-colors" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/>
-                </svg>
-              </div>
-              
-              <!-- Mailgun Icon -->
-              <div class="group relative" title="Mailgun">
-                <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition-colors" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm6.5 8.5l-7 7-3.5-3.5 1.4-1.4 2.1 2.1 5.6-5.6 1.4 1.4z"/>
-                </svg>
-              </div>
-              
-              <!-- SendGrid / SMTP Icon -->
-              <div class="group relative" title="SendGrid & Custom SMTP">
-                <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-            </div>
-          </div>
           
           <!-- Footer Links -->
           <div class="flex items-center justify-center space-x-4 text-xs">
@@ -308,7 +282,6 @@ const features = [
   'Automated payment reminders',
   'Customizable email templates',
   'Track invoice status in real-time',
-  'CSV import for bulk invoices'
 ]
 
 const handleLogin = async () => {

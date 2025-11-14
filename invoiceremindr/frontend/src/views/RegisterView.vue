@@ -303,7 +303,6 @@ const error = ref('')
 const benefits = [
   'Automated payment reminders',
   'Customizable email templates',
-  'CSV import for bulk invoices',
   'Real-time payment tracking'
 ]
 

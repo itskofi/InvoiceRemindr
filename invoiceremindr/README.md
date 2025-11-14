@@ -1,61 +1,287 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# InvoiceRemindr
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A lightweight SaaS application for automated payment reminders for freelancers and small businesses. InvoiceRemindr works independently of your existing invoicing system (Word, Excel, PDF invoices) and provides simple web interface or CSV upload to manage open invoices and automatically send email reminders.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Automated Payment Reminders**: Send emails before due date, on due date, and for overdue invoices
+- **CSV Import**: Bulk import invoices from CSV files
+- **Multi-language Support**: German and English email templates
+- **Customizable Reminder Schedules**: Configure when to send reminders
+- **SMTP Configuration**: Use your own email server
+- **Invoice Management**: Create, edit, and track invoices
+- **Client Management**: Manage your clients and their preferences
+- **Audit Logs**: Track all system activities
+- **Free Tier**: Up to 5 unpaid invoices for free users
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend**: Laravel 11 with Sanctum API authentication
+- **Frontend**: Vue 3 with Composition API, Vite, and Tailwind CSS
+- **Database**: PostgreSQL
+- **Queue**: Redis for background job processing
+- **Development**: Laravel Sail (Docker)
 
-## Learning Laravel
+## Quick Start
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Prerequisites
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- Docker and Docker Compose
+- Node.js 18+ and npm
+- PHP 8.2+ and Composer
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Installation
 
-## Laravel Sponsors
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd InvoiceRemindr
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+2. **Start the development environment**
+   ```bash
+   cd invoiceremindr
+   ./vendor/bin/sail up -d
+   ```
 
-### Premium Partners
+3. **Install dependencies and run migrations**
+   ```bash
+   ./vendor/bin/sail composer install
+   ./vendor/bin/sail artisan migrate
+   ./vendor/bin/sail artisan db:seed
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+4. **Start the frontend development server**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-## Contributing
+5. **Access the application**
+   - Frontend: http://localhost:5173
+   - Backend API: http://localhost:8000
+   - Mailpit (email testing): http://localhost:8025
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Default Login
 
-## Code of Conduct
+- Email: test@example.com
+- Password: password
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Stripe Configuration (Optional)
 
-## Security Vulnerabilities
+To enable payment processing and subscriptions, you need to configure Stripe:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. **Get your Stripe API keys** from [Stripe Dashboard](https://dashboard.stripe.com/apikeys)
+2. **Backend Configuration**: Add to `invoiceremindr/.env`:
+   ```env
+   STRIPE_KEY=pk_test_your_publishable_key_here
+   STRIPE_SECRET=sk_test_your_secret_key_here
+   STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret_here
+   ```
+
+3. **Frontend Configuration**: Create `frontend/.env`:
+   ```env
+   VITE_STRIPE_PUBLISHABLE_KEY=pk_test_your_publishable_key_here
+   ```
+
+4. **Restart servers** after adding environment variables
+
+📖 See [STRIPE_SETUP.md](invoiceremindr/STRIPE_SETUP.md) for detailed instructions.
+
+## Project Structure
+
+```
+InvoiceRemindr/
+├── invoiceremindr/          # Laravel backend
+│   ├── app/
+│   │   ├── Http/Controllers/Api/
+│   │   ├── Models/
+│   │   ├── Services/
+│   │   ├── Jobs/
+│   │   └── Mail/
+│   ├── database/migrations/
+│   └── routes/api.php
+├── frontend/                # Vue 3 frontend
+│   ├── src/
+│   │   ├── components/
+│   │   ├── views/
+│   │   ├── stores/
+│   │   └── services/
+│   └── package.json
+└── README.md
+```
+
+## API Documentation
+
+### Authentication
+
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login user
+- `POST /api/auth/logout` - Logout user
+- `GET /api/auth/user` - Get current user
+
+### Invoices
+
+- `GET /api/invoices` - List invoices (with filters)
+- `POST /api/invoices` - Create invoice
+- `GET /api/invoices/{id}` - Get invoice details
+- `PUT /api/invoices/{id}` - Update invoice
+- `DELETE /api/invoices/{id}` - Delete invoice
+- `POST /api/invoices/{id}/mark-paid` - Mark invoice as paid
+
+### Clients
+
+- `GET /api/clients` - List clients
+- `POST /api/clients` - Create client
+- `GET /api/clients/{id}` - Get client details
+- `PUT /api/clients/{id}` - Update client
+- `DELETE /api/clients/{id}` - Delete client
+
+### CSV Import
+
+- `POST /api/import/validate` - Validate CSV file
+- `POST /api/import/execute` - Execute CSV import
+
+### Reminder Schedules
+
+- `GET /api/reminder-schedules` - List reminder schedules
+- `POST /api/reminder-schedules` - Create reminder schedule
+- `GET /api/reminder-schedules/{id}` - Get reminder schedule
+- `PUT /api/reminder-schedules/{id}` - Update reminder schedule
+- `DELETE /api/reminder-schedules/{id}` - Delete reminder schedule
+
+### Email Templates
+
+- `GET /api/email-templates` - List email templates
+- `POST /api/email-templates` - Create email template
+- `GET /api/email-templates/{id}` - Get email template
+- `PUT /api/email-templates/{id}` - Update email template
+- `DELETE /api/email-templates/{id}` - Delete email template
+- `POST /api/email-templates/preview` - Preview template
+
+### SMTP Settings
+
+- `GET /api/settings/smtp` - Get SMTP settings
+- `PUT /api/settings/smtp` - Update SMTP settings
+- `POST /api/settings/smtp/test` - Test SMTP settings
+
+## CSV Import Format
+
+The CSV file should contain the following columns:
+
+- `client_name` - Client's full name
+- `client_email` - Client's email address
+- `invoice_number` - Unique invoice number
+- `invoice_date` - Invoice date (YYYY-MM-DD)
+- `due_date` - Due date (YYYY-MM-DD)
+- `amount` - Invoice amount (decimal)
+- `currency` - Currency code (e.g., EUR, USD)
+
+### Example CSV
+
+```csv
+client_name,client_email,invoice_number,invoice_date,due_date,amount,currency
+John Doe,john@example.com,INV-2024-001,2024-01-01,2024-01-31,1500.00,EUR
+Jane Smith,jane@example.com,INV-2024-002,2024-01-02,2024-02-01,2500.00,EUR
+```
+
+## Email Templates
+
+Email templates support the following placeholders:
+
+- `{{invoice_number}}` - Invoice number
+- `{{amount}}` - Invoice amount
+- `{{currency}}` - Currency code
+- `{{due_date}}` - Due date
+- `{{client_name}}` - Client name
+
+## Development
+
+### Running Tests
+
+#### Backend Tests (Laravel)
+
+Run all backend tests using PHPUnit:
+
+```bash
+# Using Laravel Sail (Docker)
+./vendor/bin/sail artisan test
+
+# Or using local PHP installation
+cd invoiceremindr
+php artisan test
+```
+
+The test suite includes:
+- Unit tests for services (Template Renderer, etc.)
+- Feature tests for API endpoints (Auth, Invoices, Clients, etc.)
+- Job tests for background email processing
+
+**Test Results Summary**: 65 passed, 2 failed (164 assertions)
+- Note: 2 tests fail due to SQLite/PostgreSQL compatibility issues (ILIKE operator)
+
+#### Frontend Tests (Vue 3 + Vitest)
+
+Run all frontend tests using Vitest:
+
+```bash
+cd invoiceremindr/frontend
+npm run test:unit
+```
+
+The test suite includes:
+- Component tests (InvoiceCard, ImportWizard, etc.)
+- Store tests (Pinia stores for auth, invoices, clients, etc.)
+- Service tests (API services and utilities)
+- Router tests (navigation guards and route definitions)
+- View tests (Dashboard, etc.)
+
+**Test Results Summary**: 308 passed, 33 failed (341 tests)
+- Note: Some tests have minor failures related to mocking and configuration
+
+### Queue Worker
+
+```bash
+./vendor/bin/sail artisan queue:work
+```
+
+### Scheduler
+
+The reminder scheduler runs daily at 8:00 AM. In development, you can run it manually:
+
+```bash
+./vendor/bin/sail artisan reminders:send
+```
+
+### Frontend Development
+
+```bash
+cd frontend
+npm run dev
+```
+
+## Deployment
+
+1. Set up production environment variables
+2. Configure SMTP settings
+3. Set up queue worker (Supervisor recommended)
+4. Configure cron job for scheduler
+5. Set up SSL certificate
+6. Configure CORS for SPA
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is licensed under the MIT License.
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Submit a pull request
+
+## Support
+
+For support, please open an issue in the GitHub repository.

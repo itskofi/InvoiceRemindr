@@ -76,12 +76,6 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
-      path: '/import',
-      name: 'import',
-      component: () => import('../views/ImportWizardView.vue'),
-      meta: { requiresAuth: true }
-    },
-    {
       path: '/reminder-schedules',
       name: 'reminder-schedules',
       component: () => import('../views/ReminderSchedulesView.vue'),

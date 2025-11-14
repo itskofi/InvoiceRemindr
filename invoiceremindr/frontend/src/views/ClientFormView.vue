@@ -65,24 +65,7 @@
               <p v-if="errors.email" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.email }}</p>
             </div>
 
-            <!-- Language -->
-            <div>
-              <label for="language" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Language <span class="text-danger-500 dark:text-danger-400">*</span>
-              </label>
-              <select
-                id="language"
-                v-model="form.language"
-                required
-                class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
-              >
-                <option value="">Select a language</option>
-                <option v-for="lang in languageOptions" :key="lang.value" :value="lang.value">
-                  {{ lang.label }}
-                </option>
-              </select>
-              <p v-if="errors.language" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.language }}</p>
-            </div>
+            <!-- Language selection removed (English-only) -->
 
             <!-- Phone -->
             <div>
@@ -278,12 +261,7 @@ const isSubmitting = ref(false)
 const formError = ref('')
 const errors = ref({})
 
-const languageOptions = [
-  { value: 'en', label: 'English' },
-  { value: 'de', label: 'German (Deutsch)' },
-  { value: 'fr', label: 'French (Français)' },
-  { value: 'es', label: 'Spanish (Español)' },
-]
+// Language options removed — UI is English-only
 
 const countryOptions = [
   { value: 'USA', label: 'United States' },
@@ -321,6 +299,7 @@ const countryOptions = [
 const form = ref({
   name: '',
   email: '',
+  // fixed to English-only
   language: 'en',
   phone: '',
   company_name: '',
@@ -377,7 +356,8 @@ onMounted(async () => {
         form.value = {
           name: client.name || '',
           email: client.email || '',
-          language: client.language || 'en',
+          // enforce English only for UI
+          language: 'en',
           phone: client.phone || '',
           company_name: client.company_name || '',
           address: client.address || '',

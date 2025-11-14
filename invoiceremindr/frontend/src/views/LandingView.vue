@@ -78,16 +78,6 @@
           <div class="mb-10 max-w-4xl mx-auto" data-animate>
             <div class="relative rounded-2xl overflow-hidden shadow-glow-lg border-4 border-primary-400/20 dark:border-primary-600/30 bg-gradient-to-br from-neutral-100 to-neutral-200 dark:from-dark-800 dark:to-dark-900">
               <div class="aspect-video flex items-center justify-center">
-                <video 
-                  class="w-full h-full object-cover cursor-pointer"
-                  controls
-                  playsinline
-                  poster="/intro-poster.svg">
-                  <source src="/intro.mp4" type="video/mp4">
-                  <p class="text-sm text-neutral-500 dark:text-neutral-400 font-medium p-8">
-                    Your browser does not support the video tag. Please upgrade to a modern browser.
-                  </p>
-                </video>
               </div>
             </div>
           </div>
@@ -116,7 +106,7 @@
             </router-link>
           </div>
           
-          <!-- Trust Indicators -->
+          <!-- Trust Indicators 
           <div class="flex flex-wrap items-center justify-center gap-8 text-sm text-neutral-500 dark:text-neutral-400">
             <div class="flex items-center space-x-2">
               <svg class="w-5 h-5 text-success-500" fill="currentColor" viewBox="0 0 20 20">
@@ -137,6 +127,7 @@
               <span>Cancel anytime</span>
             </div>
           </div>
+          -->
         </div>
       </div>
     </section>
@@ -201,7 +192,7 @@
             </p>
           </Card>
           
-          <!-- Feature 2 -->
+          <!-- Feature 2 
           <Card hoverable class="card-hover" data-animate>
             <div class="mb-4">
               <div class="feature-icon w-14 h-14 bg-gradient-to-br from-secondary-500 to-secondary-600 rounded-xl flex items-center justify-center shadow-glow-sm transition-transform duration-300">
@@ -215,6 +206,7 @@
               Import hundreds of invoices and clients in seconds with our smart CSV importer.
             </p>
           </Card>
+          -->
           
           <!-- Feature 3 -->
           <Card hoverable class="card-hover" data-animate>
@@ -303,13 +295,14 @@
               </div>
             </div>
             
-            <ul class="space-y-4 mb-8">
+            <ul class="space-y-4 mb-8"> 
               <li class="flex items-start">
                 <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                 </svg>
                 <span class="text-neutral-600 dark:text-neutral-400">100 invoices per month</span>
               </li>
+              <!--
               <li class="flex items-start">
                 <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
@@ -327,7 +320,7 @@
                   <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                 </svg>
                 <span class="text-neutral-600 dark:text-neutral-400">Basic templates</span>
-              </li>
+              </li> -->
             </ul>
             
             <router-link to="/register">
@@ -338,6 +331,7 @@
           
           <!-- Pro Plan (Popular) -->
           <div class="relative pt-6 popular-plan-container" data-animate>
+            
             <div class="absolute top-0 left-1/2 transform -translate-x-1/2 px-6 py-2.5 bg-gradient-to-r from-primary-500 to-secondary-600 text-white text-base font-bold rounded-full z-10 badge-glow">
               Most Popular
             </div>
@@ -350,7 +344,6 @@
                 <span class="text-neutral-600 dark:text-neutral-400 ml-2">/month</span>
               </div>
             </div>
-            
             <ul class="space-y-4 mb-8">
               <li class="flex items-start">
                 <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
@@ -358,6 +351,7 @@
                 </svg>
                 <span class="text-neutral-600 dark:text-neutral-400"><strong>Unlimited</strong> invoices</span>
               </li>
+              <!--
               <li class="flex items-start">
                 <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
@@ -388,6 +382,7 @@
                 </svg>
                 <span class="text-neutral-600 dark:text-neutral-400">Analytics dashboard</span>
               </li>
+              -->
             </ul>
             
             <router-link to="/register">
@@ -396,7 +391,7 @@
           </Card>
           </div>
           
-          <!-- Enterprise Plan -->
+          <!-- Enterprise Plan 
           <div class="standard-plan-container" data-animate>
           <Card shadow="soft-lg" class="pricing-card">
             <div class="mb-6">
@@ -451,6 +446,8 @@
             </router-link>
           </Card>
           </div>
+          -->
+
         </div>
       </div>
     </section>
