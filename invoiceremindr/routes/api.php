@@ -25,6 +25,12 @@ Route::prefix('email')->group(function () {
     Route::get('/verification-status', [\App\Http\Controllers\Api\EmailVerificationController::class, 'status'])->middleware('auth:sanctum')->name('verification.status');
 });
 
+// Password reset routes
+Route::prefix('password')->group(function () {
+    Route::post('/forgot', [\App\Http\Controllers\Api\PasswordResetController::class, 'sendResetLink']);
+    Route::post('/reset', [\App\Http\Controllers\Api\PasswordResetController::class, 'reset']);
+});
+
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
     // Dashboard routes

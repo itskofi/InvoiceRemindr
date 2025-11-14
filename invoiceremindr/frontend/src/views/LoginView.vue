@@ -155,6 +155,16 @@
               </template>
             </Input>
 
+            <!-- Forgot Password Link -->
+            <div class="flex justify-end">
+              <router-link 
+                to="/forgot-password"
+                class="text-sm font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors"
+              >
+                Forgot password?
+              </router-link>
+            </div>
+
             <!-- Error Message -->
             <div v-if="error" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-4 animate-shake">
               <div class="flex items-center">

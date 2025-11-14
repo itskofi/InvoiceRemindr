@@ -79,15 +79,6 @@ class EmailTemplateController extends Controller
      */
     public function update(Request $request, EmailTemplate $emailTemplate)
     {
-        // Cannot modify system templates
-        if ($emailTemplate->user_id === null) {
-            return response()->json([
-                'message' => 'Cannot modify system templates'
-            ], 403);
-        }
-
-        $this->authorize('update', $emailTemplate);
-
         $validated = $request->validate([
             'language' => 'required|string|in:en,de,fr,es',
             'template_type' => 'required|string|in:before_due,on_due,overdue',
@@ -97,6 +88,27 @@ class EmailTemplateController extends Controller
 
         // Validate template syntax
         $this->validateTemplateSyntax($validated['subject'], $validated['body']);
+
+        // If trying to update a system template, create a user copy instead
+        if ($emailTemplate->user_id === null) {
+            // Check if user already has a custom template for this language/type
+            $userTemplate = EmailTemplate::where('user_id', $request->user()->id)
+                ->where('language', $validated['language'])
+                ->where('template_type', $validated['template_type'])
+                ->first();
+
+            if ($userTemplate) {
+                // Update existing user template
+                $userTemplate->update($validated);
+                return response()->json($userTemplate);
+            } else {
+                // Create new user template
+                $newTemplate = $request->user()->emailTemplates()->create($validated);
+                return response()->json($newTemplate, 201);
+            }
+        }
+
+        $this->authorize('update', $emailTemplate);
 
         $emailTemplate->update($validated);
 
