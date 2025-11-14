@@ -139,8 +139,9 @@ class User extends Authenticatable implements MustVerifyEmail
                 : $this->subscription->plan->invoice_limit;
         }
 
-        // Free tier limit
-        return 5;
+        // Free tier limit - get from database
+        $freePlan = Plan::where('name', 'Free')->first();
+        return $freePlan ? $freePlan->invoice_limit : 5;
     }
 
     /**

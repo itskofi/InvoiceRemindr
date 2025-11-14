@@ -270,8 +270,8 @@ const error = ref(null)
 const plans = ref([])
 const currentSubscription = ref(null)
 const currentPlan = ref(null)
-const invoiceLimit = ref(5)
-const remainingSlots = ref(5)
+const invoiceLimit = ref(0)
+const remainingSlots = ref(0)
 const showPlansModal = ref(false)
 const showDowngradeModal = ref(false)
 const showDowngradeSuccessModal = ref(false)
@@ -293,8 +293,8 @@ const loadData = async () => {
     plans.value = plansResponse.data || plansResponse
     currentSubscription.value = subscriptionResponse.subscription
     currentPlan.value = subscriptionResponse.plan
-    invoiceLimit.value = subscriptionResponse.invoice_limit || 5
-    remainingSlots.value = subscriptionResponse.remaining_slots || 5
+    invoiceLimit.value = subscriptionResponse.invoice_limit ?? 0
+    remainingSlots.value = subscriptionResponse.remaining_slots ?? 0
   } catch (err) {
     console.error('Failed to load subscription data:', err)
     error.value = err.response?.data?.message || err.message || 'Failed to load subscription data. Please try again.'
@@ -356,8 +356,8 @@ const handleConfirmCancel = async () => {
     if (response.subscription) {
       currentSubscription.value = response.subscription
       currentPlan.value = response.plan
-      invoiceLimit.value = response.invoice_limit || 5
-      remainingSlots.value = response.remaining_slots || 0
+      invoiceLimit.value = response.invoice_limit ?? 0
+      remainingSlots.value = response.remaining_slots ?? 0
     }
     
     showCancelModal.value = false
@@ -387,8 +387,8 @@ const handleResume = async () => {
     if (response.subscription) {
       currentSubscription.value = response.subscription
       currentPlan.value = response.plan
-      invoiceLimit.value = response.invoice_limit || 5
-      remainingSlots.value = response.remaining_slots || 0
+      invoiceLimit.value = response.invoice_limit ?? 0
+      remainingSlots.value = response.remaining_slots ?? 0
     }
     
     notificationStore.success(
@@ -420,8 +420,8 @@ const handleConfirmDowngrade = async () => {
     if (response.subscription) {
       currentSubscription.value = response.subscription
       currentPlan.value = response.plan
-      invoiceLimit.value = response.invoice_limit || 5
-      remainingSlots.value = response.remaining_slots || 0
+      invoiceLimit.value = response.invoice_limit ?? 0
+      remainingSlots.value = response.remaining_slots ?? 0
     }
     
     showDowngradeModal.value = false
