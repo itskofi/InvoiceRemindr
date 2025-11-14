@@ -192,22 +192,6 @@
             </p>
           </Card>
           
-          <!-- Feature 2 
-          <Card hoverable class="card-hover" data-animate>
-            <div class="mb-4">
-              <div class="feature-icon w-14 h-14 bg-gradient-to-br from-secondary-500 to-secondary-600 rounded-xl flex items-center justify-center shadow-glow-sm transition-transform duration-300">
-                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
-                </svg>
-              </div>
-            </div>
-            <h3 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-2">CSV Import</h3>
-            <p class="text-neutral-600 dark:text-neutral-400">
-              Import hundreds of invoices and clients in seconds with our smart CSV importer.
-            </p>
-          </Card>
-          -->
-          
           <!-- Feature 3 -->
           <Card hoverable class="card-hover" data-animate>
             <div class="mb-4">

@@ -130,24 +130,6 @@
                 @change-plan="handleChangePlan"
               />
             </div>
-
-            <!-- Available Plans Section -->
-            <div class="animate-fade-in-up" style="animation-delay: 0.1s">
-              <div class="mb-6">
-                <h2 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Available Plans</h2>
-                <p class="text-neutral-600 dark:text-neutral-400">
-                  Choose a subscription plan that fits your business needs. Upgrade or downgrade anytime.
-                </p>
-              </div>
-
-              <Card padding="normal" shadow="soft" class="bg-gradient-to-br from-white to-neutral-50 dark:from-dark-800 dark:to-dark-900">
-                <SubscriptionPlans
-                  :plans="plans"
-                  :current-subscription="currentSubscription"
-                  @select-plan="handleSelectPlan"
-                />
-              </Card>
-            </div>
           </div>
 
           <!-- Right Column: Billing Information -->
@@ -233,10 +215,19 @@
         </div>
       </div>
     </div>
+
+    <!-- Plans Modal -->
+    <SubscriptionPlansModal
+      :is-open="showPlansModal"
+      :plans="plans"
+      :current-subscription="currentSubscription"
+      @close="closePlansModal"
+      @select-plan="handleSelectPlan"
+    />
   </AppLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLayout from '../components/AppLayout.vue'
@@ -245,6 +236,7 @@ import Spinner from '../components/ui/Spinner.vue'
 import subscriptionService from '../services/subscriptionService'
 import SubscriptionStatus from '../components/SubscriptionStatus.vue'
 import SubscriptionPlans from '../components/SubscriptionPlans.vue'
+import SubscriptionPlansModal from '../components/SubscriptionPlansModal.vue'
 
 const router = useRouter()
 
@@ -255,6 +247,7 @@ const currentSubscription = ref(null)
 const currentPlan = ref(null)
 const invoiceLimit = ref(5)
 const remainingSlots = ref(5)
+const showPlansModal = ref(false)
 
 onMounted(async () => {
   await loadData()
@@ -299,7 +292,7 @@ const handleSelectPlan = (plan) => {
 }
 
 const handleUpgrade = () => {
-  router.push({ name: 'subscription' })
+  showPlansModal.value = true
 }
 
 const handleCancel = async () => {
@@ -329,7 +322,11 @@ const handleResume = async () => {
 }
 
 const handleChangePlan = () => {
-  router.push({ name: 'subscription' })
+  showPlansModal.value = true
+}
+
+const closePlansModal = () => {
+  showPlansModal.value = false
 }
 </script>
 
