@@ -224,6 +224,19 @@
       @close="closePlansModal"
       @select-plan="handleSelectPlan"
     />
+
+    <!-- Downgrade Confirmation Modal -->
+    <ConfirmDowngradeModal
+      :is-open="showDowngradeModal"
+      @close="closeDowngradeModal"
+      @confirm="handleConfirmDowngrade"
+    />
+
+    <!-- Downgrade Success Modal -->
+    <DowngradeSuccessModal
+      :is-open="showDowngradeSuccessModal"
+      @close="closeDowngradeSuccessModal"
+    />
   </AppLayout>
 </template>
 
@@ -237,6 +250,8 @@ import subscriptionService from '../services/subscriptionService'
 import SubscriptionStatus from '../components/SubscriptionStatus.vue'
 import SubscriptionPlans from '../components/SubscriptionPlans.vue'
 import SubscriptionPlansModal from '../components/SubscriptionPlansModal.vue'
+import ConfirmDowngradeModal from '../components/ConfirmDowngradeModal.vue'
+import DowngradeSuccessModal from '../components/DowngradeSuccessModal.vue'
 
 const router = useRouter()
 
@@ -248,6 +263,8 @@ const currentPlan = ref(null)
 const invoiceLimit = ref(5)
 const remainingSlots = ref(5)
 const showPlansModal = ref(false)
+const showDowngradeModal = ref(false)
+const showDowngradeSuccessModal = ref(false)
 
 onMounted(async () => {
   await loadData()
@@ -285,10 +302,31 @@ const formatDate = (dateString) => {
 }
 
 const handleSelectPlan = (plan) => {
-  router.push({
-    name: 'checkout',
-    query: { planId: plan.id },
-  })
+  // Helper to check if amount is zero
+  const normalizeAmount = (amount) => {
+    if (amount === null || amount === undefined) return 0
+    return typeof amount === 'string' ? parseFloat(amount) || 0 : amount
+  }
+  
+  const isAmountZero = (amount) => {
+    const numAmount = normalizeAmount(amount)
+    return numAmount === 0 || !numAmount
+  }
+  
+  // Check if user is downgrading to free plan
+  const isDowngradeToFree = currentSubscription.value && isAmountZero(plan.amount)
+  
+  if (isDowngradeToFree) {
+    // Show confirmation modal
+    showDowngradeModal.value = true
+  } else {
+    // Navigate to checkout for paid plans
+    closePlansModal()
+    router.push({
+      name: 'checkout',
+      query: { planId: plan.id },
+    })
+  }
 }
 
 const handleUpgrade = () => {
@@ -327,6 +365,28 @@ const handleChangePlan = () => {
 
 const closePlansModal = () => {
   showPlansModal.value = false
+}
+
+const handleConfirmDowngrade = async () => {
+  try {
+    await subscriptionService.cancelSubscription(false)
+    await loadData()
+    showDowngradeModal.value = false
+    closePlansModal()
+    showDowngradeSuccessModal.value = true
+  } catch (error) {
+    console.error('Failed to downgrade to free plan:', error)
+    alert('Failed to cancel subscription. Please try again.')
+    throw error
+  }
+}
+
+const closeDowngradeModal = () => {
+  showDowngradeModal.value = false
+}
+
+const closeDowngradeSuccessModal = () => {
+  showDowngradeSuccessModal.value = false
 }
 </script>
 

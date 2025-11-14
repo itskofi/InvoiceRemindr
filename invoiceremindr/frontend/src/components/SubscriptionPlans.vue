@@ -60,15 +60,15 @@
         <button
           v-if="!isCurrentPlan(plan.id, plan.amount)"
           @click="$emit('select-plan', plan)"
-          :disabled="isAmountZero(plan.amount) && currentSubscription"
+          :disabled="false"
           class="w-full px-4 py-2 rounded-lg font-medium transition-colors"
           :class="
             isAmountZero(plan.amount) && currentSubscription
-              ? 'bg-slate-100 dark:bg-dark-700 text-slate-400 dark:text-neutral-500 cursor-not-allowed'
+              ? 'bg-warning-600 text-white hover:bg-warning-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-warning-500'
               : 'bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500'
           "
         >
-          {{ isAmountZero(plan.amount) ? 'Free Plan' : 'Select Plan' }}
+          {{ isAmountZero(plan.amount) && currentSubscription ? 'Downgrade to Free' : (isAmountZero(plan.amount) ? 'Free Plan' : 'Select Plan') }}
         </button>
         <button
           v-else
