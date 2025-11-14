@@ -31,16 +31,14 @@
           </button>
         </div>
         
-        <router-link to="/invoices/new">
-          <Button variant="primary" size="lg">
-            <template #icon>
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-              </svg>
-            </template>
-            New Invoice
-          </Button>
-        </router-link>
+        <Button @click="handleNewInvoiceClick" variant="primary" size="lg">
+          <template #icon>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+          </template>
+          New Invoice
+        </Button>
       </div>
     </div>
 
@@ -259,16 +257,14 @@
         </div>
         <h3 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-2">No invoices found</h3>
         <p class="text-neutral-600 dark:text-neutral-400 mb-6">Get started by creating your first invoice.</p>
-        <router-link to="/invoices/new">
-          <Button variant="primary" size="lg">
-            <template #icon>
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-              </svg>
-            </template>
-            Create Invoice
-          </Button>
-        </router-link>
+        <Button @click="handleNewInvoiceClick" variant="primary" size="lg">
+          <template #icon>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+          </template>
+          Create Invoice
+        </Button>
       </div>
     </Card>
 
@@ -482,11 +478,23 @@
       </div>
     </Card>
   </AppLayout>
+
+  <!-- Upgrade Limit Modal -->
+  <UpgradeLimitModal
+    :is-open="showUpgradeModal"
+    :invoice-limit="subscriptionStore.invoiceLimit"
+    :unpaid-count="unpaidInvoiceCount"
+    :current-plan="subscriptionStore.plan?.name || 'Free'"
+    @close="closeUpgradeModal"
+    @upgrade="goToSubscription"
+  />
 </template>
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useInvoiceStore } from '@/stores/invoices'
+import { useSubscriptionStore } from '@/stores/subscription'
 import { useNotificationStore } from '@/stores/notifications'
 import { useDarkMode } from '@/composables/useDarkMode'
 import AppLayout from '@/components/AppLayout.vue'
@@ -495,15 +503,19 @@ import Badge from '@/components/ui/Badge.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import Spinner from '@/components/ui/Spinner.vue'
+import UpgradeLimitModal from '@/components/UpgradeLimitModal.vue'
 import DoughnutChart from '@/components/charts/DoughnutChart.vue'
 import BarChart from '@/components/charts/BarChart.vue'
 import { colors } from '@/utils/chartConfig'
 
+const router = useRouter()
 const invoiceStore = useInvoiceStore()
+const subscriptionStore = useSubscriptionStore()
 const notificationStore = useNotificationStore()
 const { isDark } = useDarkMode()
 
 const viewMode = ref('list') // 'list' or 'grid'
+const showUpgradeModal = ref(false)
 
 // Force chart re-render on theme change
 const chartKey = ref(0)
@@ -535,6 +547,12 @@ const uniqueClients = computed(() => {
   })
   
   return Array.from(clientsMap.values()).sort((a, b) => a.name.localeCompare(b.name))
+})
+
+// Count unpaid invoices
+const unpaidInvoiceCount = computed(() => {
+  const invoices = invoiceStore.invoices || []
+  return invoices.filter(invoice => !invoice.is_paid).length
 })
 
 // Computed summary statistics
@@ -748,6 +766,24 @@ const formatCurrency = (amount, currency) => {
   }).format(amount)
 }
 
+const handleNewInvoiceClick = () => {
+  // Check if user can create more invoices
+  if (subscriptionStore.isAtLimit) {
+    showUpgradeModal.value = true
+  } else {
+    router.push('/invoices/new')
+  }
+}
+
+const closeUpgradeModal = () => {
+  showUpgradeModal.value = false
+}
+
+const goToSubscription = () => {
+  showUpgradeModal.value = false
+  router.push('/subscription')
+}
+
 const applyFilters = () => {
   invoiceStore.setFilters(filters.value)
   invoiceStore.fetchInvoices(1, filters.value)
@@ -822,5 +858,6 @@ const nextPage = () => {
 
 onMounted(() => {
   invoiceStore.fetchInvoices()
+  subscriptionStore.fetchSubscriptionData()
 })
 </script>
