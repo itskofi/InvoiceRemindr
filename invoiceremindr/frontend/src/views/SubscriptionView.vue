@@ -237,6 +237,13 @@
       :is-open="showDowngradeSuccessModal"
       @close="closeDowngradeSuccessModal"
     />
+
+    <!-- Cancel Confirmation Modal -->
+    <ConfirmCancelModal
+      :is-open="showCancelModal"
+      @close="closeCancelModal"
+      @confirm="handleConfirmCancel"
+    />
   </AppLayout>
 </template>
 
@@ -252,6 +259,7 @@ import SubscriptionPlans from '../components/SubscriptionPlans.vue'
 import SubscriptionPlansModal from '../components/SubscriptionPlansModal.vue'
 import ConfirmDowngradeModal from '../components/ConfirmDowngradeModal.vue'
 import DowngradeSuccessModal from '../components/DowngradeSuccessModal.vue'
+import ConfirmCancelModal from '../components/ConfirmCancelModal.vue'
 import { useNotificationStore } from '../stores/notifications'
 
 const router = useRouter()
@@ -267,6 +275,7 @@ const remainingSlots = ref(5)
 const showPlansModal = ref(false)
 const showDowngradeModal = ref(false)
 const showDowngradeSuccessModal = ref(false)
+const showCancelModal = ref(false)
 
 onMounted(async () => {
   await loadData()
@@ -335,14 +344,24 @@ const handleUpgrade = () => {
   showPlansModal.value = true
 }
 
-const handleCancel = async () => {
-  if (!confirm('Are you sure you want to cancel your subscription?')) {
-    return
-  }
+const handleCancel = () => {
+  showCancelModal.value = true
+}
 
+const handleConfirmCancel = async () => {
   try {
-    await subscriptionService.cancelSubscription(false)
-    await loadData()
+    const response = await subscriptionService.cancelSubscription(false)
+    
+    // Update local state with response data
+    if (response.subscription) {
+      currentSubscription.value = response.subscription
+      currentPlan.value = response.plan
+      invoiceLimit.value = response.invoice_limit || 5
+      remainingSlots.value = response.remaining_slots || 0
+    }
+    
+    showCancelModal.value = false
+    
     notificationStore.success(
       'Your subscription will be cancelled at the end of the billing period.',
       'Subscription Cancelled'
@@ -356,10 +375,22 @@ const handleCancel = async () => {
   }
 }
 
+const closeCancelModal = () => {
+  showCancelModal.value = false
+}
+
 const handleResume = async () => {
   try {
-    await subscriptionService.resumeSubscription()
-    await loadData()
+    const response = await subscriptionService.resumeSubscription()
+    
+    // Update local state with response data
+    if (response.subscription) {
+      currentSubscription.value = response.subscription
+      currentPlan.value = response.plan
+      invoiceLimit.value = response.invoice_limit || 5
+      remainingSlots.value = response.remaining_slots || 0
+    }
+    
     notificationStore.success(
       'Your subscription has been successfully resumed.',
       'Subscription Resumed'
@@ -383,8 +414,16 @@ const closePlansModal = () => {
 
 const handleConfirmDowngrade = async () => {
   try {
-    await subscriptionService.cancelSubscription(false)
-    await loadData()
+    const response = await subscriptionService.cancelSubscription(false)
+    
+    // Update local state with response data
+    if (response.subscription) {
+      currentSubscription.value = response.subscription
+      currentPlan.value = response.plan
+      invoiceLimit.value = response.invoice_limit || 5
+      remainingSlots.value = response.remaining_slots || 0
+    }
+    
     showDowngradeModal.value = false
     closePlansModal()
     showDowngradeSuccessModal.value = true

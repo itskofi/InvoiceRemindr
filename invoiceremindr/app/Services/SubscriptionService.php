@@ -97,6 +97,9 @@ class SubscriptionService
                 'status' => 'canceled',
                 'ends_at' => now(),
             ]);
+            
+            // Clear user's subscription reference immediately
+            $subscription->user->update(['subscription_id' => null]);
         } else {
             // Subscription will end at period end
             $stripeSubscription = $this->stripeService->retrieveSubscription($subscription->stripe_subscription_id);
@@ -114,7 +117,7 @@ class SubscriptionService
             }
         }
 
-        return $subscription->fresh();
+        return $subscription->fresh(['plan', 'user']);
     }
 
     /**
@@ -130,9 +133,15 @@ class SubscriptionService
 
         $subscription->update([
             'ends_at' => null,
+            'status' => 'active',
         ]);
+        
+        // Ensure user has subscription reference
+        if ($subscription->user->subscription_id !== $subscription->id) {
+            $subscription->user->update(['subscription_id' => $subscription->id]);
+        }
 
-        return $subscription->fresh();
+        return $subscription->fresh(['plan', 'user']);
     }
 
     /**

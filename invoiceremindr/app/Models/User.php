@@ -114,6 +114,8 @@ class User extends Authenticatable implements MustVerifyEmail
             return false;
         }
 
+        // Subscription is active if status is active/trialing
+        // AND either no end date OR end date is in the future
         return $this->subscription->isActive() && 
                (!$this->subscription->ends_at || $this->subscription->ends_at->isFuture());
     }

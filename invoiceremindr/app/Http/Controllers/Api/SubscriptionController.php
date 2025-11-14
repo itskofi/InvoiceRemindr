@@ -38,6 +38,9 @@ class SubscriptionController extends Controller
     public function current(Request $request): JsonResponse
     {
         $user = $request->user();
+        
+        // Reload user with subscription relationship to ensure fresh data
+        $user->load(['subscription.plan']);
 
         if (!$user->subscription) {
             return response()->json([
@@ -48,7 +51,7 @@ class SubscriptionController extends Controller
             ]);
         }
 
-        $subscription = $user->subscription->load('plan');
+        $subscription = $user->subscription;
         
         // Load current_period_end from Stripe subscription if available
         try {
@@ -170,9 +173,16 @@ class SubscriptionController extends Controller
                 $user->subscription,
                 $plan
             );
+            
+            // Reload user to get fresh subscription data
+            $user->refresh();
+            $user->load(['subscription.plan']);
 
             return response()->json([
                 'subscription' => $subscription->load('plan'),
+                'plan' => $subscription->plan,
+                'invoice_limit' => $user->invoiceLimit(),
+                'remaining_slots' => $user->remainingInvoiceSlots(),
                 'message' => 'Subscription updated successfully.',
             ]);
         } catch (\Exception $e) {
@@ -203,9 +213,16 @@ class SubscriptionController extends Controller
                 $user->subscription,
                 $immediately
             );
+            
+            // Reload user to get fresh subscription data
+            $user->refresh();
+            $user->load(['subscription.plan']);
 
             return response()->json([
                 'subscription' => $subscription->load('plan'),
+                'plan' => $subscription->plan,
+                'invoice_limit' => $user->invoiceLimit(),
+                'remaining_slots' => $user->remainingInvoiceSlots(),
                 'message' => $immediately 
                     ? 'Subscription cancelled immediately.' 
                     : 'Subscription will be cancelled at the end of the billing period.',
@@ -235,9 +252,16 @@ class SubscriptionController extends Controller
             $subscription = $this->subscriptionService->resumeSubscription(
                 $user->subscription
             );
+            
+            // Reload user to get fresh subscription data
+            $user->refresh();
+            $user->load(['subscription.plan']);
 
             return response()->json([
                 'subscription' => $subscription->load('plan'),
+                'plan' => $subscription->plan,
+                'invoice_limit' => $user->invoiceLimit(),
+                'remaining_slots' => $user->remainingInvoiceSlots(),
                 'message' => 'Subscription resumed successfully.',
             ]);
         } catch (\Exception $e) {
