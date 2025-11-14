@@ -17,7 +17,7 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0', // Wichtig: Lauscht auf allen Interfaces, nicht nur localhost
-    port: 5174, // Geändert auf 5174 da 5173 von Docker belegt ist
+    port: 5173, 
     strictPort: true,
     proxy: {
       '/api': {

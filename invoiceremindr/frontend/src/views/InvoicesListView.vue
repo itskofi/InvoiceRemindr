@@ -245,43 +245,6 @@
         </div>
       </Card>
     </div>
-
-    <!-- Analytics Charts Section -->
-    <div v-if="!invoiceStore.loading && invoiceStore.invoices.length > 0" class="mb-6 space-y-6">
-      <!-- Status Distribution & Top Clients Row -->
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <!-- Status Distribution Mini Donut -->
-        <Card title="Status Distribution" class="animate-fade-in-up">
-          <template #headerAction>
-            <span class="text-xs text-neutral-500 dark:text-neutral-400">Filtered view</span>
-          </template>
-          <div class="h-56 flex items-center justify-center">
-            <div class="w-56 h-56">
-              <DoughnutChart v-if="invoiceStatusChartData" :data="invoiceStatusChartData" :key="chartKey" />
-            </div>
-            <Spinner v-if="!invoiceStatusChartData" size="sm" />
-          </div>
-        </Card>
-
-        <!-- Top Clients by Outstanding Amount -->
-        <Card title="Top Clients by Outstanding" class="lg:col-span-2 animate-fade-in-up animation-delay-100">
-          <template #headerAction>
-            <span class="text-xs text-neutral-500 dark:text-neutral-400">Top 5</span>
-          </template>
-          <div class="h-56 w-full">
-            <BarChart v-if="topClientsChartData" :data="topClientsChartData" :horizontal="true" :options="topClientsChartOptions" :key="chartKey" />
-            <div v-else class="flex flex-col items-center justify-center h-full text-center px-4">
-              <svg class="w-12 h-12 text-neutral-300 dark:text-neutral-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
-              <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400">No outstanding invoices</p>
-              <p class="text-xs text-neutral-500 dark:text-neutral-500 mt-1">All invoices are paid!</p>
-            </div>
-          </div>
-        </Card>
-      </div>
-    </div>
-
     <!-- Invoices Content -->
     <Card v-if="invoiceStore.loading" padding="lg">
       <Spinner size="lg" centered label="Loading invoices..." />
