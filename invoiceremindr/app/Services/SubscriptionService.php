@@ -100,9 +100,18 @@ class SubscriptionService
         } else {
             // Subscription will end at period end
             $stripeSubscription = $this->stripeService->retrieveSubscription($subscription->stripe_subscription_id);
-            $subscription->update([
-                'ends_at' => \Carbon\Carbon::createFromTimestamp($stripeSubscription->current_period_end),
-            ]);
+            
+            // Check if current_period_end exists and is not null
+            if ($stripeSubscription->current_period_end) {
+                $subscription->update([
+                    'ends_at' => \Carbon\Carbon::createFromTimestamp($stripeSubscription->current_period_end),
+                ]);
+            } else {
+                // Fallback to 30 days from now if period end is not available
+                $subscription->update([
+                    'ends_at' => now()->addDays(30),
+                ]);
+            }
         }
 
         return $subscription->fresh();
