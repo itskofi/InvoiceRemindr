@@ -192,9 +192,9 @@
             <div class="flex items-start space-x-2">
               <input
                 id="terms"
+                ref="termsCheckbox"
                 v-model="form.terms_accepted"
                 type="checkbox"
-                required
                 class="mt-0.5 w-4 h-4 text-secondary-600 bg-white dark:bg-dark-700 border-neutral-300 dark:border-dark-600 rounded focus:ring-secondary-500 focus:ring-2"
               />
               <label for="terms" class="text-xs text-neutral-600 dark:text-neutral-400">
@@ -203,6 +203,11 @@
                 and
                 <router-link to="/privacy-policy" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Privacy Policy</router-link>
               </label>
+            </div>
+            
+            <!-- Custom Terms Error -->
+            <div v-if="termsError" class="rounded-lg bg-warning-50 dark:bg-warning-900/20 border border-warning-200 dark:border-warning-800 p-3">
+              <p class="text-sm text-warning-700 dark:text-warning-300">{{ termsError }}</p>
             </div>
 
             <!-- Error Message -->
@@ -288,6 +293,9 @@ const router = useRouter()
 const authStore = useAuthStore()
 const notificationStore = useNotificationStore()
 
+const termsCheckbox = ref(null)
+const termsError = ref('')
+
 const form = ref({
   name: '',
   email: '',
@@ -308,9 +316,16 @@ const benefits = [
 
 const handleRegister = async () => {
   error.value = ''
+  termsError.value = ''
+  
+  // Custom validation for terms
+  if (!form.value.terms_accepted) {
+    termsError.value = 'You must accept the Terms of Service and Privacy Policy to continue.'
+    return
+  }
   
   try {
-    const response = await authStore.register(form.value)
+    await authStore.register(form.value)
     notificationStore.success('Registration successful! Please check your email to verify your account before logging in.')
     
     // Redirect to a verification pending page or login
