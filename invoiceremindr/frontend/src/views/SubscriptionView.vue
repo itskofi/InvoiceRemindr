@@ -252,8 +252,10 @@ import SubscriptionPlans from '../components/SubscriptionPlans.vue'
 import SubscriptionPlansModal from '../components/SubscriptionPlansModal.vue'
 import ConfirmDowngradeModal from '../components/ConfirmDowngradeModal.vue'
 import DowngradeSuccessModal from '../components/DowngradeSuccessModal.vue'
+import { useNotificationStore } from '../stores/notifications'
 
 const router = useRouter()
+const notificationStore = useNotificationStore()
 
 const loading = ref(false)
 const error = ref(null)
@@ -341,10 +343,16 @@ const handleCancel = async () => {
   try {
     await subscriptionService.cancelSubscription(false)
     await loadData()
-    alert('Your subscription will be cancelled at the end of the billing period.')
+    notificationStore.success(
+      'Your subscription will be cancelled at the end of the billing period.',
+      'Subscription Cancelled'
+    )
   } catch (error) {
     console.error('Failed to cancel subscription:', error)
-    alert('Failed to cancel subscription. Please try again.')
+    notificationStore.error(
+      'Failed to cancel subscription. Please try again.',
+      'Cancellation Failed'
+    )
   }
 }
 
@@ -352,10 +360,16 @@ const handleResume = async () => {
   try {
     await subscriptionService.resumeSubscription()
     await loadData()
-    alert('Subscription resumed successfully.')
+    notificationStore.success(
+      'Your subscription has been successfully resumed.',
+      'Subscription Resumed'
+    )
   } catch (error) {
     console.error('Failed to resume subscription:', error)
-    alert('Failed to resume subscription. Please try again.')
+    notificationStore.error(
+      'Failed to resume subscription. Please try again.',
+      'Resume Failed'
+    )
   }
 }
 
@@ -376,7 +390,10 @@ const handleConfirmDowngrade = async () => {
     showDowngradeSuccessModal.value = true
   } catch (error) {
     console.error('Failed to downgrade to free plan:', error)
-    alert('Failed to cancel subscription. Please try again.')
+    notificationStore.error(
+      'Failed to cancel subscription. Please try again.',
+      'Downgrade Failed'
+    )
     throw error
   }
 }
