@@ -421,170 +421,171 @@
           </p>
         </div>
         
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          <!-- Starter Plan -->
-          <div class="standard-plan-container" data-animate>
-          <Card shadow="soft-lg" class="pricing-card">
-            <div class="mb-6">
-              <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Starter</h3>
-              <div class="flex items-baseline">
-                <span class="text-4xl font-bold text-neutral-900 dark:text-neutral-50">$19</span>
-                <span class="text-neutral-600 dark:text-neutral-400 ml-2">/month</span>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          <!-- Free Plan -->
+          <div class="bg-white dark:bg-dark-800 rounded-lg border-2 border-slate-200 dark:border-dark-700 hover:border-slate-300 dark:hover:border-dark-600 transition-all duration-200" data-animate>
+            <div class="p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-semibold text-slate-900 dark:text-neutral-50">Free</h3>
               </div>
+
+              <div class="mb-4">
+                <div class="text-3xl font-bold text-slate-900 dark:text-neutral-50">
+                  Free
+                </div>
+                <div class="text-sm text-slate-600 dark:text-neutral-400 mt-1">
+                  forever
+                </div>
+              </div>
+
+              <ul class="space-y-2 mb-6">
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Up to 10 invoices per month
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  1 reminder schedule
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Basic email templates
+                </li>
+              </ul>
+
+              <router-link to="/register">
+                <button class="w-full px-4 py-2 rounded-lg font-medium transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                  Get Started
+                </button>
+              </router-link>
             </div>
-            
-            <ul class="space-y-4 mb-8"> 
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">100 invoices per month</span>
-              </li>
-              <!--
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">2 reminder schedules</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">Email support</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">Basic templates</span>
-              </li> -->
-            </ul>
-            
-            <router-link to="/register">
-              <Button variant="primary" size="lg" full-width>Start Free Trial</Button>
-            </router-link>
-          </Card>
+          </div>
+
+          <!-- Starter Plan -->
+          <div class="bg-white dark:bg-dark-800 rounded-lg border-2 border-slate-200 dark:border-dark-700 hover:border-slate-300 dark:hover:border-dark-600 transition-all duration-200" data-animate>
+            <div class="p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-semibold text-slate-900 dark:text-neutral-50">Starter</h3>
+              </div>
+
+              <div class="mb-4">
+                <div class="text-3xl font-bold text-slate-900 dark:text-neutral-50">
+                  $19
+                </div>
+                <div class="text-sm text-slate-600 dark:text-neutral-400 mt-1">
+                  per month
+                </div>
+              </div>
+
+              <ul class="space-y-2 mb-6">
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Up to 100 invoices per month
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  5 reminder schedules
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Custom email templates
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Email support
+                </li>
+              </ul>
+
+              <router-link to="/register">
+                <button class="w-full px-4 py-2 rounded-lg font-medium transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                  Start Free Trial
+                </button>
+              </router-link>
+            </div>
           </div>
           
           <!-- Pro Plan (Popular) -->
-          <div class="relative pt-6 popular-plan-container" data-animate>
-            
-            <div class="absolute top-0 left-1/2 transform -translate-x-1/2 px-6 py-2.5 bg-gradient-to-r from-primary-500 to-secondary-600 text-white text-base font-bold rounded-full z-10 badge-glow">
-              Most Popular
+          <div class="bg-white dark:bg-dark-800 rounded-lg border-2 border-primary-500 dark:border-primary-400 shadow-lg ring-2 ring-primary-200 dark:ring-primary-800 bg-gradient-to-br from-primary-50/50 to-white dark:from-primary-900/20 dark:to-dark-800 transition-all duration-200 relative" data-animate>
+            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-600 text-white">
+                Most Popular
+              </span>
             </div>
-            <Card shadow="soft-xl" class="pricing-card border-2 border-primary-400 dark:border-primary-600">
             
-            <div class="mb-6">
-              <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Pro</h3>
-              <div class="flex items-baseline">
-                <span class="text-4xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">$49</span>
-                <span class="text-neutral-600 dark:text-neutral-400 ml-2">/month</span>
+            <div class="p-6 pt-8">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-semibold text-slate-900 dark:text-neutral-50">Pro</h3>
               </div>
-            </div>
-            <ul class="space-y-4 mb-8">
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400"><strong>Unlimited</strong> invoices</span>
-              </li>
-              <!--
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400"><strong>Unlimited</strong> reminder schedules</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">Priority support</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">Custom templates</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">CSV import</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">Analytics dashboard</span>
-              </li>
-              -->
-            </ul>
-            
-            <router-link to="/register">
-              <Button variant="primary" size="lg" full-width>Start Free Trial</Button>
-            </router-link>
-          </Card>
-          </div>
-          
-          <!-- Enterprise Plan 
-          <div class="standard-plan-container" data-animate>
-          <Card shadow="soft-lg" class="pricing-card">
-            <div class="mb-6">
-              <h3 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Enterprise</h3>
-              <div class="flex items-baseline">
-                <span class="text-4xl font-bold text-neutral-900 dark:text-neutral-50">$99</span>
-                <span class="text-neutral-600 dark:text-neutral-400 ml-2">/month</span>
+
+              <div class="mb-4">
+                <div class="text-3xl font-bold text-slate-900 dark:text-neutral-50">
+                  $49
+                </div>
+                <div class="text-sm text-slate-600 dark:text-neutral-400 mt-1">
+                  per month
+                </div>
               </div>
+
+              <ul class="space-y-2 mb-6">
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <strong>Unlimited</strong> invoices
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <strong>Unlimited</strong> schedules
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Custom email templates
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Priority support
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  CSV import
+                </li>
+                <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
+                  <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Analytics dashboard
+                </li>
+              </ul>
+
+              <router-link to="/register">
+                <button class="w-full px-4 py-2 rounded-lg font-medium transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                  Start Free Trial
+                </button>
+              </router-link>
             </div>
-            
-            <ul class="space-y-4 mb-8">
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400"><strong>Everything in Pro</strong></span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">Multi-user access</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">API access</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">Custom integrations</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">Dedicated support</span>
-              </li>
-              <li class="flex items-start">
-                <svg class="w-5 h-5 text-success-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-neutral-600 dark:text-neutral-400">White-label options</span>
-              </li>
-            </ul>
-            
-            <router-link to="/register">
-              <Button variant="primary" size="lg" full-width>Start Free Trial</Button>
-            </router-link>
-          </Card>
           </div>
-          -->
 
         </div>
       </div>
@@ -987,26 +988,6 @@ onUnmounted(() => {
   animation: flame-glow 3s ease-in-out infinite;
 }
 
-/* Popular plan container */
-.popular-plan-container {
-  transform: scale(1.08);
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.popular-plan-container:hover {
-  transform: scale(1.12);
-}
-
-/* Standard plans - slightly smaller to emphasize Pro */
-.standard-plan-container {
-  transform: scale(0.95);
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.standard-plan-container:hover {
-  transform: scale(1.0);
-}
-
 /* Glow pulse for CTAs */
 @keyframes glow-pulse {
   0%, 100% {
@@ -1056,57 +1037,6 @@ onUnmounted(() => {
 
 :deep(.card-hover:hover .feature-icon) {
   animation: icon-bounce 0.6s ease;
-}
-
-/* Pricing card special effect */
-:deep(.pricing-card) {
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
-}
-
-/* Regular plans hover */
-:deep(.pricing-card:hover) {
-  transform: translateY(-12px) scale(1);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-}
-
-:deep(.pricing-card::before) {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  right: -2px;
-  bottom: -2px;
-  background: linear-gradient(45deg, #FF6B6B, #FFA500, #FF6B6B);
-  background-size: 400%;
-  z-index: -1;
-  border-radius: 0.75rem;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  animation: gradient-shift 3s ease infinite;
-}
-
-:deep(.pricing-card:hover::before) {
-  opacity: 0.2;
-}
-
-/* Override hover for popular plan - let container handle scaling */
-:deep(.popular-plan-container .pricing-card:hover) {
-  transform: translateY(-12px);
-}
-
-:deep(.popular-plan-container:hover .pricing-card::before) {
-  opacity: 0.15;
-}
-
-/* Override hover for standard plans - let container handle scaling */
-:deep(.standard-plan-container .pricing-card:hover) {
-  transform: translateY(-12px);
-}
-
-:deep(.standard-plan-container:hover .pricing-card::before) {
-  opacity: 0.15;
 }
 
 /* Smooth scrolling */
