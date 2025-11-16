@@ -19,7 +19,7 @@
         <div class="flex items-center justify-between px-6 py-5 border-b border-neutral-200 dark:border-dark-700">
           <router-link to="/dashboard" class="flex items-center space-x-3 group">
             <div class="w-10 h-10 rounded-xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-200">
-              <img src="/logo-icon.svg" alt="InvoiceRemindr Logo" class="w-full h-full" />
+              <img src="/logo-icon.svg?v=5" alt="InvoiceRemindr Logo" class="w-full h-full" />
             </div>
             <span 
               v-if="!isCollapsed" 

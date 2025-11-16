@@ -13,7 +13,7 @@
         <!-- Logo -->
         <router-link to="/" class="flex items-center space-x-3 animate-fade-in-down hover:opacity-90 transition-opacity cursor-pointer">
           <div class="w-12 h-12 rounded-xl flex items-center justify-center">
-            <img src="/logo-icon.svg" alt="InvoiceRemindr Logo" class="w-full h-full" />
+            <img src="/logo-icon.svg?v=5" alt="InvoiceRemindr Logo" class="w-full h-full" />
           </div>
           <span class="text-2xl font-bold text-white">InvoiceRemindr</span>
         </router-link>
