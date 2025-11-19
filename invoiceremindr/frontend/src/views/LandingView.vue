@@ -445,7 +445,7 @@
                   <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  Up to 10 invoices per month
+                  Up to 2 invoices per month
                 </li>
                 <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
                   <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -477,11 +477,11 @@
               </div>
 
               <div class="mb-4">
-                <div class="text-3xl font-bold text-slate-900 dark:text-neutral-50">
-                  $19
+                <div class="text-2xl font-bold text-slate-900 dark:text-neutral-50">
+                  Coming Soon
                 </div>
                 <div class="text-sm text-slate-600 dark:text-neutral-400 mt-1">
-                  per month
+                  We're launching this plan shortly
                 </div>
               </div>
 
@@ -490,7 +490,7 @@
                   <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  Up to 100 invoices per month
+                  Up to 5&nbsp;invoices per month
                 </li>
                 <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
                   <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -512,11 +512,11 @@
                 </li>
               </ul>
 
-              <router-link to="/register">
-                <button class="w-full px-4 py-2 rounded-lg font-medium transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
-                  Start Free Trial
+              <div>
+                <button aria-disabled="true" disabled class="w-full px-4 py-2 rounded-lg font-medium bg-neutral-200 dark:bg-dark-700 text-neutral-500 dark:text-neutral-400 cursor-not-allowed">
+                  Coming Soon
                 </button>
-              </router-link>
+              </div>
             </div>
           </div>
           
@@ -524,7 +524,7 @@
           <div class="bg-white dark:bg-dark-800 rounded-lg border-2 border-primary-500 dark:border-primary-400 shadow-lg ring-2 ring-primary-200 dark:ring-primary-800 bg-gradient-to-br from-primary-50/50 to-white dark:from-primary-900/20 dark:to-dark-800 transition-all duration-200 relative" data-animate>
             <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
               <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-600 text-white">
-                Most Popular
+                Best Offer
               </span>
             </div>
             
@@ -534,11 +534,11 @@
               </div>
 
               <div class="mb-4">
-                <div class="text-3xl font-bold text-slate-900 dark:text-neutral-50">
-                  $49
+                <div class="text-2xl font-bold text-slate-900 dark:text-neutral-50">
+                  Coming Soon
                 </div>
                 <div class="text-sm text-slate-600 dark:text-neutral-400 mt-1">
-                  per month
+                  We're launching this plan shortly
                 </div>
               </div>
 
@@ -547,13 +547,13 @@
                   <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  <strong>Unlimited</strong> invoices
+                  <strong>Unlimited</strong>&nbsp;invoices
                 </li>
                 <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
                   <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  <strong>Unlimited</strong> schedules
+                  <strong>Unlimited</strong>&nbsp;schedules
                 </li>
                 <li class="flex items-start text-sm text-slate-600 dark:text-neutral-400">
                   <svg class="w-5 h-5 text-success-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -581,11 +581,11 @@
                 </li>
               </ul>
 
-              <router-link to="/register">
-                <button class="w-full px-4 py-2 rounded-lg font-medium transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
-                  Start Free Trial
+              <div>
+                <button aria-disabled="true" disabled class="w-full px-4 py-2 rounded-lg font-medium bg-neutral-200 dark:bg-dark-700 text-neutral-500 dark:text-neutral-400 cursor-not-allowed">
+                  Coming Soon
                 </button>
-              </router-link>
+              </div>
             </div>
           </div>
 
