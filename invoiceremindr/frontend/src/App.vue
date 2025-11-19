@@ -5,6 +5,7 @@ import { useDarkMode } from '@/composables/useDarkMode'
 import { onMounted } from 'vue'
 import ToastContainer from '@/components/ToastContainer.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import GlobalBanner from '@/components/GlobalBanner.vue'
 
 const authStore = useAuthStore()
 const { initDarkMode } = useDarkMode()
@@ -17,6 +18,7 @@ onMounted(() => {
 
 <template>
   <div id="app" class="min-h-screen">
+    <GlobalBanner />
     <RouterView />
     <ToastContainer />
     <ConfirmDialog />

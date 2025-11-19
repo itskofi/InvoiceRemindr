@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-neutral-50 dark:bg-dark-900">
+  <div class="min-h-screen bg-neutral-50 dark:bg-dark-900" style="padding-top: var(--global-banner-height, 0)">
     <!-- Sidebar -->
     <AppSidebar
       :is-collapsed="isSidebarCollapsed"
