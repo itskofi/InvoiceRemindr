@@ -1,16 +1,16 @@
 <template>
   <div>
     <!-- Header -->
-    <div class="text-center mb-6">
-      <h2 class="text-2xl lg:text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">
+    <div class="text-center mb-4">
+      <h2 class="text-xl lg:text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-1.5">
         Create your free account
       </h2>
-      <p class="text-base text-neutral-600 dark:text-neutral-400 mb-4">
+      <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-3">
         Automate your payment reminders in just 2 minutes
       </p>
       
       <!-- Trust Badges -->
-      <div class="flex items-center justify-center space-x-5 mb-4 text-xs text-neutral-600 dark:text-neutral-400">
+      <div class="flex items-center justify-center space-x-4 mb-3 text-xs text-neutral-600 dark:text-neutral-400">
         <div class="flex items-center space-x-1.5">
           <svg class="w-4 h-4 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
@@ -26,7 +26,7 @@
         </div>
       </div>
       
-      <p class="text-sm text-neutral-600 dark:text-neutral-400">
+      <p class="text-xs text-neutral-600 dark:text-neutral-400">
         Already have an account?
         <router-link to="/login" class="font-semibold text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 transition-colors">
           Sign in
@@ -35,7 +35,7 @@
     </div>
 
     <!-- Registration Form -->
-    <Card :shadow="'elevated'" :padding="'lg'" class="backdrop-blur-sm bg-white/95 dark:bg-dark-800/95 border border-neutral-200 dark:border-dark-700">
+    <Card :shadow="'elevated'" :padding="'normal'" class="backdrop-blur-sm bg-white/95 dark:bg-dark-800/95 border border-neutral-200 dark:border-dark-700">
       <form class="form-spacing" @submit.prevent="$emit('submit')">
         <!-- Name Input -->
         <Input
@@ -190,8 +190,8 @@
     </Card>
     
     <!-- Integration Trust Icons - Below Form -->
-    <div class="mt-4 text-center">
-      <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-2">Integrates seamlessly with</p>
+    <div class="mt-3 text-center">
+      <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">Integrates seamlessly with</p>
       <div class="flex items-center justify-center space-x-5 opacity-60">
         <div class="flex items-center space-x-1 text-neutral-600 dark:text-neutral-400">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -249,6 +249,6 @@ defineEmits(['update:form', 'submit'])
 <style scoped>
 /* Form input spacing - balanced for above-the-fold fit */
 .form-spacing > * + * {
-  margin-top: 1.125rem; /* 18px */
+  margin-top: 0.875rem; /* 14px - reduced from 18px for better fit */
 }
 </style>

@@ -15,7 +15,7 @@
     <div class="w-full lg:w-[55%] flex items-center justify-center p-6 lg:p-8 bg-neutral-50 dark:bg-dark-900 overflow-y-auto">
       <div class="w-full max-w-md animate-fade-in-up">
         <!-- Dark Mode Toggle -->
-        <div class="flex justify-end mb-6">
+        <div class="flex justify-end mb-4">
           <ThemeToggle />
         </div>
         

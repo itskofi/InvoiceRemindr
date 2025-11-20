@@ -1,13 +1,13 @@
 <template>
   <Card :hoverable="hoverable" :class="cardClass">
     <div v-if="gradientEffect" class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500" :class="gradientClass"></div>
-    <div :class="{ 'relative': gradientEffect, 'flex items-center justify-between': layout === 'horizontal' }">
+    <div :class="{ 'relative': gradientEffect, 'flex items-center gap-4': layout === 'horizontal' }">
       <!-- Badge - positioned absolutely for vertical layout -->
       <Badge v-if="badge && layout === 'vertical'" :variant="badge.variant" :pulse="badge.pulse" class="absolute top-0 right-0">
         {{ badge.text }}
       </Badge>
 
-      <div :class="layout === 'vertical' ? 'mb-4' : ''">
+      <div :class="layout === 'vertical' ? 'mb-4' : 'flex-shrink-0'">
         <div v-if="icon" class="bg-gradient-to-br rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300" :class="[iconSizeClass, iconColorClass]">
           <component :is="'svg'" class="text-white" :class="iconClass" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="icon" />
@@ -15,7 +15,7 @@
         </div>
       </div>
 
-      <div :class="layout === 'horizontal' ? 'flex-1' : ''">
+      <div :class="layout === 'horizontal' ? 'flex-1 min-w-0' : ''">
         <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">{{ label }}</p>
         <div class="flex items-center space-x-2">
           <p class="font-bold text-neutral-900 dark:text-neutral-50" :class="valueSize">{{ value }}</p>

@@ -20,7 +20,7 @@
       
       <div class="w-full max-w-md animate-fade-in-up relative z-10">
         <!-- Top Bar: Logo + Theme Toggle -->
-        <div class="flex items-center justify-between mb-12">
+        <div class="flex items-center justify-between mb-8">
           <!-- Mobile Logo -->
           <router-link to="/" class="flex items-center space-x-2.5 hover:opacity-90 transition-opacity cursor-pointer">
             <div class="w-9 h-9 rounded-lg flex items-center justify-center">
@@ -43,7 +43,7 @@
         />
         
         <!-- Trust Signals -->
-        <div class="mt-8 space-y-4">
+        <div class="mt-6 space-y-3">
           <!-- Security Badge -->
           <div class="flex items-center justify-center space-x-2 text-xs text-neutral-500 dark:text-neutral-400">
             <svg class="w-4 h-4 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">

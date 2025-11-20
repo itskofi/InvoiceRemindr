@@ -1,23 +1,23 @@
 <template>
   <div>
     <!-- Header with Value Proposition -->
-    <div class="text-center mb-8">
+    <div class="text-center mb-5">
       <!-- Value Proposition -->
-      <div class="mb-4">
-        <div class="inline-block mb-3">
-          <span class="bg-gradient-to-r from-primary-100 to-secondary-100 dark:from-primary-900/30 dark:to-secondary-900/30 text-primary-700 dark:text-primary-300 text-xs font-semibold px-3 py-1.5 rounded-full border border-primary-200 dark:border-primary-800">
+      <div class="mb-3">
+        <div class="inline-block mb-2">
+          <span class="bg-gradient-to-r from-primary-100 to-secondary-100 dark:from-primary-900/30 dark:to-secondary-900/30 text-primary-700 dark:text-primary-300 text-xs font-semibold px-3 py-1 rounded-full border border-primary-200 dark:border-primary-800">
             Welcome back
           </span>
         </div>
-        <h2 class="text-2xl lg:text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">
+        <h2 class="text-xl lg:text-2xl font-bold text-neutral-900 dark:text-neutral-50 mb-1.5">
           Sign in to your account
         </h2>
-        <p class="text-base text-neutral-600 dark:text-neutral-400">
+        <p class="text-sm text-neutral-600 dark:text-neutral-400">
           Never miss a payment again
         </p>
       </div>
 
-      <p class="text-sm text-neutral-600 dark:text-neutral-400">
+      <p class="text-xs text-neutral-600 dark:text-neutral-400">
         Don't have an account?
         <router-link to="/register" class="font-semibold text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 transition-colors">
           Create a free account
@@ -26,7 +26,7 @@
     </div>
 
     <!-- Email Verification Pending Notice -->
-    <div v-if="showVerificationNotice" class="mb-6">
+    <div v-if="showVerificationNotice" class="mb-4">
       <Card padding="normal" class="bg-info-50 dark:bg-info-900/20 border-info-200 dark:border-info-800">
         <div class="flex items-start">
           <div class="flex-shrink-0">
@@ -45,8 +45,8 @@
     </div>
 
     <!-- Login Form -->
-    <Card :shadow="'soft-lg'" :padding="'lg'" class="backdrop-blur-sm border border-neutral-200 dark:border-neutral-800">
-      <form class="space-y-5" @submit.prevent="$emit('submit')">
+    <Card :shadow="'soft-lg'" :padding="'normal'" class="backdrop-blur-sm border border-neutral-200 dark:border-neutral-800">
+      <form class="space-y-4" @submit.prevent="$emit('submit')">
         <!-- Email Input -->
         <Input
           :model-value="form.email"
