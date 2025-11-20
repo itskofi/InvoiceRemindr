@@ -12,7 +12,7 @@
     />
     
     <!-- Right Side - Login Form -->
-    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-12 bg-neutral-50 dark:bg-dark-900 relative">
+    <div class="w-full lg:w-[55%] flex items-center justify-center p-8 lg:p-12 bg-neutral-50 dark:bg-dark-900 relative">
       <!-- Subtle background pattern -->
       <div class="absolute inset-0 opacity-[0.03] dark:opacity-[0.02]">
         <div class="absolute inset-0" style="background-image: radial-gradient(circle at 1px 1px, rgb(0 0 0) 1px, transparent 0); background-size: 24px 24px;"></div>

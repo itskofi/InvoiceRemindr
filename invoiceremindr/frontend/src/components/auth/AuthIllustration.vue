@@ -1,5 +1,5 @@
 <template>
-  <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 p-12 flex-col justify-between overflow-hidden animate-gradient-shift">
+  <div :class="['hidden lg:flex relative bg-gradient-to-br p-12 flex-col justify-between overflow-hidden animate-gradient-shift', widthClass, gradientClasses]">
     <!-- Animated Background -->
     <div class="absolute inset-0 opacity-20">
       <div class="absolute top-20 left-20 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-xl blob-float-1"></div>
@@ -11,43 +11,31 @@
       <!-- Logo -->
       <router-link to="/" class="flex items-center space-x-3 animate-fade-in-down hover:opacity-90 transition-opacity cursor-pointer">
         <div class="w-12 h-12 rounded-xl flex items-center justify-center">
-          <img src="/logo-icon.svg" alt="InvoiceRemindr Logo" class="w-full h-full" />
+          <img src="/logo-icon.svg?v=5" alt="InvoiceRemindr Logo" class="w-full h-full" />
         </div>
         <span class="text-2xl font-bold text-white">InvoiceRemindr</span>
       </router-link>
     </div>
     
     <div class="relative z-10 space-y-6 animate-fade-in-up">
-      <!-- Animated Icon -->
-      <div class="absolute -right-16 top-0 opacity-20 animate-float-slow">
-        <slot name="icon">
-          <svg class="w-48 h-48 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </slot>
-      </div>
-      
+      <!-- Title -->
       <h1 class="text-4xl lg:text-5xl font-bold text-white leading-tight">
-        <slot name="title">
-          Secure password <br />
-          <span class="text-secondary-200">recovery</span>
-        </slot>
+        {{ title }} <br />
+        <span :class="titleHighlightClass">{{ titleHighlight }}</span>
       </h1>
       <p class="text-xl text-white/90 max-w-md">
-        <slot name="description">
-          Don't worry! We'll help you reset your password and get back to managing your invoices.
-        </slot>
+        {{ subtitle }}
       </p>
       
-      <!-- Features -->
-      <div class="space-y-4 pt-8" v-if="features.length > 0">
-        <div class="flex items-center space-x-3 text-white/90" v-for="feature in features" :key="feature">
+      <!-- Benefits -->
+      <div class="space-y-4 pt-8" v-if="benefits.length > 0">
+        <div class="flex items-center space-x-3 text-white/90" v-for="benefit in benefits" :key="benefit">
           <div class="flex-shrink-0 w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
             </svg>
           </div>
-          <span>{{ feature }}</span>
+          <span>{{ benefit }}</span>
         </div>
       </div>
     </div>
@@ -55,11 +43,57 @@
 </template>
 
 <script setup>
-defineProps({
-  features: {
+import { computed } from 'vue'
+
+const props = defineProps({
+  title: {
+    type: String,
+    default: 'Secure password'
+  },
+  titleHighlight: {
+    type: String,
+    default: 'recovery'
+  },
+  subtitle: {
+    type: String,
+    default: "Don't worry! We'll help you reset your password and get back to managing your invoices."
+  },
+  benefits: {
     type: Array,
     default: () => []
+  },
+  gradientFrom: {
+    type: String,
+    default: 'from-primary-500'
+  },
+  gradientVia: {
+    type: String,
+    default: 'via-primary-600'
+  },
+  gradientTo: {
+    type: String,
+    default: 'to-secondary-600'
+  },
+  titleHighlightColor: {
+    type: String,
+    default: 'text-secondary-200'
+  },
+  width: {
+    type: String,
+    default: '45%'
   }
+})
+
+const widthClass = computed(() => {
+  return `lg:w-[${props.width}]`
+})
+
+const gradientClasses = computed(() => {
+  return `${props.gradientFrom} ${props.gradientVia} ${props.gradientTo}`
+})
+
+const titleHighlightClass = computed(() => {
+  return props.titleHighlightColor
 })
 </script>
 
