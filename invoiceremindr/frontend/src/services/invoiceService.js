@@ -41,8 +41,8 @@ const invoiceService = {
     return response
   },
 
-  async sendReminder(id) {
-    const response = await api.post(`/invoices/${id}/send-reminder`)
+  async sendReminder(id, options = {}) {
+    const response = await api.post(`/invoices/${id}/send-reminder`, options)
     return response
   },
 

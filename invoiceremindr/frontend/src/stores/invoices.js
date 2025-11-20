@@ -139,11 +139,11 @@ export const useInvoiceStore = defineStore('invoices', {
       }
     },
 
-    async sendReminder(id) {
+    async sendReminder(id, options = {}) {
       this.loading = true
       this.error = null
       try {
-        const response = await invoiceService.sendReminder(id)
+        const response = await invoiceService.sendReminder(id, options)
         return response.data
       } catch (error) {
         this.error = error.message || 'An error occurred'

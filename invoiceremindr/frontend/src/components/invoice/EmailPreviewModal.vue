@@ -1,6 +1,6 @@
 <template>
   <Modal
-    :show="show"
+    :model-value="show"
     title="Email Preview"
     size="3xl"
     @close="handleClose"
