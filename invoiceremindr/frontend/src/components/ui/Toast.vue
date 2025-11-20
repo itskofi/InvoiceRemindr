@@ -4,6 +4,7 @@
     class="relative overflow-hidden bg-white dark:bg-dark-800 rounded-xl shadow-soft-xl border animate-slide-in-right"
     role="alert"
     aria-live="polite"
+    aria-atomic="true"
   >
     <!-- Content -->
     <div class="flex items-start p-4 gap-3">
@@ -47,6 +48,10 @@ const props = defineProps({
   id: {
     type: [String, Number],
     required: true,
+  },
+  ariaLabel: {
+    type: String,
+    default: '',
   },
   variant: {
     type: String,

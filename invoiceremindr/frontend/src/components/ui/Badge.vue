@@ -1,5 +1,5 @@
 <template>
-  <span :class="badgeClasses" class="inline-flex items-center font-medium rounded-full transition-all duration-200">
+  <span :class="badgeClasses" class="inline-flex items-center font-medium rounded-full transition-all duration-200" :aria-hidden="ariaHidden">
     <!-- Icon (optional) -->
     <span v-if="$slots.icon" class="mr-1.5">
       <slot name="icon" />
@@ -34,6 +34,10 @@ const props = defineProps({
     default: false,
   },
   outlined: {
+    type: Boolean,
+    default: false,
+  },
+  ariaHidden: {
     type: Boolean,
     default: false,
   },

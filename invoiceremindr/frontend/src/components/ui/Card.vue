@@ -2,12 +2,14 @@
   <div
     :class="cardClasses"
     class="bg-white dark:bg-dark-800 rounded-xl transition-all duration-300"
+    :role="role"
+    :aria-labelledby="headerId || undefined"
   >
     <!-- Card Header -->
     <div v-if="$slots.header || title || $slots.headerAction" class="px-6 py-4 border-b border-neutral-200 dark:border-dark-700">
       <slot name="header">
         <div class="flex items-center justify-between gap-4">
-          <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">{{ title }}</h3>
+          <h3 :id="headerId" class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">{{ title }}</h3>
           <div v-if="$slots.headerAction" class="flex-shrink-0">
             <slot name="headerAction" />
           </div>
@@ -34,6 +36,10 @@ const props = defineProps({
   title: {
     type: String,
     default: '',
+  },
+  role: {
+    type: String,
+    default: 'group',
   },
   hoverable: {
     type: Boolean,
@@ -95,5 +101,8 @@ const paddingClasses = computed(() => {
   
   return paddings[props.padding]
 })
+
+// header id for aria-labelledby
+const headerId = `card-header-${Math.random().toString(36).slice(2, 9)}`
 </script>
 
