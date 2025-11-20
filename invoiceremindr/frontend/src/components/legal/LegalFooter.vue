@@ -20,6 +20,9 @@
           <router-link to="/terms-of-service" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
             Terms of Service
           </router-link>
+          <router-link to="/imprint" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+            Imprint
+          </router-link>
           <a href="mailto:support@invoiceremindr.com" class="text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
             Support
           </a>

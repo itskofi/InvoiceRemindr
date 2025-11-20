@@ -124,14 +124,19 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: '/privacy-policy',
+      name: 'privacy-policy',
+      component: () => import('../views/PrivacyPolicyView.vue')
+    },
+    {
       path: '/terms-of-service',
       name: 'terms-of-service',
       component: () => import('../views/TermsOfServiceView.vue')
     },
     {
-      path: '/privacy-policy',
-      name: 'privacy-policy',
-      component: () => import('../views/PrivacyPolicyView.vue')
+      path: '/imprint',
+      name: 'imprint',
+      component: () => import('../views/ImprintView.vue')
     },
   ],
 })
@@ -139,10 +144,10 @@ const router = createRouter({
 // Navigation guards
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
-  
+
   // Initialize auth state from localStorage
   authStore.initializeAuth()
-  
+
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next('/login')
   } else if (to.meta.requiresGuest && authStore.isAuthenticated) {
