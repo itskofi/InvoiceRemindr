@@ -22,142 +22,21 @@
 
       <Card :shadow="'elevated'" :padding="'xl'" class="text-center backdrop-blur-sm bg-white/95 dark:bg-dark-800/95 border border-neutral-200 dark:border-dark-700 animate-fade-in-up">
         <!-- Loading State -->
-        <div v-if="status === 'verifying'" class="space-y-6 py-8">
-          <div class="flex justify-center">
-            <div class="relative">
-              <div class="animate-spin rounded-full h-20 w-20 border-4 border-neutral-200 dark:border-dark-600"></div>
-              <div class="animate-spin rounded-full h-20 w-20 border-4 border-secondary-600 border-t-transparent absolute top-0 left-0"></div>
-            </div>
-          </div>
-          <div>
-            <h2 class="text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-3">
-              Verifying your email...
-            </h2>
-            <p class="text-lg text-neutral-600 dark:text-neutral-400">
-              Please wait while we verify your email address.
-            </p>
-          </div>
-        </div>
+        <VerificationLoading v-if="status === 'verifying'" />
 
         <!-- Success State -->
-        <div v-else-if="status === 'success'" class="space-y-8 py-8">
-          <div class="flex justify-center">
-            <div class="relative">
-              <div class="w-24 h-24 bg-gradient-to-br from-success-400 to-success-600 rounded-full flex items-center justify-center shadow-xl animate-scale-in">
-                <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
-                </svg>
-              </div>
-              <div class="absolute inset-0 bg-success-400 rounded-full animate-ping opacity-25"></div>
-            </div>
-          </div>
-          <div>
-            <h2 class="text-3xl font-bold bg-gradient-to-r from-success-600 to-success-700 bg-clip-text text-transparent mb-3">
-              Email Verified Successfully!
-            </h2>
-            <p class="text-lg text-neutral-600 dark:text-neutral-400 max-w-md mx-auto">
-              Your email address has been verified. You can now access all features of InvoiceRemindr.
-            </p>
-          </div>
-          <div class="flex flex-col space-y-3 pt-4">
-            <Button
-              variant="secondary"
-              size="lg"
-              full-width
-              @click="goToDashboard"
-              class="!bg-gradient-to-r !from-success-600 !to-success-700 hover:!from-success-700 hover:!to-success-800 !text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
-            >
-              <template #icon>
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                </svg>
-              </template>
-              Continue to Login
-            </Button>
-          </div>
-        </div>
+        <VerificationSuccess v-else-if="status === 'success'" />
 
         <!-- Error State -->
-        <div v-else-if="status === 'error'" class="space-y-8 py-8">
-          <div class="flex justify-center">
-            <div class="w-24 h-24 bg-gradient-to-br from-danger-400 to-danger-600 rounded-full flex items-center justify-center shadow-xl animate-shake-once">
-              <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path>
-              </svg>
-            </div>
-          </div>
-          <div>
-            <h2 class="text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-3">
-              Verification Failed
-            </h2>
-            <p class="text-lg text-neutral-600 dark:text-neutral-400 max-w-md mx-auto">
-              {{ errorMessage }}
-            </p>
-          </div>
-          <div class="flex flex-col space-y-3 pt-4">
-            <Button
-              v-if="canResend"
-              variant="secondary"
-              size="lg"
-              full-width
-              :loading="resending"
-              :disabled="resending"
-              @click="resendVerificationEmail"
-              class="!bg-gradient-to-r !from-warning-500 !to-warning-600 hover:!from-warning-600 hover:!to-warning-700 !text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
-            >
-              <template #icon v-if="!resending">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                </svg>
-              </template>
-              {{ resending ? 'Sending...' : 'Resend Verification Email' }}
-            </Button>
-            <Button
-              variant="ghost"
-              size="lg"
-              full-width
-              @click="goToLogin"
-              class="font-semibold"
-            >
-              Back to Login
-            </Button>
-          </div>
-        </div>
+        <VerificationError 
+          v-else-if="status === 'error'" 
+          :message="errorMessage"
+          :is-resending="resending"
+          @resend="resendVerificationEmail"
+        />
 
         <!-- Already Verified State -->
-        <div v-else-if="status === 'already-verified'" class="space-y-8 py-8">
-          <div class="flex justify-center">
-            <div class="w-24 h-24 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center shadow-xl animate-scale-in">
-              <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
-            </div>
-          </div>
-          <div>
-            <h2 class="text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-3">
-              Email Already Verified
-            </h2>
-            <p class="text-lg text-neutral-600 dark:text-neutral-400 max-w-md mx-auto">
-              Your email address has already been verified. You can log in to your account.
-            </p>
-          </div>
-          <div class="flex flex-col space-y-3 pt-4">
-            <Button
-              variant="secondary"
-              size="lg"
-              full-width
-              @click="goToDashboard"
-              class="!bg-gradient-to-r !from-primary-600 !to-secondary-600 hover:!from-primary-700 hover:!to-secondary-700 !text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
-            >
-              <template #icon>
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                </svg>
-              </template>
-              Continue to Login
-            </Button>
-          </div>
-        </div>
+        <VerificationAlreadyVerified v-else-if="status === 'already-verified'" />
       </Card>
 
       <!-- Footer -->
@@ -172,14 +51,16 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'
 import authService from '@/services/authService'
-import Button from '@/components/ui/Button.vue'
 import Card from '@/components/ui/Card.vue'
+import VerificationLoading from '@/components/verification/VerificationLoading.vue'
+import VerificationSuccess from '@/components/verification/VerificationSuccess.vue'
+import VerificationError from '@/components/verification/VerificationError.vue'
+import VerificationAlreadyVerified from '@/components/verification/VerificationAlreadyVerified.vue'
 
-const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const notificationStore = useNotificationStore()
@@ -252,18 +133,6 @@ const resendVerificationEmail = async () => {
     resending.value = false
   }
 }
-
-const goToDashboard = () => {
-  if (authStore.isAuthenticated) {
-    router.push('/dashboard')
-  } else {
-    router.push('/login')
-  }
-}
-
-const goToLogin = () => {
-  router.push('/login')
-}
 </script>
 
 <style scoped>
@@ -282,32 +151,6 @@ const goToLogin = () => {
   }
 }
 
-@keyframes scale-in {
-  0% {
-    transform: scale(0);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1.1);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes shake-once {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  10%, 30%, 50%, 70%, 90% {
-    transform: translateX(-5px);
-  }
-  20%, 40%, 60%, 80% {
-    transform: translateX(5px);
-  }
-}
-
 .animate-blob {
   animation: blob 10s ease-in-out infinite;
 }
@@ -318,14 +161,6 @@ const goToLogin = () => {
 
 .animation-delay-4000 {
   animation-delay: 4s;
-}
-
-.animate-scale-in {
-  animation: scale-in 0.5s ease-out;
-}
-
-.animate-shake-once {
-  animation: shake-once 0.6s ease-in-out;
 }
 </style>
 

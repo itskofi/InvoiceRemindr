@@ -1,53 +1,7 @@
 <template>
   <div class="min-h-screen flex overflow-hidden">
     <!-- Left Side - Brand/Illustration -->
-    <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 p-12 flex-col justify-between overflow-hidden animate-gradient-shift">
-      <!-- Animated Background -->
-      <div class="absolute inset-0 opacity-20">
-        <div class="absolute top-20 left-20 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-xl blob-float-1"></div>
-        <div class="absolute bottom-20 right-20 w-96 h-96 bg-secondary-300 rounded-full mix-blend-multiply filter blur-xl blob-float-2"></div>
-        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-300 rounded-full mix-blend-multiply filter blur-2xl blob-float-3"></div>
-      </div>
-      
-      <div class="relative z-10">
-        <!-- Logo -->
-        <router-link to="/" class="flex items-center space-x-3 animate-fade-in-down hover:opacity-90 transition-opacity cursor-pointer">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center">
-            <img src="/logo-icon.svg" alt="InvoiceRemindr Logo" class="w-full h-full" />
-          </div>
-          <span class="text-2xl font-bold text-white">InvoiceRemindr</span>
-        </router-link>
-      </div>
-      
-      <div class="relative z-10 space-y-6 animate-fade-in-up">
-        <!-- Animated Lock Icon -->
-        <div class="absolute -right-16 top-0 opacity-20 animate-float-slow">
-          <svg class="w-48 h-48 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </div>
-        
-        <h1 class="text-4xl lg:text-5xl font-bold text-white leading-tight">
-          Secure password <br />
-          <span class="text-secondary-200">recovery</span>
-        </h1>
-        <p class="text-xl text-white/90 max-w-md">
-          Don't worry! We'll help you reset your password and get back to managing your invoices.
-        </p>
-        
-        <!-- Features -->
-        <div class="space-y-4 pt-8">
-          <div class="flex items-center space-x-3 text-white/90" v-for="feature in features" :key="feature">
-            <div class="flex-shrink-0 w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
-              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-              </svg>
-            </div>
-            <span>{{ feature }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthIllustration :features="features" />
     
     <!-- Right Side - Forgot Password Form -->
     <div class="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-12 bg-neutral-50 dark:bg-dark-900 relative">
@@ -88,71 +42,8 @@
           </p>
         </div>
 
-        <!-- Success Message -->
-        <div v-if="emailSent" class="mb-6">
-          <Card padding="normal" class="bg-success-50 dark:bg-success-900/20 border-success-200 dark:border-success-800">
-            <div class="flex items-start">
-              <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-success-600 dark:text-success-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-              </div>
-              <div class="ml-3">
-                <h3 class="text-sm font-semibold text-success-800 dark:text-success-300">
-                  Check your email
-                </h3>
-                <p class="mt-1 text-sm text-success-700 dark:text-success-400">
-                  If an account exists with <strong>{{ form.email }}</strong>, you will receive a password reset link shortly.
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        <!-- Form -->
-        <Card v-if="!emailSent" :shadow="'soft-lg'" :padding="'lg'" class="backdrop-blur-sm border border-neutral-200 dark:border-neutral-800">
-          <form class="space-y-5" @submit.prevent="handleSubmit">
-            <!-- Email Input -->
-            <Input
-              v-model="form.email"
-              type="email"
-              label="Email address"
-              placeholder="you@example.com"
-              autocomplete="email"
-              required
-              :error="errors.email"
-            >
-              <template #icon>
-                <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                </svg>
-              </template>
-            </Input>
-
-            <!-- Error Message -->
-            <div v-if="error" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-4 animate-shake">
-              <div class="flex items-center">
-                <svg class="w-5 h-5 text-danger-600 dark:text-danger-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <p class="text-sm text-danger-700 dark:text-danger-300">{{ error }}</p>
-              </div>
-            </div>
-
-            <!-- Submit Button -->
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              :loading="loading"
-              :disabled="loading"
-              full-width
-              class="!py-3 font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
-            >
-              {{ loading ? 'Sending...' : 'Send reset link' }}
-            </Button>
-          </form>
-        </Card>
+        <!-- Form Component -->
+        <ForgotPasswordForm />
         
         <!-- Back to Login -->
         <div class="mt-6 text-center">
@@ -187,132 +78,14 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { ref } from 'vue'
-import api from '@/services/api'
-import Button from '@/components/ui/Button.vue'
-import Input from '@/components/ui/Input.vue'
-import Card from '@/components/ui/Card.vue'
+<script setup>
 import ThemeToggle from '@/components/ThemeToggle.vue'
-
-const form = ref({
-  email: ''
-})
-
-const errors = ref<{ email: string }>({
-  email: ''
-})
-
-const error = ref('')
-const loading = ref(false)
-const emailSent = ref(false)
+import AuthIllustration from '@/components/auth/AuthIllustration.vue'
+import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm.vue'
 
 const features = [
   'Quick and secure process',
   'Email sent within seconds',
   'Link valid for 1 hour',
 ]
-
-const handleSubmit = async () => {
-  error.value = ''
-  errors.value = { email: '' }
-  loading.value = true
-  
-  try {
-    await api.post('/password/forgot', {
-      email: form.value.email
-    })
-    
-    emailSent.value = true
-  } catch (err: unknown) {
-    const axiosError = err as { response?: { data?: { errors?: { email?: string }; message?: string } } }
-    if (axiosError.response?.data?.errors?.email) {
-      errors.value.email = axiosError.response.data.errors.email
-    } else {
-      error.value = axiosError.response?.data?.message || 'Failed to send reset link. Please try again.'
-    }
-  } finally {
-    loading.value = false
-  }
-}
 </script>
-
-<style scoped>
-/* Enhanced gradient background animation */
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.animate-gradient-shift {
-  background-size: 200% 200%;
-  animation: gradient-shift 15s ease infinite;
-}
-
-/* Floating blob animations */
-@keyframes blob-float-1 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  33% {
-    transform: translate(30px, -30px) scale(1.1);
-  }
-  66% {
-    transform: translate(-20px, 20px) scale(0.9);
-  }
-}
-
-@keyframes blob-float-2 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  33% {
-    transform: translate(-40px, 30px) scale(0.95);
-  }
-  66% {
-    transform: translate(25px, -25px) scale(1.05);
-  }
-}
-
-@keyframes blob-float-3 {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.2);
-  }
-}
-
-.blob-float-1 {
-  animation: blob-float-1 20s ease-in-out infinite;
-}
-
-.blob-float-2 {
-  animation: blob-float-2 25s ease-in-out infinite;
-}
-
-.blob-float-3 {
-  animation: blob-float-3 18s ease-in-out infinite;
-}
-
-/* Slow floating animation */
-@keyframes float-slow {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-20px) rotate(5deg);
-  }
-}
-
-.animate-float-slow {
-  animation: float-slow 8s ease-in-out infinite;
-}
-</style>
