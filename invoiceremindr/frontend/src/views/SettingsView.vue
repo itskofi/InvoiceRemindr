@@ -17,261 +17,33 @@
       <!-- Settings Content with Tabs -->
       <div v-else class="animate-fade-in">
         <!-- Tab Navigation -->
-        <Card padding="none" class="mb-6">
-          <div class="border-b border-neutral-200 dark:border-dark-700">
-            <nav class="flex -mb-px">
-              <button
-                v-for="tab in tabs"
-                :key="tab.id"
-                @click="activeTab = tab.id"
-                :class="activeTab === tab.id ? 'border-primary-600 text-primary-600 dark:text-primary-400' : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300 dark:text-neutral-400 dark:hover:text-neutral-300'"
-                class="flex items-center px-6 py-4 text-sm font-medium border-b-2 transition-all duration-200"
-              >
-                <component :is="tab.icon" class="w-5 h-5 mr-2" />
-                {{ tab.label }}
-              </button>
-            </nav>
-          </div>
-        </Card>
+        <SettingsTabs v-model="activeTab" :tabs="tabs" />
 
         <!-- Tab Content -->
         <div class="space-y-6">
           <!-- User Profile Tab -->
           <div v-show="activeTab === 'profile'" class="animate-fade-in">
-            <Card title="User Profile" class="animate-fade-in-up">
-              <form @submit.prevent="saveProfile" class="space-y-6">
-                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <Input
-                    v-model="profileForm.name"
-                    label="Full Name"
-                    type="text"
-                    placeholder="Your full name"
-                    required
-                  >
-                    <template #icon>
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                      </svg>
-                    </template>
-                  </Input>
-
-                  <Input
-                    v-model="profileForm.email"
-                    label="Email Address"
-                    type="email"
-                    placeholder="you@example.com"
-                    required
-                  >
-                    <template #icon>
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                      </svg>
-                    </template>
-                  </Input>
-
-                  <div>
-                    <label for="timezone" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Timezone</label>
-                    <select
-                      id="timezone"
-                      v-model="profileForm.timezone"
-                      class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-                    >
-                      <option value="UTC">UTC</option>
-                      <option value="Europe/Berlin">Europe/Berlin</option>
-                      <option value="Europe/London">Europe/London</option>
-                      <option value="America/New_York">America/New_York</option>
-                      <option value="America/Los_Angeles">America/Los_Angeles</option>
-                      <option value="Asia/Tokyo">Asia/Tokyo</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label for="language" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Language</label>
-                    <select
-                      id="language"
-                      v-model="profileForm.language"
-                      class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-                    >
-                      <option value="en">English</option>
-                      <option value="de">Deutsch</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="flex justify-end pt-4">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    :loading="isSavingProfile"
-                    :disabled="isSavingProfile"
-                  >
-                    <template #icon>
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                      </svg>
-                    </template>
-                    Save Changes
-                  </Button>
-                </div>
-              </form>
-            </Card>
+            <SettingsProfile
+              v-model:form="profileForm"
+              :is-saving="isSavingProfile"
+              @save="saveProfile"
+            />
           </div>
 
           <!-- SMTP Settings Tab -->
           <div v-show="activeTab === 'smtp'" class="animate-fade-in">
-            <Card title="SMTP Configuration" class="animate-fade-in-up">
-              <form @submit.prevent="saveSmtp" class="space-y-6">
-                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <Input
-                    v-model="smtpForm.host"
-                    label="SMTP Host"
-                    type="text"
-                    placeholder="smtp.example.com"
-                    required
-                  >
-                    <template #icon>
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path>
-                      </svg>
-                    </template>
-                  </Input>
-
-                  <Input
-                    v-model="smtpForm.port"
-                    label="SMTP Port"
-                    type="number"
-                    placeholder="587"
-                    required
-                  >
-                    <template #icon>
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path>
-                      </svg>
-                    </template>
-                  </Input>
-
-                  <Input
-                    v-model="smtpForm.username"
-                    label="SMTP Username"
-                    type="text"
-                    placeholder="your@email.com"
-                  >
-                    <template #icon>
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
-                      </svg>
-                    </template>
-                  </Input>
-
-                  <Input
-                    v-model="smtpForm.password"
-                    label="SMTP Password"
-                    type="password"
-                    placeholder="••••••••"
-                  >
-                    <template #icon>
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                      </svg>
-                    </template>
-                  </Input>
-
-                  <Input
-                    v-model="smtpForm.from_email"
-                    label="From Email"
-                    type="email"
-                    placeholder="noreply@example.com"
-                    required
-                  />
-
-                  <Input
-                    v-model="smtpForm.from_name"
-                    label="From Name"
-                    type="text"
-                    placeholder="InvoiceRemindr"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label for="encryption" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Encryption</label>
-                  <select
-                    id="encryption"
-                    v-model="smtpForm.encryption"
-                    class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
-                  >
-                    <option value="tls">TLS</option>
-                    <option value="ssl">SSL</option>
-                    <option value="">None</option>
-                  </select>
-                </div>
-
-                <div class="flex justify-between pt-4">
-                  <Button
-                    @click="testSmtp"
-                    variant="secondary"
-                    :loading="isTestingSmtp"
-                    :disabled="isTestingSmtp"
-                  >
-                    <template #icon>
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                      </svg>
-                    </template>
-                    Test Connection
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    :loading="isSavingSmtp"
-                    :disabled="isSavingSmtp"
-                  >
-                    <template #icon>
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                      </svg>
-                    </template>
-                    Save SMTP Settings
-                  </Button>
-                </div>
-              </form>
-            </Card>
+            <SettingsSMTP
+              v-model:form="smtpForm"
+              :is-saving="isSavingSmtp"
+              :is-testing="isTestingSmtp"
+              @save="saveSmtp"
+              @test="testSmtp"
+            />
           </div>
 
           <!-- Account Tab -->
           <div v-show="activeTab === 'account'" class="animate-fade-in space-y-6">
-            <!-- Danger Zone -->
-            <Card title="Danger Zone" class="border-danger-200 dark:border-danger-800">
-              <div class="space-y-4">
-                <div class="bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 rounded-lg p-4">
-                  <div class="flex items-start">
-                    <div class="flex-shrink-0">
-                      <svg class="h-5 w-5 text-danger-600 dark:text-danger-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                      </svg>
-                    </div>
-                    <div class="ml-3 flex-1">
-                      <h4 class="text-sm font-semibold text-danger-900 dark:text-danger-300 mb-1">Delete Account</h4>
-                      <p class="text-sm text-danger-800 dark:text-danger-400 mb-3">
-                        Once you delete your account, there is no going back. All your data including clients, invoices, and templates will be permanently deleted.
-                      </p>
-                      <Button
-                        @click="showDeleteAccountDialog = true"
-                        variant="danger"
-                        size="sm"
-                      >
-                        <template #icon>
-                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                          </svg>
-                        </template>
-                        Delete Account
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Card>
+            <SettingsAccount @delete="showDeleteAccountDialog = true" />
           </div>
         </div>
       </div>
@@ -289,15 +61,18 @@
 import { ref, onMounted, h } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLayout from '@/components/AppLayout.vue'
-import Card from '@/components/ui/Card.vue'
-import Button from '@/components/ui/Button.vue'
-import Input from '@/components/ui/Input.vue'
 import Spinner from '@/components/ui/Spinner.vue'
 import DeleteAccountDialog from '@/components/DeleteAccountDialog.vue'
 import settingsService from '@/services/settings'
 import authService from '@/services/authService'
 import { useNotificationStore } from '@/stores/notifications'
 import { useAuthStore } from '@/stores/auth'
+
+// Import new components
+import SettingsTabs from '@/components/settings/SettingsTabs.vue'
+import SettingsProfile from '@/components/settings/SettingsProfile.vue'
+import SettingsSMTP from '@/components/settings/SettingsSMTP.vue'
+import SettingsAccount from '@/components/settings/SettingsAccount.vue'
 
 const notificationStore = useNotificationStore()
 const authStore = useAuthStore()
