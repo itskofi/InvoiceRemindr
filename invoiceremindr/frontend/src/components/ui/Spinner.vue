@@ -1,5 +1,5 @@
 <template>
-  <div :class="containerClasses" class="inline-flex items-center justify-center">
+  <div :class="containerClasses" class="inline-flex items-center justify-center" role="status" aria-live="polite">
     <svg
       :class="spinnerClasses"
       class="animate-spin"

@@ -26,6 +26,7 @@
         :disabled="disabled"
         :readonly="readonly"
         :required="required"
+        :aria-invalid="!!error"
         @input="handleInput"
         @blur="handleBlur"
         @focus="handleFocus"

@@ -16,6 +16,7 @@
             class="relative bg-white dark:bg-dark-800 rounded-2xl shadow-soft-xl transform transition-all animate-scale-in"
             role="dialog"
             aria-modal="true"
+            :aria-labelledby="titleId || undefined"
           >
             <!-- Close Button -->
             <button
@@ -31,7 +32,7 @@
             <!-- Modal Header -->
             <div v-if="$slots.header || title" class="px-6 py-5 border-b border-neutral-200 dark:border-dark-700">
               <slot name="header">
-                <h3 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50">{{ title }}</h3>
+                <h3 :id="titleId" class="text-xl font-semibold text-neutral-900 dark:text-neutral-50">{{ title }}</h3>
               </slot>
             </div>
             
@@ -79,6 +80,9 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'close'])
+
+// Generate an id for the modal title to be used with aria-labelledby
+const titleId = `modal-title-${Math.random().toString(36).slice(2, 9)}`
 
 const close = () => {
   emit('update:modelValue', false)
