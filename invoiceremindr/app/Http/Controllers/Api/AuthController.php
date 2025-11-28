@@ -21,7 +21,7 @@ class AuthController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
             'timezone' => 'required|string|max:255',
-            'language' => 'required|string|in:en,de,fr,es',
+            'language' => 'required|string|in:en',
         ]);
 
         $user = User::create([

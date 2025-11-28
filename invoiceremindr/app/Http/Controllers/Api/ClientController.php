@@ -84,7 +84,7 @@ class ClientController extends Controller
             'state' => 'nullable|string|max:255',
             'zip' => 'nullable|string|max:255',
             'country' => 'nullable|string|max:255',
-            'language' => 'required|string|in:en,de,fr,es',
+            'language' => 'required|string|in:en',
             'notes' => 'nullable|string',
         ]);
 
@@ -132,7 +132,7 @@ class ClientController extends Controller
             'state' => 'nullable|string|max:255',
             'zip' => 'nullable|string|max:255',
             'country' => 'nullable|string|max:255',
-            'language' => 'required|string|in:en,de,fr,es',
+            'language' => 'required|string|in:en',
             'notes' => 'nullable|string',
         ]);
 
