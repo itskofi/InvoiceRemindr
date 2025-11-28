@@ -1,6 +1,6 @@
 <template>
   <div class="bg-white dark:bg-dark-800 rounded-xl border border-neutral-200 dark:border-dark-700 shadow-soft-lg p-6 transition-all duration-300">
-    <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-50 mb-4">Subscription Details</h3>
+    <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-50 mb-4">Subscription Actions</h3>
 
     <div v-if="loading" class="text-center py-8">
       <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
@@ -9,12 +9,6 @@
 
     <div v-else-if="!subscription" class="text-center py-8">
       <p class="text-neutral-600 dark:text-neutral-400 mb-4">You don't have an active subscription.</p>
-      <p class="text-sm text-neutral-500 dark:text-neutral-500 mb-6">
-        Invoice Limit: {{ invoiceLimit === Infinity || invoiceLimit === Number.MAX_SAFE_INTEGER ? 'Unlimited' : invoiceLimit }} (Free tier)
-      </p>
-      <p class="text-sm text-neutral-500 dark:text-neutral-500">
-        Remaining Slots: {{ remainingSlots === Infinity || remainingSlots === Number.MAX_SAFE_INTEGER ? 'Unlimited' : remainingSlots }}
-      </p>
       <button
         @click="$emit('upgrade')"
         class="mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors"
@@ -24,44 +18,14 @@
     </div>
 
     <div v-else class="space-y-4">
-      <!-- Debug info - Remove this after testing -->
-      <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 text-xs">
-        <p><strong>Debug:</strong> Status: {{ subscription.status }} | Ends At: {{ subscription.ends_at || 'null' }}</p>
-      </div>
-      
       <div>
-        <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400">Current Plan</p>
-        <p class="text-xl font-bold text-neutral-900 dark:text-neutral-50 mt-1">{{ plan?.name || 'N/A' }}</p>
-      </div>
-
-      <div>
-        <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400">Status</p>
+        <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-2">Status</p>
         <span
-          class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium mt-1"
+          class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium"
           :class="statusBadgeClass"
         >
           {{ statusText }}
         </span>
-      </div>
-
-      <div>
-        <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400">Invoice Limit</p>
-        <p class="text-lg font-bold text-neutral-900 dark:text-neutral-50 mt-1">
-          {{ invoiceLimit === Infinity || invoiceLimit === Number.MAX_SAFE_INTEGER ? 'Unlimited' : invoiceLimit }}
-        </p>
-        <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-          Remaining: {{ remainingSlots === Infinity || remainingSlots === Number.MAX_SAFE_INTEGER ? 'Unlimited' : remainingSlots }}
-        </p>
-      </div>
-
-      <div v-if="subscription.ends_at">
-        <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400">Ends At</p>
-        <p class="text-neutral-900 dark:text-neutral-50 mt-1">{{ formatDate(subscription.ends_at) }}</p>
-      </div>
-
-      <div v-if="subscription.trial_ends_at">
-        <p class="text-sm font-medium text-neutral-600 dark:text-neutral-400">Trial Ends</p>
-        <p class="text-neutral-900 dark:text-neutral-50 mt-1">{{ formatDate(subscription.trial_ends_at) }}</p>
       </div>
 
       <div class="pt-4 border-t border-neutral-200 dark:border-dark-700 flex flex-wrap gap-3">
