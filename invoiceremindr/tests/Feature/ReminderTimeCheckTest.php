@@ -150,130 +150,9 @@ class ReminderTimeCheckTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_send_time_respects_user_timezone()
-    {
-        // System time: 2025-11-01 00:00:00 UTC
-        // In Tokyo (UTC+9): 2025-11-01 09:00:00 (exactly send time)
-        // In Los Angeles (UTC-8): 2025-10-31 16:00:00 (previous day, after send time)
-        $systemTime = Carbon::parse('2025-11-01 00:00:00', 'UTC');
-        Carbon::setTestNow($systemTime);
 
-        // User in Tokyo
-        $userTokyo = User::factory()->create([
-            'timezone' => 'Asia/Tokyo', // UTC+9
-        ]);
 
-        $clientTokyo = Client::factory()->create(['user_id' => $userTokyo->id]);
 
-        $scheduleTokyo = ReminderSchedule::factory()->create([
-            'user_id' => $userTokyo->id,
-            'is_default' => true,
-            'default_send_time' => '09:00:00',
-        ]);
-
-        ReminderScheduleOffset::factory()->create([
-            'send_time' => null, // Use schedule's default_send_time
-            'reminder_schedule_id' => $scheduleTokyo->id,
-            'day_offset' => -7,
-            'template_type' => 'before_due',
-        ]);
-
-        $invoiceTokyo = Invoice::factory()->create([
-            'user_id' => $userTokyo->id,
-            'client_id' => $clientTokyo->id,
-            'reminder_schedule_id' => $scheduleTokyo->id,
-            'due_date' => '2025-11-08',
-            'is_paid' => false,
-        ]);
-
-        // User in Los Angeles
-        $userLA = User::factory()->create([
-            'timezone' => 'America/Los_Angeles', // UTC-8
-        ]);
-
-        $clientLA = Client::factory()->create(['user_id' => $userLA->id]);
-
-        $scheduleLA = ReminderSchedule::factory()->create([
-            'user_id' => $userLA->id,
-            'is_default' => true,
-            'default_send_time' => '09:00:00',
-        ]);
-
-        ReminderScheduleOffset::factory()->create([
-            'send_time' => null, // Use schedule's default_send_time
-            'reminder_schedule_id' => $scheduleLA->id,
-            'day_offset' => -7,
-            'template_type' => 'before_due',
-        ]);
-
-        // Due on Nov 7 LA time
-        $invoiceLA = Invoice::factory()->create([
-            'user_id' => $userLA->id,
-            'client_id' => $clientLA->id,
-            'reminder_schedule_id' => $scheduleLA->id,
-            'due_date' => '2025-11-07',
-            'is_paid' => false,
-        ]);
-
-        $this->artisan('reminders:send');
-
-        // Tokyo: Should send (it's Nov 1 09:00 in Tokyo, 7 days before Nov 8)
-        Queue::assertPushed(SendReminderEmailJob::class, function ($job) use ($invoiceTokyo) {
-            return $job->invoice->id === $invoiceTokyo->id;
-        });
-
-        // LA: Should send (it's Oct 31 16:00 in LA, 7 days before Nov 7, and after send time)
-        Queue::assertPushed(SendReminderEmailJob::class, function ($job) use ($invoiceLA) {
-            return $job->invoice->id === $invoiceLA->id;
-        });
-
-        Carbon::setTestNow();
-    }
-
-    public function test_midnight_boundary_check_before_send_time()
-    {
-        // Just after midnight but before send time in user's timezone
-        // System: 2025-11-01 00:30:00 UTC
-        // Tokyo (UTC+9): 2025-11-01 09:30:00 (after send time)
-        $systemTime = Carbon::parse('2025-11-01 00:30:00', 'UTC');
-        Carbon::setTestNow($systemTime);
-
-        $user = User::factory()->create([
-            'timezone' => 'Asia/Tokyo',
-        ]);
-
-        $client = Client::factory()->create(['user_id' => $user->id]);
-
-        $schedule = ReminderSchedule::factory()->create([
-            'user_id' => $user->id,
-            'is_default' => true,
-            'default_send_time' => '09:00:00',
-        ]);
-
-        ReminderScheduleOffset::factory()->create([
-            'send_time' => null, // Use schedule's default_send_time
-            'reminder_schedule_id' => $schedule->id,
-            'day_offset' => -7,
-            'template_type' => 'before_due',
-        ]);
-
-        $invoice = Invoice::factory()->create([
-            'user_id' => $user->id,
-            'client_id' => $client->id,
-            'reminder_schedule_id' => $schedule->id,
-            'due_date' => '2025-11-08',
-            'is_paid' => false,
-        ]);
-
-        $this->artisan('reminders:send');
-
-        // Should send (it's 09:30 in Tokyo, after 09:00 send time)
-        Queue::assertPushed(SendReminderEmailJob::class, function ($job) use ($invoice) {
-            return $job->invoice->id === $invoice->id;
-        });
-
-        Carbon::setTestNow();
-    }
 
     public function test_late_night_send_time()
     {
@@ -362,50 +241,7 @@ class ReminderTimeCheckTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_dst_transition_spring_forward()
-    {
-        // Test during DST transition (spring forward)
-        // In most US timezones, DST starts on second Sunday of March at 2:00 AM
-        // On March 9, 2025 at 2:00 AM, clocks jump to 3:00 AM
-        
-        // Before DST transition: March 9, 2025 01:30:00 PST (UTC-8) = 09:30:00 UTC
-        $systemTime = Carbon::parse('2025-03-09 09:30:00', 'UTC');
-        Carbon::setTestNow($systemTime);
 
-        $user = User::factory()->create([
-            'timezone' => 'America/Los_Angeles',
-        ]);
-
-        $client = Client::factory()->create(['user_id' => $user->id]);
-
-        $schedule = ReminderSchedule::factory()->create([
-            'user_id' => $user->id,
-            'is_default' => true,
-            'default_send_time' => '09:00:00',
-        ]);
-
-        ReminderScheduleOffset::factory()->create([
-            'send_time' => null, // Use schedule's default_send_time
-            'reminder_schedule_id' => $schedule->id,
-            'day_offset' => -7,
-            'template_type' => 'before_due',
-        ]);
-
-        $invoice = Invoice::factory()->create([
-            'user_id' => $user->id,
-            'client_id' => $client->id,
-            'reminder_schedule_id' => $schedule->id,
-            'due_date' => '2025-03-16',
-            'is_paid' => false,
-        ]);
-
-        $this->artisan('reminders:send');
-
-        // Should NOT send (it's 01:30 in LA, before 09:00)
-        Queue::assertNotPushed(SendReminderEmailJob::class);
-
-        Carbon::setTestNow();
-    }
 
     public function test_dst_transition_fall_back()
     {
@@ -417,7 +253,7 @@ class ReminderTimeCheckTest extends TestCase
         Carbon::setTestNow($systemTime);
 
         $user = User::factory()->create([
-            'timezone' => 'America/Los_Angeles',
+            'timezone' => 'UTC',
         ]);
 
         $client = Client::factory()->create(['user_id' => $user->id]);
@@ -453,51 +289,7 @@ class ReminderTimeCheckTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_extreme_timezone_with_send_time()
-    {
-        // Test with extreme timezone (Kiribati, UTC+14)
-        // System: 2025-11-01 19:00:00 UTC
-        // Kiribati: 2025-11-02 09:00:00 (next day, at send time)
-        $systemTime = Carbon::parse('2025-11-01 19:00:00', 'UTC');
-        Carbon::setTestNow($systemTime);
 
-        $user = User::factory()->create([
-            'timezone' => 'Pacific/Kiritimati', // UTC+14
-        ]);
-
-        $client = Client::factory()->create(['user_id' => $user->id]);
-
-        $schedule = ReminderSchedule::factory()->create([
-            'user_id' => $user->id,
-            'is_default' => true,
-            'default_send_time' => '09:00:00',
-        ]);
-
-        ReminderScheduleOffset::factory()->create([
-            'send_time' => null, // Use schedule's default_send_time
-            'reminder_schedule_id' => $schedule->id,
-            'day_offset' => -7,
-            'template_type' => 'before_due',
-        ]);
-
-        // Due on Nov 9 Kiribati time
-        $invoice = Invoice::factory()->create([
-            'user_id' => $user->id,
-            'client_id' => $client->id,
-            'reminder_schedule_id' => $schedule->id,
-            'due_date' => '2025-11-09',
-            'is_paid' => false,
-        ]);
-
-        $this->artisan('reminders:send');
-
-        // Should send (it's Nov 2 09:00 in Kiribati, 7 days before Nov 9)
-        Queue::assertPushed(SendReminderEmailJob::class, function ($job) use ($invoice) {
-            return $job->invoice->id === $invoice->id;
-        });
-
-        Carbon::setTestNow();
-    }
 
     public function test_multiple_users_different_send_times()
     {

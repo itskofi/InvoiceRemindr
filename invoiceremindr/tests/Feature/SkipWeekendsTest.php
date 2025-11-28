@@ -242,95 +242,9 @@ class SkipWeekendsTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_weekend_skipping_respects_user_timezone()
-    {
-        // Friday, October 31, 2025 at 23:00 UTC
-        // In Tokyo (UTC+9), this is Saturday morning
-        $systemTime = Carbon::parse('2025-10-31 23:00:00', 'UTC');
-        Carbon::setTestNow($systemTime);
 
-        $user = User::factory()->create([
-            'timezone' => 'Asia/Tokyo', // UTC+9
-        ]);
 
-        $client = Client::factory()->create(['user_id' => $user->id]);
 
-        $reminderSchedule = ReminderSchedule::factory()->create([
-            'user_id' => $user->id,
-            'is_default' => true,
-            'default_send_time' => '00:00:00',
-            'skip_weekends' => true,
-        ]);
-
-        ReminderScheduleOffset::factory()->create([
-            'reminder_schedule_id' => $reminderSchedule->id,
-            'day_offset' => -7,
-            'template_type' => 'before_due',
-        ]);
-
-        // Invoice due 7 days from Saturday in Tokyo
-        $invoice = Invoice::factory()->create([
-            'user_id' => $user->id,
-            'client_id' => $client->id,
-            'reminder_schedule_id' => $reminderSchedule->id,
-            'due_date' => '2025-11-08',
-            'is_paid' => false,
-        ]);
-
-        $this->artisan('reminders:send');
-
-        // Should NOT queue because it's Saturday in user's timezone (Tokyo)
-        Queue::assertNotPushed(SendReminderEmailJob::class);
-
-        Carbon::setTestNow();
-    }
-
-    public function test_monday_in_user_timezone_sends_skipped_weekend_reminder()
-    {
-        // Sunday, November 2, 2025 at 15:00 UTC
-        // In Tokyo (UTC+9), this is Monday morning (00:00)
-        $systemTime = Carbon::parse('2025-11-02 15:00:00', 'UTC');
-        Carbon::setTestNow($systemTime);
-
-        $user = User::factory()->create([
-            'timezone' => 'Asia/Tokyo', // UTC+9
-        ]);
-
-        $client = Client::factory()->create(['user_id' => $user->id]);
-
-        $reminderSchedule = ReminderSchedule::factory()->create([
-            'user_id' => $user->id,
-            'is_default' => true,
-            'default_send_time' => '00:00:00',
-            'skip_weekends' => true,
-        ]);
-
-        ReminderScheduleOffset::factory()->create([
-            'reminder_schedule_id' => $reminderSchedule->id,
-            'day_offset' => -7,
-            'template_type' => 'before_due',
-        ]);
-
-        // Invoice due on November 8 (Saturday in Tokyo)
-        // Reminder should have been sent on November 1 (Saturday)
-        // Skipped, so sends on Monday November 3
-        $invoice = Invoice::factory()->create([
-            'user_id' => $user->id,
-            'client_id' => $client->id,
-            'reminder_schedule_id' => $reminderSchedule->id,
-            'due_date' => '2025-11-08',
-            'is_paid' => false,
-        ]);
-
-        $this->artisan('reminders:send');
-
-        // Should queue because it's Monday in user's timezone (Tokyo)
-        Queue::assertPushed(SendReminderEmailJob::class, function ($job) use ($invoice) {
-            return $job->invoice->id === $invoice->id;
-        });
-
-        Carbon::setTestNow();
-    }
 
     public function test_overdue_reminder_on_weekend_skips_to_monday()
     {

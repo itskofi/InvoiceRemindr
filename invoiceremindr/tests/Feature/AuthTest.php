@@ -23,7 +23,7 @@ class AuthTest extends TestCase
             'email' => 'john@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'timezone' => 'Europe/Berlin',
+            'timezone' => 'UTC',
             'language' => 'en',
         ];
 
@@ -135,7 +135,7 @@ class AuthTest extends TestCase
             'email' => 'invalid-email',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'timezone' => 'Europe/Berlin',
+            'timezone' => 'UTC',
             'language' => 'en',
         ];
 
@@ -152,7 +152,7 @@ class AuthTest extends TestCase
             'email' => 'john@example.com',
             'password' => 'password123',
             'password_confirmation' => 'differentpassword',
-            'timezone' => 'Europe/Berlin',
+            'timezone' => 'UTC',
             'language' => 'en',
         ];
 
@@ -171,7 +171,7 @@ class AuthTest extends TestCase
             'email' => 'john@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'timezone' => 'Europe/Berlin',
+            'timezone' => 'UTC',
             'language' => 'en',
         ];
 
@@ -188,7 +188,7 @@ class AuthTest extends TestCase
             'email' => 'john@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'timezone' => 'Europe/Berlin',
+            'timezone' => 'UTC',
             'language' => 'invalid',
         ];
 
@@ -207,7 +207,7 @@ class AuthTest extends TestCase
             'email' => 'john@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'timezone' => 'Europe/Berlin',
+            'timezone' => 'UTC',
             'language' => 'en',
         ];
 
