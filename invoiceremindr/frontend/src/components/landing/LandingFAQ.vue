@@ -74,7 +74,7 @@
               </svg>
             </summary>
             <p class="mt-4 text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              InvoiceRemindr supports all major currencies including USD, EUR, GBP, CHF, CAD, JPY, and more. You can set a default currency in your preferences and override it per invoice as needed.
+              InvoiceRemindr currently supports USD as the currency for invoices.
             </p>
           </details>
         </Card>

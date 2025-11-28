@@ -207,8 +207,7 @@ const formatPrice = (amount, currency) => {
   const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount
   
   if (!numAmount || numAmount === 0) return 'Free'
-  const symbol = currency === 'USD' ? '$' : currency === 'EUR' ? '€' : `${currency} `
-  return `${symbol}${numAmount.toFixed(2)}`
+  return `$${numAmount.toFixed(2)}`
 }
 </script>
 

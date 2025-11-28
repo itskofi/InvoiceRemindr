@@ -20,7 +20,7 @@ return new class extends Migration
             $table->date('invoice_date');
             $table->date('due_date');
             $table->decimal('amount', 10, 2);
-            $table->string('currency', 3)->default('EUR');
+            $table->string('currency', 3)->default('USD');
             $table->boolean('is_paid')->default(false);
             $table->timestamp('paid_at')->nullable();
             $table->timestamps();

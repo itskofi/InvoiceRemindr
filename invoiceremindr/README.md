@@ -176,14 +176,14 @@ The CSV file should contain the following columns:
 - `invoice_date` - Invoice date (YYYY-MM-DD)
 - `due_date` - Due date (YYYY-MM-DD)
 - `amount` - Invoice amount (decimal)
-- `currency` - Currency code (e.g., EUR, USD)
+- `currency` - Currency code (USD)
 
 ### Example CSV
 
 ```csv
 client_name,client_email,invoice_number,invoice_date,due_date,amount,currency
-John Doe,john@example.com,INV-2024-001,2024-01-01,2024-01-31,1500.00,EUR
-Jane Smith,jane@example.com,INV-2024-002,2024-01-02,2024-02-01,2500.00,EUR
+John Doe,john@example.com,INV-2024-001,2024-01-01,2024-01-31,1500.00,USD
+Jane Smith,jane@example.com,INV-2024-002,2024-01-02,2024-02-01,2500.00,USD
 ```
 
 ## Email Templates

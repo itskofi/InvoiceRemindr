@@ -8,14 +8,14 @@ export const settingsApi = {
         api.get('/settings/profile'),
         api.get('/settings/smtp')
       ])
-      
+
       return {
         data: {
           user: profileResponse.data,
           smtp: smtpResponse.data,
           preferences: {
             date_format: profileResponse.data.date_format || 'Y-m-d',
-            currency: profileResponse.data.currency || 'EUR'
+            currency: profileResponse.data.currency || 'USD'
           }
         }
       }
@@ -29,7 +29,7 @@ export const settingsApi = {
   getProfile() {
     return api.get('/settings/profile')
   },
-  
+
   updateProfile(data) {
     return api.put('/settings/profile', data)
   },

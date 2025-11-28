@@ -1,6 +1,6 @@
 client_name,client_email,invoice_number,invoice_date,due_date,amount,currency,description
-Acme Corporation,billing@acme.xyzab,INV-2024-001,2024-01-15,2024-02-15,1500.00,EUR,Website Development Services
-Tech Solutions GmbH,accounts@techsolutions.xyzab,INV-2024-002,2024-01-20,2027-02-20,2750.50,EUR,Monthly Maintenance Contract
+Acme Corporation,billing@acme.xyzab,INV-2024-001,2024-01-15,2024-02-15,1500.00,USD,Website Development Services
+Tech Solutions GmbH,accounts@techsolutions.xyzab,INV-2024-002,2024-01-20,2027-02-20,2750.50,USD,Monthly Maintenance Contract
 Global Traders Ltd,finance@globaltraders.xyzab,INV-2024-003,2024-01-25,2024-03-01,5000.00,USD,Consulting Services Q1 2024
-Smith & Partners,info@smithpartners.xyzab,INV-2024-004,2024-02-01,2028-03-01,890.00,EUR,Logo Design and Branding
-Digital Marketing Co,payments@digitalmarketing.xyzab,INV-2024-005,2024-02-05,2024-03-05,3200.00,EUR,SEO Optimization Package
+Smith & Partners,info@smithpartners.xyzab,INV-2024-004,2024-02-01,2028-03-01,890.00,USD,Logo Design and Branding
+Digital Marketing Co,payments@digitalmarketing.xyzab,INV-2024-005,2024-02-05,2024-03-05,3200.00,USD,SEO Optimization Package

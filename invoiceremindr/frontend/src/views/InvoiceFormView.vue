@@ -81,7 +81,7 @@ const form = ref({
   invoice_date: new Date().toISOString().split('T')[0],
   due_date: '',
   amount: '',
-  currency: 'EUR',
+  currency: 'USD',
   description: '',
   is_paid: false,
   paid_date: null,

@@ -8,7 +8,7 @@
     />
 
     <!-- Summary Cards -->
-    <InvoiceSummaryStats :stats="summaryStats" currency="EUR" />
+    <InvoiceSummaryStats :stats="summaryStats" currency="USD" />
 
     <!-- Filters -->
     <InvoiceFilters

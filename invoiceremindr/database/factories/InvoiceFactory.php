@@ -38,7 +38,7 @@ class InvoiceFactory extends Factory
             'invoice_date' => $invoiceDate,
             'due_date' => $dueDate,
             'amount' => $this->faker->randomFloat(2, 100, 10000),
-            'currency' => $this->faker->randomElement(['EUR', 'USD', 'GBP']),
+            'currency' => 'USD',
             'is_paid' => false,
             'paid_at' => null,
         ];

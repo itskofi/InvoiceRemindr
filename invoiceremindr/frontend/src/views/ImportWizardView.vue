@@ -113,7 +113,7 @@ const requiredFields = [
   { key: 'invoice_date', label: 'Invoice Date', description: 'YYYY-MM-DD format', required: true },
   { key: 'due_date', label: 'Due Date', description: 'YYYY-MM-DD format', required: true },
   { key: 'amount', label: 'Amount', description: 'Numeric value', required: true },
-  { key: 'currency', label: 'Currency', description: 'USD, EUR, etc.', required: false },
+  { key: 'currency', label: 'Currency', description: 'USD', required: false },
   { key: 'description', label: 'Description', description: 'Invoice description', required: false }
 ]
 
