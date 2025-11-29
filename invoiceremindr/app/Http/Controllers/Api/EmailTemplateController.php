@@ -147,11 +147,12 @@ class EmailTemplateController extends Controller
         $sampleData = [
             'invoice_number' => $request->input('invoice_number', 'INV-2024-001'),
             'amount' => $request->input('amount', '1,250.00'),
-            'currency' => $request->input('currency', 'EUR'),
+            'currency' => $request->input('currency', 'USD'),
             'due_date' => $request->input('due_date', now()->addDays(7)->format('Y-m-d')),
             'client_name' => $request->input('client_name', 'John Doe'),
-            'invoice_amount' => $request->input('invoice_amount', '$1,500.00'),
-            'company_name' => $request->input('company_name', $request->user()->company_name ?? 'Your Company'),
+            'invoice_amount' => $request->input('invoice_amount', '1,250.00'),
+            'company_name' => $request->input('company_name', $request->user()->company_name ?? $request->user()->name),
+            'user_name' => $request->input('user_name', $request->user()->name),
             'days_overdue' => $request->input('days_overdue', '5'),
         ];
 
@@ -187,11 +188,12 @@ class EmailTemplateController extends Controller
         $sampleData = [
             'invoice_number' => 'INV-2024-001',
             'amount' => '1,250.00',
-            'currency' => 'EUR',
+            'currency' => 'USD',
             'due_date' => now()->addDays(7)->format('F j, Y'),
             'client_name' => 'John Doe',
-            'invoice_amount' => '$1,500.00',
-            'company_name' => $request->user()->company_name ?? 'Your Company',
+            'invoice_amount' => '1,250.00',
+            'company_name' => $request->user()->company_name ?? $request->user()->name,
+            'user_name' => $request->user()->name,
             'days_overdue' => '5',
         ];
 
@@ -250,6 +252,7 @@ class EmailTemplateController extends Controller
             'invoice_date',
             'invoice_amount',
             'days_overdue',
+            'user_name',
         ];
 
         // Check for invalid placeholders in subject
