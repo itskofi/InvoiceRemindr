@@ -34,7 +34,7 @@ class ClientTest extends TestCase
             'state' => 'Berlin',
             'zip' => '10115',
             'country' => 'DE',
-            'language' => 'de',
+            'language' => 'en',
             'notes' => 'Important client',
         ];
 
@@ -45,7 +45,7 @@ class ClientTest extends TestCase
                 ->assertJson([
                     'name' => 'John Doe',
                     'email' => 'john@example.com',
-                    'language' => 'de',
+                    'language' => 'en',
                 ]);
 
         $this->assertDatabaseHas('clients', [
@@ -149,7 +149,7 @@ class ClientTest extends TestCase
     }
 
     /** @test CLI-006 */
-    public function test_user_can_set_client_language_preference()
+    public function test_user_cannot_set_non_english_language_preference()
     {
         $client = Client::factory()->create([
             'user_id' => $this->user->id,
@@ -165,15 +165,8 @@ class ClientTest extends TestCase
         $response = $this->actingAs($this->user)
                          ->putJson("/api/clients/{$client->id}", $updateData);
 
-        $response->assertStatus(200)
-                ->assertJson([
-                    'language' => 'de',
-                ]);
-
-        $this->assertDatabaseHas('clients', [
-            'id' => $client->id,
-            'language' => 'de',
-        ]);
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['language']);
     }
 
     /** @test CLI-007 */

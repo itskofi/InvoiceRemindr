@@ -98,7 +98,7 @@ class EmailTemplateTest extends TestCase
     }
 
     /** @test TMP-006 */
-    public function test_multi_language_template_support()
+    public function test_only_english_template_supported()
     {
         // Create English template
         $enTemplate = [
@@ -113,7 +113,7 @@ class EmailTemplateTest extends TestCase
 
         $response->assertStatus(201);
 
-        // Create German template
+        // Try to create German template (should fail)
         $deTemplate = [
             'language' => 'de',
             'template_type' => 'before_due',
@@ -124,24 +124,12 @@ class EmailTemplateTest extends TestCase
         $response = $this->actingAs($this->user)
                          ->postJson('/api/email-templates', $deTemplate);
 
-        $response->assertStatus(201);
-
-        // Verify both exist
-        $this->assertDatabaseHas('email_templates', [
-            'user_id' => $this->user->id,
-            'language' => 'en',
-            'template_type' => 'before_due',
-        ]);
-
-        $this->assertDatabaseHas('email_templates', [
-            'user_id' => $this->user->id,
-            'language' => 'de',
-            'template_type' => 'before_due',
-        ]);
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['language']);
     }
 
     /** @test TMP-008 */
-    public function test_cannot_modify_system_templates()
+    public function test_modifying_system_template_creates_user_copy()
     {
         // Create system template (user_id = null)
         $systemTemplate = EmailTemplate::factory()->create([
@@ -153,16 +141,34 @@ class EmailTemplateTest extends TestCase
         $updateData = [
             'language' => $systemTemplate->language,
             'template_type' => $systemTemplate->template_type,
-            'subject' => 'Hacked System Template',
-            'body' => 'Hacked body',
+            'subject' => 'User Custom Template',
+            'body' => 'Custom body',
         ];
 
+        // Update should create a copy (201 Created)
         $response = $this->actingAs($this->user)
                          ->putJson("/api/email-templates/{$systemTemplate->id}", $updateData);
 
-        $response->assertStatus(403);
+        $response->assertStatus(201)
+                 ->assertJson([
+                     'subject' => 'User Custom Template',
+                     'user_id' => $this->user->id,
+                 ]);
+        
+        // Verify system template is unchanged
+        $this->assertDatabaseHas('email_templates', [
+            'id' => $systemTemplate->id,
+            'subject' => 'System Template',
+            'user_id' => null,
+        ]);
 
-        // Try to delete system template
+        // Verify new user template exists
+        $this->assertDatabaseHas('email_templates', [
+            'user_id' => $this->user->id,
+            'subject' => 'User Custom Template',
+        ]);
+
+        // Try to delete system template (should still be forbidden)
         $response = $this->actingAs($this->user)
                          ->deleteJson("/api/email-templates/{$systemTemplate->id}");
 
@@ -281,6 +287,7 @@ class EmailTemplateTest extends TestCase
     /** @test */
     public function test_language_validation()
     {
+        // Test invalid language code
         $templateData = [
             'language' => 'invalid',
             'template_type' => 'before_due',
@@ -290,6 +297,20 @@ class EmailTemplateTest extends TestCase
 
         $response = $this->actingAs($this->user)
                          ->postJson('/api/email-templates', $templateData);
+
+        $response->assertStatus(422)
+                ->assertJsonValidationErrors(['language']);
+
+        // Test German language (no longer supported)
+        $deTemplateData = [
+            'language' => 'de',
+            'template_type' => 'before_due',
+            'subject' => 'Test Subject',
+            'body' => 'Test body',
+        ];
+
+        $response = $this->actingAs($this->user)
+                         ->postJson('/api/email-templates', $deTemplateData);
 
         $response->assertStatus(422)
                 ->assertJsonValidationErrors(['language']);
