@@ -61,8 +61,9 @@
       <!-- Stats Cards -->
       <DashboardStatsGrid :stats="stats" />
 
-      <!-- Quick Actions -->
+      <!-- Quick Actions 
       <QuickActionsGrid />
+      -->
 
       <!-- Recent Activity -->
       <ActivityFeed :activities="recentActivity" />
