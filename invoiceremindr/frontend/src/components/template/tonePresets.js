@@ -2,12 +2,12 @@ export const tonePresets = {
     before_due: {
         friendly: {
             en: {
-                subject: 'Friendly reminder — invoice {{invoice_number}} is due on {{due_date}}',
+                subject: 'Friendly reminder - invoice {{invoice_number}} is due on {{due_date}}',
                 body: `Hi {{client_name}},
 
-I hope this message finds you well! I wanted to send a friendly reminder that invoice {{invoice_number}} for {{invoice_amount}} is due on {{due_date}}.
+I hope this message finds you well! I wanted to send a friendly reminder that invoice {{invoice_number}} for {{invoice_amount}} {{currency}} is due on {{due_date}}.
 
-If you've already taken care of this, please disregard this message — and thank you! If you have any questions about the invoice or need any clarification, I'm here to help.
+If you've already taken care of this, please disregard this message - and thank you! If you have any questions about the invoice or need any clarification, I'm here to help.
 
 You can make payment at your earliest convenience. Just reply to this email if you need anything.
 
@@ -20,7 +20,7 @@ Best regards,
                 subject: 'Payment reminder: Invoice {{invoice_number}} due {{due_date}}',
                 body: `Dear {{client_name}},
 
-This is a reminder that invoice {{invoice_number}} for {{invoice_amount}} is due on {{due_date}}.
+This is a reminder that invoice {{invoice_number}} for {{invoice_amount}} {{currency}} is due on {{due_date}}.
 
 Please process this payment at your earliest convenience. If you have any questions or concerns regarding this invoice, please don't hesitate to contact us.
 
@@ -35,7 +35,7 @@ Best regards,
                 subject: 'Action required: Invoice {{invoice_number}} due soon',
                 body: `Dear {{client_name}},
 
-This is to remind you that invoice {{invoice_number}} for {{invoice_amount}} is due on {{due_date}}.
+This is to remind you that invoice {{invoice_number}} for {{invoice_amount}} {{currency}} is due on {{due_date}}.
 
 To avoid any service interruption, please ensure payment is processed by the due date.
 
@@ -52,7 +52,7 @@ Thank you,
                 subject: 'Invoice {{invoice_number}} is due today',
                 body: `Hi {{client_name}},
 
-Just a quick note that invoice {{invoice_number}} for {{invoice_amount}} is due today.
+Just a quick note that invoice {{invoice_number}} for {{invoice_amount}} {{currency}} is due today.
 
 If you've already sent payment, thank you so much! If not, I'd appreciate if you could process it today. Please let me know once it's done so I can confirm receipt.
 
@@ -67,7 +67,7 @@ Thanks!
                 subject: 'Invoice {{invoice_number}} due today — {{due_date}}',
                 body: `Dear {{client_name}},
 
-This is a reminder that invoice {{invoice_number}} for {{invoice_amount}} is due today ({{due_date}}).
+This is a reminder that invoice {{invoice_number}} for {{invoice_amount}} {{currency}} is due today ({{due_date}}).
 
 Please confirm payment has been processed. If you've already paid, please disregard this message.
 
@@ -82,7 +82,7 @@ Best regards,
                 subject: 'Urgent: Invoice {{invoice_number}} due today',
                 body: `Dear {{client_name}},
 
-Invoice {{invoice_number}} for {{invoice_amount}} is due today ({{due_date}}).
+Invoice {{invoice_number}} for {{invoice_amount}} {{currency}} is due today ({{due_date}}).
 
 Please process payment immediately to avoid late fees and service interruption.
 
@@ -98,7 +98,7 @@ Contact us immediately if there are any issues.
                 subject: 'Overdue invoice {{invoice_number}} — let\'s resolve this',
                 body: `Hi {{client_name}},
 
-I wanted to reach out regarding invoice {{invoice_number}} for {{invoice_amount}}, which was due on {{due_date}} ({{days_overdue}} days ago).
+I wanted to reach out regarding invoice {{invoice_number}} for {{invoice_amount}} {{currency}}, which was due on {{due_date}} ({{days_overdue}} days ago).
 
 I understand that sometimes things slip through the cracks or unexpected issues come up. If there's a problem with the invoice or you need to discuss payment arrangements, please let me know — I'm happy to help work something out.
 
@@ -113,7 +113,7 @@ Thanks for your attention to this,
                 subject: 'Overdue: Invoice {{invoice_number}}',
                 body: `Dear {{client_name}},
 
-Invoice {{invoice_number}} for {{invoice_amount}} is now {{days_overdue}} days overdue (due date was {{due_date}}).
+Invoice {{invoice_number}} for {{invoice_amount}} {{currency}} is now {{days_overdue}} days overdue (due date was {{due_date}}).
 
 Please process payment immediately. If you've already paid, please send confirmation.
 
@@ -128,7 +128,7 @@ Best regards,
                 subject: 'Final notice: Invoice {{invoice_number}} overdue',
                 body: `Dear {{client_name}},
 
-Invoice {{invoice_number}} for {{invoice_amount}} is now {{days_overdue}} days overdue. The original due date was {{due_date}}.
+Invoice {{invoice_number}} for {{invoice_amount}} {{currency}} is now {{days_overdue}} days overdue. The original due date was {{due_date}}.
 
 This is a final courtesy notice. Payment must be received within 3 business days to avoid:
 • Late payment fees
