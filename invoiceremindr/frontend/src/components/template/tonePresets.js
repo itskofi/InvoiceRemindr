@@ -12,7 +12,7 @@ If you've already taken care of this, please disregard this message — and than
 You can make payment at your earliest convenience. Just reply to this email if you need anything.
 
 Best regards,
-{{company_name}}`
+{{user_name}}`
             }
         },
         neutral: {
@@ -27,7 +27,7 @@ Please process this payment at your earliest convenience. If you have any questi
 Thank you for your prompt attention to this matter.
 
 Best regards,
-{{company_name}}`
+{{user_name}}`
             }
         },
         firm: {
@@ -42,7 +42,7 @@ To avoid any service interruption, please ensure payment is processed by the due
 If you have any questions or need to discuss payment arrangements, please contact us immediately.
 
 Thank you,
-{{company_name}}`
+{{user_name}}`
             }
         }
     },
@@ -59,7 +59,7 @@ If you've already sent payment, thank you so much! If not, I'd appreciate if you
 If there are any issues or questions, just reply to this email.
 
 Thanks!
-{{company_name}}`
+{{user_name}}`
             }
         },
         neutral: {
@@ -74,7 +74,7 @@ Please confirm payment has been processed. If you've already paid, please disreg
 If you have any questions, please contact us.
 
 Best regards,
-{{company_name}}`
+{{user_name}}`
             }
         },
         firm: {
@@ -88,7 +88,7 @@ Please process payment immediately to avoid late fees and service interruption.
 
 Contact us immediately if there are any issues.
 
-{{company_name}}`
+{{user_name}}`
             }
         }
     },
@@ -105,7 +105,7 @@ I understand that sometimes things slip through the cracks or unexpected issues 
 Could you please send payment this week or get in touch to discuss? I really appreciate your business and want to make this as smooth as possible.
 
 Thanks for your attention to this,
-{{company_name}}`
+{{user_name}}`
             }
         },
         neutral: {
@@ -120,7 +120,7 @@ Please process payment immediately. If you've already paid, please send confirma
 If there are any issues preventing payment, please contact us to discuss.
 
 Best regards,
-{{company_name}}`
+{{user_name}}`
             }
         },
         firm: {
@@ -137,7 +137,7 @@ This is a final courtesy notice. Payment must be received within 3 business days
 
 Please remit payment immediately or contact us to make arrangements.
 
-{{company_name}}`
+{{user_name}}`
             }
         }
     }

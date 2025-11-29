@@ -66,7 +66,7 @@ const props = defineProps({
   size: {
     type: String,
     default: 'md',
-    validator: (value) => ['sm', 'md', 'lg', 'xl', 'full'].includes(value),
+    validator: (value) => ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', 'full'].includes(value),
   },
   closeOnBackdrop: {
     type: Boolean,
@@ -97,7 +97,10 @@ const modalClasses = computed(() => {
     md: 'max-w-lg w-full',
     lg: 'max-w-2xl w-full',
     xl: 'max-w-4xl w-full',
-    full: 'max-w-7xl w-full mx-4',
+    '2xl': 'max-w-5xl w-full',
+    '3xl': 'max-w-6xl w-full',
+    '4xl': 'max-w-7xl w-full',
+    full: 'max-w-full w-full mx-4',
   }
   
   return sizes[props.size]

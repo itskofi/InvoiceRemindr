@@ -51,9 +51,12 @@ class TemplateRendererService
         return [
             'invoice_number' => 'Invoice number',
             'amount' => 'Invoice amount',
+            'invoice_amount' => 'Invoice amount (alias)',
             'currency' => 'Currency code',
             'due_date' => 'Due date',
             'client_name' => 'Client name',
+            'company_name' => 'Your company name',
+            'user_name' => 'Your name',
         ];
     }
 }

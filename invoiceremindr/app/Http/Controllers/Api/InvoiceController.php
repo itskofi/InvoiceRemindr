@@ -352,9 +352,12 @@ class InvoiceController extends Controller
             $templateData = [
                 'invoice_number' => $invoice->invoice_number,
                 'amount' => number_format($invoice->amount, 2),
-                'currency' => $invoice->currency,
+                'invoice_amount' => number_format($invoice->amount, 2),
+                'currency' => $invoice->currency ?? 'USD',
                 'due_date' => $invoice->due_date->format('Y-m-d'),
                 'client_name' => $invoice->client->name,
+                'company_name' => $invoice->user->company_name ?? $invoice->user->name,
+                'user_name' => $invoice->user->name,
             ];
             
             $renderedSubject = $templateRenderer->render($template->subject, $templateData);
@@ -396,7 +399,7 @@ class InvoiceController extends Controller
             $invoice->load(['user', 'client']);
             
             // Check SMTP configuration
-            if (!$invoice->user->smtp_host) {
+            if (!$invoice->user->smtp_host && !app()->environment('local')) {
                 return response()->json([
                     'message' => 'Please configure your SMTP settings in Settings > SMTP before sending test emails.'
                 ], 400);

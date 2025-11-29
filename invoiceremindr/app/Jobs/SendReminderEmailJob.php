@@ -78,8 +78,11 @@ class SendReminderEmailJob implements ShouldQueue
             $renderedSubject = $templateRenderer->render($template->subject, $this->getTemplateData());
             $renderedBody = $templateRenderer->render($template->body, $this->getTemplateData());
 
+            // Determine recipient
+            $recipientEmail = $this->isTest ? $this->invoice->user->email : $this->invoice->client->email;
+
             // Send email with user's from address and name
-            Mail::to($this->invoice->client->email)->send(
+            Mail::to($recipientEmail)->send(
                 new InvoiceReminder(
                     $renderedSubject, 
                     $renderedBody,
@@ -169,6 +172,9 @@ class SendReminderEmailJob implements ShouldQueue
     protected function configureUserMail($user): void
     {
         if (!$user->smtp_host) {
+            if (app()->environment('local')) {
+                return;
+            }
             throw new \Exception('User has not configured SMTP settings');
         }
 
@@ -243,9 +249,12 @@ class SendReminderEmailJob implements ShouldQueue
         return [
             'invoice_number' => $this->invoice->invoice_number,
             'amount' => number_format($this->invoice->amount, 2),
-            'currency' => $this->invoice->currency,
+            'invoice_amount' => number_format($this->invoice->amount, 2),
+            'currency' => $this->invoice->currency ?? 'USD',
             'due_date' => $this->invoice->due_date->format('Y-m-d'),
             'client_name' => $this->invoice->client->name,
+            'company_name' => $this->invoice->user->company_name ?? $this->invoice->user->name,
+            'user_name' => $this->invoice->user->name,
         ];
     }
 

@@ -370,8 +370,8 @@ const deleteInvoice = async () => {
 
 const fetchReminderHistory = async () => {
   try {
-    const history = await invoiceStore.getReminders(invoice.value.id)
-    reminderHistory.value = history
+    const response = await invoiceStore.getReminders(invoice.value.id)
+    reminderHistory.value = Array.isArray(response) ? response : (response.data || [])
   } catch (error) {
     console.error('Failed to fetch reminder history:', error)
   }
