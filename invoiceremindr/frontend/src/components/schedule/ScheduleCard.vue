@@ -29,17 +29,6 @@
           </Button>
           <Button
             v-if="!schedule.is_default"
-            @click="$emit('set-default', schedule.id)"
-            variant="ghost"
-            size="sm"
-            aria-label="Set as default"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
-            </svg>
-          </Button>
-          <Button
-            v-if="!schedule.is_default"
             @click="$emit('delete', schedule.id)"
             variant="danger"
             size="sm"
@@ -76,8 +65,8 @@
                 </p>
               </div>
             </div>
-            <Badge :variant="offset.days < 0 ? 'warning' : offset.days === 0 ? 'info' : 'danger'">
-              {{ offset.days < 0 ? 'Before' : offset.days === 0 ? 'On due date' : 'After' }}
+            <Badge :variant="offset.day_offset < 0 ? 'warning' : offset.day_offset === 0 ? 'info' : 'danger'">
+              {{ offset.day_offset < 0 ? 'Before' : offset.day_offset === 0 ? 'On due date' : 'After' }}
             </Badge>
           </div>
         </div>
@@ -101,15 +90,15 @@ defineProps({
   }
 })
 
-defineEmits(['edit', 'delete', 'set-default'])
+defineEmits(['edit', 'delete'])
 
 const formatOffset = (offset) => {
-  const absDays = Math.abs(offset.days)
+  const absDays = Math.abs(offset.day_offset)
   const dayText = absDays === 1 ? 'day' : 'days'
 
-  if (offset.days < 0) {
+  if (offset.day_offset < 0) {
     return `${absDays} ${dayText} before due date`
-  } else if (offset.days === 0) {
+  } else if (offset.day_offset === 0) {
     return 'On due date'
   } else {
     return `${absDays} ${dayText} after due date`
@@ -117,12 +106,12 @@ const formatOffset = (offset) => {
 }
 
 const formatOffsetDescription = (offset) => {
-  const absDays = Math.abs(offset.days)
+  const absDays = Math.abs(offset.day_offset)
   const dayText = absDays === 1 ? 'day' : 'days'
 
-  if (offset.days < 0) {
+  if (offset.day_offset < 0) {
     return `Friendly reminder ${absDays} ${dayText} in advance`
-  } else if (offset.days === 0) {
+  } else if (offset.day_offset === 0) {
     return 'Payment is due today'
   } else {
     return `Follow-up for overdue invoice`

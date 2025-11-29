@@ -84,19 +84,6 @@
         </p>
       </div>
 
-      <!-- Set as Default -->
-      <div class="flex items-center space-x-2">
-        <input
-          id="is_default"
-          v-model="formData.is_default"
-          type="checkbox"
-          class="w-4 h-4 text-secondary-600 border-neutral-300 dark:border-dark-600 rounded focus:ring-2 focus:ring-secondary-500"
-        />
-        <label for="is_default" class="text-sm font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer">
-          Set as default schedule
-        </label>
-      </div>
-
       <!-- Actions -->
       <div class="flex items-center justify-end space-x-3 pt-4 border-t border-neutral-200 dark:border-dark-700">
         <Button

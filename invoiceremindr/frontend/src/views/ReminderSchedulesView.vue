@@ -65,7 +65,6 @@
           :schedule="schedule"
           @edit="editSchedule"
           @delete="deleteSchedule"
-          @set-default="setAsDefault"
         />
       </div>
 
@@ -178,10 +177,9 @@ const saveSchedule = async (formData) => {
     const backendData = {
       name: formData.name,
       description: formData.description,
-      is_default: formData.is_default,
       offsets: formData.offsets.map(o => ({
         day_offset: o.days,
-        tone: o.tone
+        template_type: o.days < 0 ? 'before_due' : (o.days === 0 ? 'on_due' : 'overdue')
       }))
     }
 
