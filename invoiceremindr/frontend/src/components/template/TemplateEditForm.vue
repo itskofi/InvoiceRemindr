@@ -34,33 +34,33 @@
         </div>
       </div>
 
+      <!-- Subject Field -->
+      <FormInput
+        :id="`subject-${template.id}`"
+        v-model="formData.subject"
+        type="text"
+        label="Subject"
+        required
+        placeholder="Payment Reminder: Invoice {{invoice_number}}"
+        :error="getFirstError('subject')"
+      />
+
+      <!-- Body Field -->
       <div>
-        <label :for="`subject-${template.id}`" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-          Subject <span class="text-danger-500 dark:text-danger-400">*</span>
-        </label>
-        <input
-          :id="`subject-${template.id}`"
-          v-model="form.subject"
-          type="text"
-          required
-          class="block w-full bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm"
-          placeholder="Payment Reminder: Invoice {{invoice_number}}"
-        />
-      </div>
-      <div>
-        <label :for="`body-${template.id}`" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-          Email Body <span class="text-danger-500 dark:text-danger-400">*</span>
-        </label>
-        <textarea
+        <FormTextarea
           :id="`body-${template.id}`"
-          v-model="form.body"
-          rows="12"
+          v-model="formData.body"
+          label="Email Body"
           required
-          class="block w-full bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm font-mono text-xs"
+          :rows="12"
           placeholder="Dear {{client_name}}..."
-        ></textarea>
+          :error="getFirstError('body')"
+          textareaClass="font-mono !text-xs"
+        />
         <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400" v-pre>Use placeholders like {{client_name}}, {{invoice_number}}, etc.</p>
       </div>
+
+      <!-- Action Buttons -->
       <div class="flex justify-end space-x-3 pt-4 border-t border-neutral-200 dark:border-dark-700">
         <button
           type="button"
@@ -112,9 +112,13 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { watch } from 'vue'
 import { tonePresets } from './tonePresets'
 import { useNotificationStore } from '@/stores/notifications'
+import { useForm } from '@/composables/useForm'
+import { useFormValidation } from '@/composables/useFormValidation'
+import FormInput from '@/components/ui/FormInput.vue'
+import FormTextarea from '@/components/ui/FormTextarea.vue'
 
 const props = defineProps({
   template: {
@@ -135,37 +139,53 @@ const emit = defineEmits(['save', 'cancel', 'preview', 'send-test'])
 
 const notificationStore = useNotificationStore()
 
-const form = reactive({
+// Initialize form state with composable
+const { formData, isDirty, setFields, resetForm, getFormData } = useForm({
   subject: props.template.subject,
   body: props.template.body,
   language: 'en', // Default to en for now
   template_type: props.template.template_type
 })
 
+// Initialize validation state with composable
+const { getFirstError, clearAllErrors } = useFormValidation()
+
+// Watch for template changes to update form data
+watch(() => props.template, (newTemplate) => {
+  setFields({
+    subject: newTemplate.subject,
+    body: newTemplate.body,
+    template_type: newTemplate.template_type
+  })
+}, { deep: true })
+
 const loadPreset = (tone) => {
-  const currentLanguage = form.language
-  const preset = tonePresets[form.template_type]?.[tone]?.[currentLanguage]
-  
+  const currentLanguage = formData.value.language
+  const preset = tonePresets[formData.value.template_type]?.[tone]?.[currentLanguage]
+
   if (!preset) {
     notificationStore.error('Preset not found for this template type and language')
     return
   }
-  
-  form.subject = preset.subject
-  form.body = preset.body
-  
+
+  setFields({
+    subject: preset.subject,
+    body: preset.body
+  })
+
   notificationStore.success(`${tone.charAt(0).toUpperCase() + tone.slice(1)} tone loaded! You can customize it further.`)
 }
 
 const handleSubmit = () => {
-  emit('save', { ...form })
+  clearAllErrors()
+  emit('save', getFormData())
 }
 
 const handlePreview = () => {
-  emit('preview', { ...form })
+  emit('preview', getFormData())
 }
 
 const handleSendTest = () => {
-  emit('send-test', { ...form })
+  emit('send-test', getFormData())
 }
 </script>

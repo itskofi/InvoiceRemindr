@@ -4,7 +4,7 @@
       <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-50">Invoice Information</h3>
       <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Basic invoice details</p>
     </div>
-    
+
     <div class="px-6 py-6 space-y-5">
       <!-- Client Selection -->
       <div>
@@ -38,53 +38,37 @@
 
       <!-- Invoice Number and Date -->
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <div>
-          <label for="invoice_number" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-            Invoice Number <span class="text-danger-500 dark:text-danger-400">*</span>
-          </label>
-          <input
-            id="invoice_number"
-            :value="form.invoice_number"
-            @input="$emit('update:form', { ...form, invoice_number: $event.target.value })"
-            type="text"
-            required
-            class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
-            placeholder="INV-2024-001"
-          />
-          <p v-if="errors.invoice_number" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.invoice_number }}</p>
-        </div>
+        <FormInput
+          id="invoice_number"
+          :model-value="form.invoice_number"
+          @update:model-value="$emit('update:form', { ...form, invoice_number: $event })"
+          label="Invoice Number"
+          placeholder="INV-2024-001"
+          required
+          :error="errors.invoice_number"
+        />
 
-        <div>
-          <label for="invoice_date" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-            Invoice Date <span class="text-danger-500 dark:text-danger-400">*</span>
-          </label>
-          <input
-            id="invoice_date"
-            :value="form.invoice_date"
-            @input="$emit('update:form', { ...form, invoice_date: $event.target.value })"
-            type="date"
-            required
-            class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow dark:[color-scheme:dark]"
-          />
-          <p v-if="errors.invoice_date" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.invoice_date }}</p>
-        </div>
+        <FormInput
+          id="invoice_date"
+          type="date"
+          :model-value="form.invoice_date"
+          @update:model-value="$emit('update:form', { ...form, invoice_date: $event })"
+          label="Invoice Date"
+          required
+          :error="errors.invoice_date"
+        />
       </div>
 
       <!-- Due Date -->
-      <div>
-        <label for="due_date" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-          Due Date <span class="text-danger-500 dark:text-danger-400">*</span>
-        </label>
-        <input
-          id="due_date"
-          :value="form.due_date"
-          @input="$emit('update:form', { ...form, due_date: $event.target.value })"
-          type="date"
-          required
-          class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow dark:[color-scheme:dark]"
-        />
-        <p v-if="errors.due_date" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.due_date }}</p>
-      </div>
+      <FormInput
+        id="due_date"
+        type="date"
+        :model-value="form.due_date"
+        @update:model-value="$emit('update:form', { ...form, due_date: $event })"
+        label="Due Date"
+        required
+        :error="errors.due_date"
+      />
 
       <!-- Amount and Currency -->
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -113,35 +97,25 @@
           <p v-if="errors.amount" class="mt-1.5 text-sm text-danger-600 dark:text-danger-400">{{ errors.amount }}</p>
         </div>
 
-        <div>
-          <label for="currency" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-            Currency
-          </label>
-          <select
-            id="currency"
-            :value="form.currency"
-            @input="$emit('update:form', { ...form, currency: $event.target.value })"
-            class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 text-neutral-900 dark:text-neutral-50 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
-          >
-            <option value="USD">USD</option>
-          </select>
-        </div>
+        <FormSelect
+          id="currency"
+          :model-value="form.currency"
+          @update:model-value="$emit('update:form', { ...form, currency: $event })"
+          label="Currency"
+        >
+          <option value="USD">USD</option>
+        </FormSelect>
       </div>
 
       <!-- Description -->
-      <div>
-        <label for="description" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-          Description
-        </label>
-        <textarea
-          id="description"
-          :value="form.description"
-          @input="$emit('update:form', { ...form, description: $event.target.value })"
-          rows="3"
-          class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow"
-          placeholder="Invoice description or notes..."
-        ></textarea>
-      </div>
+      <FormTextarea
+        id="description"
+        :model-value="form.description"
+        @update:model-value="$emit('update:form', { ...form, description: $event })"
+        label="Description"
+        placeholder="Invoice description or notes..."
+        :rows="3"
+      />
 
       <!-- Payment Status (Edit Mode Only) -->
       <div v-if="isEdit" class="flex items-start">
@@ -161,23 +135,23 @@
       </div>
 
       <!-- Paid Date (if paid) -->
-      <div v-if="form.is_paid">
-        <label for="paid_date" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-          Paid Date
-        </label>
-        <input
-          id="paid_date"
-          :value="form.paid_date"
-          @input="$emit('update:form', { ...form, paid_date: $event.target.value })"
-          type="date"
-          class="block w-full px-3 py-2.5 bg-white dark:bg-dark-900 border border-neutral-300 dark:border-dark-600 rounded-lg text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent sm:text-sm transition-shadow dark:[color-scheme:dark]"
-        />
-      </div>
+      <FormInput
+        v-if="form.is_paid"
+        id="paid_date"
+        type="date"
+        :model-value="form.paid_date"
+        @update:model-value="$emit('update:form', { ...form, paid_date: $event })"
+        label="Paid Date"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
+import FormInput from '@/components/ui/FormInput.vue'
+import FormSelect from '@/components/ui/FormSelect.vue'
+import FormTextarea from '@/components/ui/FormTextarea.vue'
+
 defineProps({
   form: {
     type: Object,

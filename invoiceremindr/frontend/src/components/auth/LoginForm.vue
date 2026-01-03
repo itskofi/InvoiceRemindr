@@ -46,15 +46,15 @@
 
     <!-- Login Form -->
     <Card :shadow="'soft-lg'" :padding="'normal'" class="backdrop-blur-sm border border-neutral-200 dark:border-neutral-800">
-      <form class="space-y-4" @submit.prevent="$emit('submit')">
+      <form class="space-y-4" @submit.prevent="handleSubmit">
         <!-- Email Input -->
-        <Input
-          :model-value="form.email"
-          @update:model-value="$emit('update:form', { ...form, email: $event })"
+        <FormInput
+          v-model="formData.email"
           type="email"
           label="Email address"
           placeholder="you@example.com"
           autocomplete="email"
+          :error="getFirstError('email')"
           required
         >
           <template #icon>
@@ -62,28 +62,28 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
             </svg>
           </template>
-        </Input>
+        </FormInput>
 
         <!-- Password Input -->
-        <Input
-          :model-value="form.password"
-          @update:model-value="$emit('update:form', { ...form, password: $event })"
+        <FormInput
+          v-model="formData.password"
           type="password"
           label="Password"
           placeholder="••••••••"
           autocomplete="current-password"
+          :error="getFirstError('password')"
           required
         >
           <template #icon>
-            <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox=" 24 24">
+            <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </template>
-        </Input>
+        </FormInput>
 
         <!-- Forgot Password Link -->
         <div class="flex justify-end">
-          <router-link 
+          <router-link
             to="/forgot-password"
             class="text-xs font-medium text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 transition-colors"
           >
@@ -92,12 +92,12 @@
         </div>
 
         <!-- Error Message -->
-        <div v-if="error" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-3">
+        <div v-if="generalError" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-3">
           <div class="flex items-start">
             <svg class="w-5 h-5 text-danger-600 dark:text-danger-400 flex-shrink-0 mt-0.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <p class="text-sm text-danger-700 dark:text-danger-300">{{ error }}</p>
+            <p class="text-sm text-danger-700 dark:text-danger-300">{{ generalError }}</p>
           </div>
         </div>
 
@@ -113,7 +113,7 @@
         >
           {{ isLoading ? 'Signing in...' : 'Sign in to your account' }}
         </Button>
-        
+
         <!-- Divider -->
         <div class="relative py-2">
           <div class="absolute inset-0 flex items-center">
@@ -125,10 +125,10 @@
             </span>
           </div>
         </div>
-        
+
         <!-- Secondary CTA -->
         <div class="text-center">
-          <router-link 
+          <router-link
             to="/register"
             class="inline-flex items-center text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-secondary-600 dark:hover:text-secondary-400 transition-colors group"
           >
@@ -144,12 +144,14 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits } from 'vue'
+import { ref, watch } from 'vue'
+import { useForm } from '@/composables/useForm'
+import { useFormValidation } from '@/composables/useFormValidation'
 import Button from '@/components/ui/Button.vue'
-import Input from '@/components/ui/Input.vue'
+import FormInput from '@/components/ui/FormInput.vue'
 import Card from '@/components/ui/Card.vue'
 
-defineProps({
+const props = defineProps({
   form: {
     type: Object,
     required: true
@@ -168,5 +170,35 @@ defineProps({
   }
 })
 
-defineEmits(['update:form', 'submit'])
+const emit = defineEmits(['update:form', 'submit'])
+
+// Initialize form composable with parent's form data
+const { formData, setFields } = useForm(props.form)
+
+// Initialize validation composable
+const { getFirstError, clearAllErrors } = useFormValidation()
+
+// General error for non-field-specific errors
+const generalError = ref(props.error)
+
+// Watch for changes in parent form data and sync
+watch(() => props.form, (newForm) => {
+  setFields(newForm)
+}, { deep: true })
+
+// Watch for changes in formData and emit to parent
+watch(formData, (newData) => {
+  emit('update:form', newData)
+}, { deep: true })
+
+// Watch for error prop changes
+watch(() => props.error, (newError) => {
+  generalError.value = newError
+})
+
+const handleSubmit = () => {
+  clearAllErrors()
+  generalError.value = ''
+  emit('submit')
+}
 </script>

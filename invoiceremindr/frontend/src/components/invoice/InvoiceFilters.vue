@@ -5,8 +5,8 @@
         <!-- Search -->
         <div class="lg:col-span-2">
           <Input
-            :model-value="modelValue.search"
-            @update:model-value="updateFilter('search', $event)"
+            :model-value="pendingFilters.search"
+            @update:model-value="setFilter('search', $event)"
             type="text"
             label="Search"
             placeholder="Search by invoice number or client name..."
@@ -21,71 +21,65 @@
 
         <!-- Status -->
         <div>
-          <label for="status" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Status</label>
-          <select
+          <FormSelect
+            :model-value="pendingFilters.is_paid === null ? 'null' : String(pendingFilters.is_paid)"
+            @update:model-value="setFilter('is_paid', $event === 'null' ? null : $event === 'true')"
+            label="Status"
             id="status"
-            :value="modelValue.is_paid"
-            @change="updateFilter('is_paid', $event.target.value === 'null' ? null : $event.target.value === 'true')"
-            class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
           >
             <option value="null">All</option>
             <option value="false">Unpaid</option>
             <option value="true">Paid</option>
-          </select>
+          </FormSelect>
         </div>
 
         <!-- Client Filter -->
         <div>
-          <label for="client" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Client</label>
-          <select
+          <FormSelect
+            :model-value="pendingFilters.client_id === null ? 'null' : String(pendingFilters.client_id)"
+            @update:model-value="setFilter('client_id', $event === 'null' ? null : Number($event))"
+            label="Client"
             id="client"
-            :value="modelValue.client_id"
-            @change="updateFilter('client_id', $event.target.value === 'null' ? null : Number($event.target.value))"
-            class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
           >
             <option value="null">All Clients</option>
             <option v-for="client in clients" :key="client.id" :value="client.id">
               {{ client.name }}
             </option>
-          </select>
+          </FormSelect>
         </div>
 
         <!-- Due Date From -->
         <div>
-          <label for="due_from" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Due From</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <Input
+            :model-value="pendingFilters.due_from"
+            @update:model-value="setFilter('due_from', $event)"
+            type="date"
+            label="Due From"
+            id="due_from"
+          >
+            <template #icon>
               <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
               </svg>
-            </div>
-            <input
-              id="due_from"
-              :value="modelValue.due_from"
-              @input="updateFilter('due_from', $event.target.value)"
-              type="date"
-              class="block w-full pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all dark:[color-scheme:dark]"
-            />
-          </div>
+            </template>
+          </Input>
         </div>
 
         <!-- Due Date To -->
         <div>
-          <label for="due_to" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Due To</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <Input
+            :model-value="pendingFilters.due_to"
+            @update:model-value="setFilter('due_to', $event)"
+            type="date"
+            label="Due To"
+            id="due_to"
+          >
+            <template #icon>
               <svg class="w-5 h-5 text-neutral-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
               </svg>
-            </div>
-            <input
-              id="due_to"
-              :value="modelValue.due_to"
-              @input="updateFilter('due_to', $event.target.value)"
-              type="date"
-              class="block w-full pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all dark:[color-scheme:dark]"
-            />
-          </div>
+            </template>
+          </Input>
         </div>
       </div>
 
@@ -93,29 +87,27 @@
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-6 mt-4">
         <!-- Amount Min -->
         <div>
-          <label for="amount_min" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Min Amount</label>
-          <input
-            id="amount_min"
-            :value="modelValue.amount_min"
-            @input="updateFilter('amount_min', $event.target.value ? Number($event.target.value) : null)"
+          <FormInput
+            :model-value="pendingFilters.amount_min"
+            @update:model-value="setFilter('amount_min', $event ? Number($event) : null)"
             type="number"
             step="0.01"
+            label="Min Amount"
             placeholder="0.00"
-            class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+            id="amount_min"
           />
         </div>
 
         <!-- Amount Max -->
         <div>
-          <label for="amount_max" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Max Amount</label>
-          <input
-            id="amount_max"
-            :value="modelValue.amount_max"
-            @input="updateFilter('amount_max', $event.target.value ? Number($event.target.value) : null)"
+          <FormInput
+            :model-value="pendingFilters.amount_max"
+            @update:model-value="setFilter('amount_max', $event ? Number($event) : null)"
             type="number"
             step="0.01"
+            label="Max Amount"
             placeholder="999999.99"
-            class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+            id="amount_max"
           />
         </div>
 
@@ -123,8 +115,8 @@
         <div class="flex items-end">
           <label class="flex items-center cursor-pointer h-10">
             <input
-              :checked="modelValue.overdue"
-              @change="updateFilter('overdue', $event.target.checked)"
+              :checked="pendingFilters.overdue"
+              @change="setFilter('overdue', $event.target.checked)"
               type="checkbox"
               class="rounded border-neutral-300 dark:border-dark-600 text-primary-600 focus:ring-primary-500 transition-colors"
             />
@@ -162,8 +154,12 @@
 </template>
 
 <script setup>
+import { watch } from 'vue'
+import { useFilters } from '@/composables/useFilters'
 import Card from '../ui/Card.vue'
 import Input from '../ui/Input.vue'
+import FormSelect from '../ui/FormSelect.vue'
+import FormInput from '../ui/FormInput.vue'
 import Button from '../ui/Button.vue'
 
 const props = defineProps({
@@ -179,18 +175,41 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'apply', 'reset'])
 
-const updateFilter = (key, value) => {
-  emit('update:modelValue', {
-    ...props.modelValue,
-    [key]: value
+// Initialize useFilters composable with current filter values
+const {
+  pendingFilters,
+  setFilter,
+  applyFilters,
+  resetFilters,
+} = useFilters({
+  search: props.modelValue.search || '',
+  is_paid: props.modelValue.is_paid ?? null,
+  client_id: props.modelValue.client_id ?? null,
+  due_from: props.modelValue.due_from || '',
+  due_to: props.modelValue.due_to || '',
+  amount_min: props.modelValue.amount_min ?? null,
+  amount_max: props.modelValue.amount_max ?? null,
+  overdue: props.modelValue.overdue || false,
+})
+
+// Watch for external changes to modelValue (e.g., from parent component)
+watch(() => props.modelValue, (newValue) => {
+  Object.keys(newValue).forEach(key => {
+    if (pendingFilters[key] !== newValue[key]) {
+      pendingFilters[key] = newValue[key] ?? (key === 'overdue' ? false : (key === 'search' || key === 'due_from' || key === 'due_to' ? '' : null))
+    }
   })
-}
+}, { deep: true })
 
 const handleApply = () => {
+  applyFilters()
+  emit('update:modelValue', { ...pendingFilters })
   emit('apply')
 }
 
 const handleReset = () => {
+  resetFilters()
+  emit('update:modelValue', { ...pendingFilters })
   emit('reset')
 }
 </script>

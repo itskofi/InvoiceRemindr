@@ -13,19 +13,15 @@
           label="Schedule Name"
           placeholder="e.g., Standard Follow-up"
           required
-          :error="errors.name"
+          :error="getFirstError('name')"
         />
-        <div>
-          <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-            Description (optional)
-          </label>
-          <textarea
-            v-model="formData.description"
-            rows="2"
-            class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 resize-none"
-            placeholder="Describe when this schedule should be used"
-          ></textarea>
-        </div>
+        <FormTextarea
+          v-model="formData.description"
+          label="Description (optional)"
+          placeholder="Describe when this schedule should be used"
+          :rows="2"
+          :error="getFirstError('description')"
+        />
       </div>
 
       <!-- Reminder Offsets -->
@@ -79,8 +75,8 @@
           />
         </div>
 
-        <p v-if="errors.offsets" class="text-sm text-danger-600 dark:text-danger-400">
-          {{ errors.offsets }}
+        <p v-if="getFirstError('offsets')" class="text-sm text-danger-600 dark:text-danger-400">
+          {{ getFirstError('offsets') }}
         </p>
       </div>
 
@@ -110,8 +106,11 @@
 
 <script setup>
 import { ref, watch, computed } from 'vue'
+import { useForm } from '@/composables/useForm'
+import { useFormValidation } from '@/composables/useFormValidation'
 import Modal from '@/components/ui/Modal.vue'
 import Input from '@/components/ui/Input.vue'
+import FormTextarea from '@/components/ui/FormTextarea.vue'
 import Button from '@/components/ui/Button.vue'
 import Spinner from '@/components/ui/Spinner.vue'
 import ScheduleOffsetItem from './ScheduleOffsetItem.vue'
@@ -129,40 +128,47 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'submit'])
 
-const isEditing = computed(() => !!props.schedule)
-const isSubmitting = ref(false)
-const errors = ref({})
-
-const formData = ref({
+// Form state management
+const { formData, setFields, resetForm: resetFormData } = useForm({
   name: '',
   description: '',
   offsets: [],
   is_default: false
 })
 
+// Form validation
+const { setError, clearAllErrors, getFirstError, hasErrors } = useFormValidation()
+
+// Computed properties
+const isEditing = computed(() => !!props.schedule)
+const isSubmitting = ref(false)
+
+/**
+ * Reset form to initial state and clear errors
+ */
 const resetForm = () => {
-  formData.value = {
-    name: '',
-    description: '',
-    offsets: [],
-    is_default: false
-  }
-  errors.value = {}
+  resetFormData()
+  clearAllErrors()
 }
 
-// Watch for schedule changes to populate form
-watch(() => props.schedule, (newSchedule) => {
-  if (newSchedule) {
-    formData.value = {
-      name: newSchedule.name || '',
-      description: newSchedule.description || '',
-      offsets: newSchedule.offsets ? [...newSchedule.offsets] : [],
-      is_default: newSchedule.is_default || false
-    }
+/**
+ * Populate form with schedule data
+ */
+const populateForm = (schedule) => {
+  if (schedule) {
+    setFields({
+      name: schedule.name || '',
+      description: schedule.description || '',
+      offsets: schedule.offsets ? [...schedule.offsets] : [],
+      is_default: schedule.is_default || false
+    })
   } else {
     resetForm()
   }
-}, { immediate: true })
+}
+
+// Watch for schedule changes to populate form
+watch(() => props.schedule, populateForm, { immediate: true })
 
 // Watch for modal close to reset form
 watch(() => props.show, (newShow) => {
@@ -171,6 +177,9 @@ watch(() => props.show, (newShow) => {
   }
 })
 
+/**
+ * Add a new offset to the schedule
+ */
 const addOffset = () => {
   formData.value.offsets.push({
     days: 0,
@@ -178,28 +187,40 @@ const addOffset = () => {
   })
 }
 
+/**
+ * Update an existing offset
+ */
 const updateOffset = (index, updatedOffset) => {
   formData.value.offsets[index] = updatedOffset
 }
 
+/**
+ * Remove an offset from the schedule
+ */
 const removeOffset = (index) => {
   formData.value.offsets.splice(index, 1)
 }
 
+/**
+ * Validate form data
+ */
 const validate = () => {
-  errors.value = {}
+  clearAllErrors()
 
   if (!formData.value.name?.trim()) {
-    errors.value.name = 'Schedule name is required'
+    setError('name', 'Schedule name is required')
   }
 
   if (formData.value.offsets.length === 0) {
-    errors.value.offsets = 'At least one reminder is required'
+    setError('offsets', 'At least one reminder is required')
   }
 
-  return Object.keys(errors.value).length === 0
+  return !hasErrors.value
 }
 
+/**
+ * Handle form submission
+ */
 const handleSubmit = async () => {
   if (!validate()) {
     return

@@ -36,14 +36,14 @@
 
     <!-- Registration Form -->
     <Card :shadow="'elevated'" :padding="'normal'" class="backdrop-blur-sm bg-white/95 dark:bg-dark-800/95 border border-neutral-200 dark:border-dark-700">
-      <form class="form-spacing" @submit.prevent="$emit('submit')">
+      <form class="form-spacing" @submit.prevent="handleSubmit">
         <!-- Name Input -->
-        <Input
-          :model-value="form.name"
-          @update:model-value="$emit('update:form', { ...form, name: $event })"
+        <FormInput
+          v-model="formData.name"
           type="text"
           label="Full Name"
           placeholder="Your full name"
+          :error="getFirstError('name')"
           required
         >
           <template #icon>
@@ -51,16 +51,16 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
           </template>
-        </Input>
+        </FormInput>
 
         <!-- Email Input -->
-        <Input
-          :model-value="form.email"
-          @update:model-value="$emit('update:form', { ...form, email: $event })"
+        <FormInput
+          v-model="formData.email"
           type="email"
           label="Email address"
           placeholder="you@example.com"
           autocomplete="email"
+          :error="getFirstError('email')"
           required
         >
           <template #icon>
@@ -68,15 +68,15 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
             </svg>
           </template>
-        </Input>
+        </FormInput>
 
         <!-- Password Input -->
-        <Input
-          :model-value="form.password"
-          @update:model-value="$emit('update:form', { ...form, password: $event })"
+        <FormInput
+          v-model="formData.password"
           type="password"
           label="Password"
           placeholder="••••••••"
+          :error="getFirstError('password')"
           required
         >
           <template #icon>
@@ -84,15 +84,15 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </template>
-        </Input>
+        </FormInput>
 
         <!-- Confirm Password Input -->
-        <Input
-          :model-value="form.password_confirmation"
-          @update:model-value="$emit('update:form', { ...form, password_confirmation: $event })"
+        <FormInput
+          v-model="formData.password_confirmation"
           type="password"
           label="Confirm Password"
           placeholder="••••••••"
+          :error="getFirstError('password_confirmation')"
           required
         >
           <template #icon>
@@ -100,68 +100,51 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </template>
-        </Input>
+        </FormInput>
 
         <!-- Timezone & Language -->
         <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label for="timezone" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Timezone
-            </label>
-            <select
-              id="timezone"
-              :value="form.timezone"
-              @change="$emit('update:form', { ...form, timezone: $event.target.value })"
-              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 transition-all"
-            >
-              <option value="UTC">UTC</option>
-            </select>
-          </div>
+          <FormSelect
+            v-model="formData.timezone"
+            label="Timezone"
+            :error="getFirstError('timezone')"
+          >
+            <option value="UTC">UTC</option>
+          </FormSelect>
 
-          <div>
-            <label for="language" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Language
-            </label>
-            <select
-              id="language"
-              :value="form.language"
-              @change="$emit('update:form', { ...form, language: $event.target.value })"
-              class="block w-full px-3 py-2.5 text-sm bg-white dark:bg-dark-700 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 transition-all"
-            >
-              <option value="en">English</option>
-            </select>
-          </div>
+          <FormSelect
+            v-model="formData.language"
+            label="Language"
+            :error="getFirstError('language')"
+          >
+            <option value="en">English</option>
+          </FormSelect>
         </div>
 
         <!-- Terms & Privacy -->
-        <div class="flex items-start space-x-2">
-          <input
-            id="terms"
-            :checked="form.terms_accepted"
-            @change="$emit('update:form', { ...form, terms_accepted: $event.target.checked })"
-            type="checkbox"
-            class="mt-0.5 w-4 h-4 text-secondary-600 bg-white dark:bg-dark-700 border-neutral-300 dark:border-dark-600 rounded focus:ring-secondary-500 focus:ring-2"
-          />
-          <label for="terms" class="text-xs text-neutral-600 dark:text-neutral-400">
-            I agree to the
-            <router-link to="/terms-of-service" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Terms</router-link>
-            and
-            <router-link to="/privacy-policy" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Privacy Policy</router-link>
-          </label>
-        </div>
-        
-        <!-- Custom Terms Error -->
-        <div v-if="termsError" class="rounded-lg bg-warning-50 dark:bg-warning-900/20 border border-warning-200 dark:border-warning-800 p-3">
-          <p class="text-sm text-warning-700 dark:text-warning-300">{{ termsError }}</p>
-        </div>
+        <FormCheckbox
+          v-model="formData.terms_accepted"
+          id="terms"
+          :error="termsValidationError"
+          :required="true"
+        >
+          <template #label>
+            <span class="text-xs">
+              I agree to the
+              <router-link to="/terms-of-service" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Terms of Service</router-link>
+              and
+              <router-link to="/privacy-policy" class="text-secondary-600 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-300 underline">Privacy Policy</router-link>
+            </span>
+          </template>
+        </FormCheckbox>
 
         <!-- Error Message -->
-        <div v-if="error" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-3 animate-shake">
+        <div v-if="generalError" class="rounded-lg bg-danger-50 dark:bg-danger-900/20 border border-danger-200 dark:border-danger-800 p-3 animate-shake">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-danger-600 dark:text-danger-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <p class="text-sm text-danger-700 dark:text-danger-300">{{ error }}</p>
+            <p class="text-sm text-danger-700 dark:text-danger-300">{{ generalError }}</p>
           </div>
         </div>
 
@@ -215,12 +198,16 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits } from 'vue'
+import { ref, watch } from 'vue'
+import { useForm } from '@/composables/useForm'
+import { useFormValidation } from '@/composables/useFormValidation'
 import Button from '@/components/ui/Button.vue'
-import Input from '@/components/ui/Input.vue'
+import FormInput from '@/components/ui/FormInput.vue'
+import FormSelect from '@/components/ui/FormSelect.vue'
+import FormCheckbox from '@/components/ui/FormCheckbox.vue'
 import Card from '@/components/ui/Card.vue'
 
-defineProps({
+const props = defineProps({
   form: {
     type: Object,
     required: true
@@ -239,7 +226,46 @@ defineProps({
   }
 })
 
-defineEmits(['update:form', 'submit'])
+const emit = defineEmits(['update:form', 'submit'])
+
+// Initialize form composable with parent's form data
+const { formData, setFields } = useForm(props.form)
+
+// Initialize validation composable
+const { getFirstError, clearAllErrors } = useFormValidation()
+
+// General error for non-field-specific errors
+const generalError = ref(props.error)
+
+// Terms error for checkbox validation
+const termsValidationError = ref(props.termsError)
+
+// Watch for changes in parent form data and sync
+watch(() => props.form, (newForm) => {
+  setFields(newForm)
+}, { deep: true })
+
+// Watch for changes in formData and emit to parent
+watch(formData, (newData) => {
+  emit('update:form', newData)
+}, { deep: true })
+
+// Watch for error prop changes
+watch(() => props.error, (newError) => {
+  generalError.value = newError
+})
+
+// Watch for termsError prop changes
+watch(() => props.termsError, (newError) => {
+  termsValidationError.value = newError
+})
+
+const handleSubmit = () => {
+  clearAllErrors()
+  generalError.value = ''
+  termsValidationError.value = ''
+  emit('submit')
+}
 </script>
 
 <style scoped>
