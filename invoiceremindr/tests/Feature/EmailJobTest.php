@@ -108,10 +108,15 @@ class EmailJobTest extends TestCase
         Mail::assertNothingSent();
     }
 
-    public function test_send_reminder_email_job_handles_missing_smtp_settings()
+    public function test_send_reminder_email_job_works_without_smtp_settings()
     {
+        // With platform email, SMTP settings are no longer required
+        Mail::fake();
+
         $user = User::factory()->create([
-            'smtp_host' => null, // Missing SMTP settings
+            'smtp_host' => null, // No SMTP settings needed
+            'email' => 'user@example.com',
+            'name' => 'Test User',
         ]);
 
         $client = Client::factory()->create(['user_id' => $user->id]);
@@ -120,12 +125,22 @@ class EmailJobTest extends TestCase
             'client_id' => $client->id,
         ]);
 
+        EmailTemplate::factory()->create([
+            'user_id' => $user->id,
+            'language' => $user->language,
+            'template_type' => 'before_due',
+            'subject' => 'Payment Reminder',
+            'body' => 'Invoice {{invoice_number}}.',
+        ]);
+
         $job = new SendReminderEmailJob($invoice, -7, 'before_due');
-        
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('User has not configured SMTP settings');
-        
         $job->handle();
+
+        // Email should be sent with platform email and Reply-To set to user's email
+        Mail::assertSent(\App\Mail\InvoiceReminder::class, function ($mail) use ($user) {
+            return $mail->replyToAddress === $user->email
+                && $mail->replyToName === $user->name;
+        });
     }
 
     public function test_send_reminder_email_job_handles_missing_template()
@@ -652,18 +667,13 @@ class EmailJobTest extends TestCase
         $this->assertEquals('OVERDUE', $overdue->subject);
     }
 
-    public function test_smtp_from_address_configuration()
+    public function test_reply_to_uses_user_email()
     {
         Mail::fake();
-        
+
         $user = User::factory()->create([
-            'smtp_host' => 'smtp.test.com',
-            'smtp_port' => 587,
-            'smtp_username' => 'test@test.com',
-            'smtp_password' => 'password',
-            'smtp_encryption' => 'tls',
-            'smtp_from_address' => 'noreply@company.com',
-            'smtp_from_name' => 'Company Name',
+            'email' => 'user@example.com',
+            'name' => 'John Doe',
         ]);
         $client = Client::factory()->create(['user_id' => $user->id]);
         $invoice = Invoice::factory()->create([
@@ -682,9 +692,10 @@ class EmailJobTest extends TestCase
         $job = new SendReminderEmailJob($invoice, -7, 'before_due', false);
         $job->handle();
 
-        Mail::assertSent(\App\Mail\InvoiceReminder::class, function ($mail) {
-            return $mail->fromAddress === 'noreply@company.com' 
-                && $mail->fromName === 'Company Name';
+        // Reply-To should use the user's email (not SMTP settings)
+        Mail::assertSent(\App\Mail\InvoiceReminder::class, function ($mail) use ($user) {
+            return $mail->replyToAddress === $user->email
+                && $mail->replyToName === $user->name;
         });
     }
 

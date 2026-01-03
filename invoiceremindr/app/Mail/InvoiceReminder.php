@@ -16,18 +16,23 @@ class InvoiceReminder extends Mailable
 
     public $subject;
     public $body;
-    public $fromAddress;
-    public $fromName;
+    public $replyToAddress;
+    public $replyToName;
 
     /**
      * Create a new message instance.
+     *
+     * @param string $subject Email subject
+     * @param string $body Email body content
+     * @param string|null $replyToAddress Reply-To email address (user's email)
+     * @param string|null $replyToName Reply-To name (user's name)
      */
-    public function __construct(string $subject, string $body, ?string $fromAddress = null, ?string $fromName = null)
+    public function __construct(string $subject, string $body, ?string $replyToAddress = null, ?string $replyToName = null)
     {
         $this->subject = $subject;
         $this->body = $body;
-        $this->fromAddress = $fromAddress;
-        $this->fromName = $fromName;
+        $this->replyToAddress = $replyToAddress;
+        $this->replyToName = $replyToName;
     }
 
     /**
@@ -39,9 +44,12 @@ class InvoiceReminder extends Mailable
             subject: $this->subject,
         );
 
-        // Set from address if provided
-        if ($this->fromAddress) {
-            $envelope->from(new Address($this->fromAddress, $this->fromName ?? ''));
+        // Set Reply-To header if provided
+        // This allows replies to go to the user's email instead of the platform email
+        if ($this->replyToAddress) {
+            $envelope->replyTo([
+                new Address($this->replyToAddress, $this->replyToName ?? '')
+            ]);
         }
 
         return $envelope;

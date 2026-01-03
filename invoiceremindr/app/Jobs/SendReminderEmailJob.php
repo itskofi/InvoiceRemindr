@@ -8,6 +8,7 @@ use App\Models\InvoiceReminderSent;
 use App\Models\EmailTemplate;
 use App\Models\AuditLog;
 use App\Services\TemplateRendererService;
+use App\Services\TemplateDataBuilder;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Config;
@@ -63,9 +64,6 @@ class SendReminderEmailJob implements ShouldQueue
             // Load user and client
             $this->invoice->load(['user', 'client']);
 
-            // Configure mail with user's SMTP settings
-            $this->configureUserMail($this->invoice->user);
-
             // Get email template
             $template = $this->getEmailTemplate($this->invoice->user, $this->templateType);
 
@@ -81,13 +79,14 @@ class SendReminderEmailJob implements ShouldQueue
             // Determine recipient
             $recipientEmail = $this->isTest ? $this->invoice->user->email : $this->invoice->client->email;
 
-            // Send email with user's from address and name
+            // Send email from platform address with Reply-To set to user's email
+            // This allows clients to reply directly to the user without seeing the platform email
             Mail::to($recipientEmail)->send(
                 new InvoiceReminder(
-                    $renderedSubject, 
+                    $renderedSubject,
                     $renderedBody,
-                    $this->invoice->user->smtp_from_address ?? $this->invoice->user->email,
-                    $this->invoice->user->smtp_from_name ?? $this->invoice->user->name
+                    $this->invoice->user->email,
+                    $this->invoice->user->name
                 )
             );
 
@@ -169,32 +168,6 @@ class SendReminderEmailJob implements ShouldQueue
         }
     }
 
-    protected function configureUserMail($user): void
-    {
-        if (!$user->smtp_host) {
-            if (app()->environment('local')) {
-                return;
-            }
-            throw new \Exception('User has not configured SMTP settings');
-        }
-
-        Config::set('mail.mailers.smtp', [
-            'transport' => 'smtp',
-            'host' => $user->smtp_host,
-            'port' => $user->smtp_port,
-            'encryption' => $user->smtp_encryption,
-            'username' => $user->smtp_username,
-            'password' => $user->smtp_password,
-            'timeout' => null,
-            'auth_mode' => null,
-        ]);
-
-        // Set the "from" address and name
-        Config::set('mail.from', [
-            'address' => $user->smtp_from_address ?? $user->email,
-            'name' => $user->smtp_from_name ?? $user->name,
-        ]);
-    }
 
     protected function getEmailTemplate($user, string $templateType): ?EmailTemplate
     {
@@ -246,16 +219,7 @@ class SendReminderEmailJob implements ShouldQueue
 
     protected function getTemplateData(): array
     {
-        return [
-            'invoice_number' => $this->invoice->invoice_number,
-            'amount' => number_format($this->invoice->amount, 2),
-            'invoice_amount' => number_format($this->invoice->amount, 2),
-            'currency' => $this->invoice->currency ?? 'USD',
-            'due_date' => $this->invoice->due_date->format('Y-m-d'),
-            'client_name' => $this->invoice->client->name,
-            'company_name' => $this->invoice->user->company_name ?? $this->invoice->user->name,
-            'user_name' => $this->invoice->user->name,
-        ];
+        return TemplateDataBuilder::buildFromInvoice($this->invoice);
     }
 
     /**
