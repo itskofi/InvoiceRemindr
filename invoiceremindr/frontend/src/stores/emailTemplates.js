@@ -1,7 +1,19 @@
 import { defineStore } from 'pinia'
 import emailTemplateService from '@/services/emailTemplateService'
+import { useCrudStore } from '@/composables/useCrudStore'
 
 export const useEmailTemplateStore = defineStore('emailTemplates', {
+  ...useCrudStore(emailTemplateService, {
+    itemsKey: 'templates',
+    currentItemKey: 'currentTemplate',
+    fetchMethodName: 'fetchTemplates',
+    getMethodName: 'getTemplate',
+    createMethodName: 'createTemplate',
+    updateMethodName: 'updateTemplate',
+    deleteMethodName: 'deleteTemplate',
+    prependOnCreate: false,
+  }),
+
   state: () => ({
     templates: [],
     currentTemplate: null,
@@ -10,99 +22,12 @@ export const useEmailTemplateStore = defineStore('emailTemplates', {
     error: null,
   }),
 
+  getters: {
+    isLoading: (state) => state.loading,
+    hasError: (state) => !!state.error,
+  },
+
   actions: {
-    async fetchTemplates(language = null) {
-      this.loading = true
-      this.error = null
-      try {
-        const response = await emailTemplateService.fetchTemplates(language)
-        const data = response.data.data || response.data
-        this.templates = Array.isArray(data) ? data : []
-        
-        if (response.data.current_page) {
-          this.pagination = {
-            current_page: response.data.current_page,
-            last_page: response.data.last_page,
-            per_page: response.data.per_page,
-            total: response.data.total,
-          }
-        }
-        
-        return response
-      } catch (error) {
-        this.error = error.message || 'Failed to fetch templates'
-      } finally {
-        this.loading = false
-      }
-    },
-
-    async fetchTemplate(id) {
-      this.loading = true
-      this.error = null
-      try {
-        const response = await emailTemplateService.getTemplate(id)
-        this.currentTemplate = response.data
-        return response.data
-      } catch (error) {
-        this.error = error.message || 'Failed to fetch template'
-      } finally {
-        this.loading = false
-      }
-    },
-
-    async createTemplate(templateData) {
-      this.loading = true
-      this.error = null
-      try {
-        const response = await emailTemplateService.createTemplate(templateData)
-        this.templates.push(response.data)
-        return response.data
-      } catch (error) {
-        this.error = error.message || 'Failed to create template'
-        throw error
-      } finally {
-        this.loading = false
-      }
-    },
-
-    async updateTemplate(id, templateData) {
-      this.loading = true
-      this.error = null
-      try {
-        const response = await emailTemplateService.updateTemplate(id, templateData)
-        const index = this.templates.findIndex(t => t.id === id)
-        if (index !== -1) {
-          this.templates[index] = response.data
-        }
-        if (this.currentTemplate?.id === id) {
-          this.currentTemplate = response.data
-        }
-        return response.data
-      } catch (error) {
-        this.error = error.message || 'Failed to update template'
-        throw error
-      } finally {
-        this.loading = false
-      }
-    },
-
-    async deleteTemplate(id) {
-      this.loading = true
-      this.error = null
-      try {
-        await emailTemplateService.deleteTemplate(id)
-        this.templates = this.templates.filter(t => t.id !== id)
-        if (this.currentTemplate?.id === id) {
-          this.currentTemplate = null
-        }
-      } catch (error) {
-        this.error = error.message || 'Failed to delete template'
-        throw error
-      } finally {
-        this.loading = false
-      }
-    },
-
     async previewTemplate(data) {
       this.loading = true
       this.error = null
