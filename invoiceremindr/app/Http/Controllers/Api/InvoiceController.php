@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreInvoiceRequest;
+use App\Http\Requests\UpdateInvoiceRequest;
 use App\Models\Invoice;
 use App\Models\AuditLog;
+use App\Utilities\ReminderHelper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -67,18 +70,8 @@ class InvoiceController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreInvoiceRequest $request)
     {
-        $request->validate([
-            'client_id' => 'required|exists:clients,id',
-            'reminder_schedule_id' => 'nullable|exists:reminder_schedules,id',
-            'invoice_number' => 'required|string|max:255|unique:invoices,invoice_number,NULL,id,user_id,' . $request->user()->id,
-            'invoice_date' => 'required|date',
-            'due_date' => 'required|date|after:invoice_date',
-            'amount' => 'required|numeric|min:0|max:999999999.99',
-            'currency' => 'required|string|size:3',
-        ]);
-
         // Check if client belongs to user
         $client = $request->user()->clients()->findOrFail($request->client_id);
 
@@ -133,22 +126,12 @@ class InvoiceController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Invoice $invoice)
+    public function update(UpdateInvoiceRequest $request, Invoice $invoice)
     {
         // Check if invoice belongs to user
         if ($invoice->user_id !== $request->user()->id) {
             return response()->json(['message' => 'Forbidden'], 403);
         }
-
-        $request->validate([
-            'client_id' => 'required|exists:clients,id',
-            'reminder_schedule_id' => 'nullable|exists:reminder_schedules,id',
-            'invoice_number' => 'required|string|max:255|unique:invoices,invoice_number,' . $invoice->id . ',id,user_id,' . $request->user()->id,
-            'invoice_date' => 'required|date',
-            'due_date' => 'required|date|after:invoice_date',
-            'amount' => 'required|numeric|min:0|max:999999999.99',
-            'currency' => 'required|string|size:3',
-        ]);
 
         // Check if client belongs to user
         $request->user()->clients()->findOrFail($request->client_id);
@@ -269,14 +252,7 @@ class InvoiceController extends Controller
             $dueDate = \Carbon\Carbon::parse($invoice->due_date);
             $today = \Carbon\Carbon::today();
             $daysDifference = $today->diffInDays($dueDate, false);
-            
-            if ($daysDifference > 0) {
-                $templateType = 'before_due';
-            } elseif ($daysDifference === 0) {
-                $templateType = 'on_due';
-            } else {
-                $templateType = 'overdue';
-            }
+            $templateType = ReminderHelper::getTemplateTypeFromDifference((int)$daysDifference);
 
             // Dispatch the reminder job asynchronously to queue (manual = true to bypass idempotency, isTest = false for real emails)
             \App\Jobs\SendReminderEmailJob::dispatch($invoice, (int)$daysDifference, $templateType, true, false);
@@ -328,14 +304,7 @@ class InvoiceController extends Controller
             $dueDate = \Carbon\Carbon::parse($invoice->due_date);
             $today = \Carbon\Carbon::today();
             $daysDifference = $today->diffInDays($dueDate, false);
-            
-            if ($daysDifference > 0) {
-                $templateType = 'before_due';
-            } elseif ($daysDifference === 0) {
-                $templateType = 'on_due';
-            } else {
-                $templateType = 'overdue';
-            }
+            $templateType = ReminderHelper::getTemplateTypeFromDifference((int)$daysDifference);
 
             // Get email template using client's language
             $language = $invoice->client->language ?? $invoice->user->language;
@@ -409,14 +378,7 @@ class InvoiceController extends Controller
             $dueDate = \Carbon\Carbon::parse($invoice->due_date);
             $today = \Carbon\Carbon::today();
             $daysDifference = $today->diffInDays($dueDate, false);
-            
-            if ($daysDifference > 0) {
-                $templateType = 'before_due';
-            } elseif ($daysDifference === 0) {
-                $templateType = 'on_due';
-            } else {
-                $templateType = 'overdue';
-            }
+            $templateType = ReminderHelper::getTemplateTypeFromDifference((int)$daysDifference);
 
             // Get email template using client's language
             $language = $invoice->client->language ?? $invoice->user->language;

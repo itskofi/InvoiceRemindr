@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreEmailTemplateRequest;
+use App\Http\Requests\UpdateEmailTemplateRequest;
 use App\Models\EmailTemplate;
+use App\Services\TemplateDataBuilder;
+use App\Services\TemplateRendererService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -33,14 +37,9 @@ class EmailTemplateController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreEmailTemplateRequest $request)
     {
-        $validated = $request->validate([
-            'language' => 'required|string|in:en',
-            'template_type' => 'required|string|in:before_due,on_due,overdue',
-            'subject' => 'required|string|max:255',
-            'body' => 'required|string',
-        ]);
+        $validated = $request->validated();
 
         // Validate template syntax
         $this->validateTemplateSyntax($validated['subject'], $validated['body']);
@@ -77,14 +76,9 @@ class EmailTemplateController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, EmailTemplate $emailTemplate)
+    public function update(UpdateEmailTemplateRequest $request, EmailTemplate $emailTemplate)
     {
-        $validated = $request->validate([
-            'language' => 'required|string|in:en',
-            'template_type' => 'required|string|in:before_due,on_due,overdue',
-            'subject' => 'required|string|max:255',
-            'body' => 'required|string',
-        ]);
+        $validated = $request->validated();
 
         // Validate template syntax
         $this->validateTemplateSyntax($validated['subject'], $validated['body']);
@@ -143,28 +137,17 @@ class EmailTemplateController extends Controller
             'body' => 'required|string',
         ]);
 
-        // Use provided sample data or defaults
-        $sampleData = [
-            'invoice_number' => $request->input('invoice_number', 'INV-2024-001'),
-            'amount' => $request->input('amount', '1,250.00'),
-            'currency' => $request->input('currency', 'USD'),
-            'due_date' => $request->input('due_date', now()->addDays(7)->format('Y-m-d')),
-            'client_name' => $request->input('client_name', 'John Doe'),
-            'invoice_amount' => $request->input('invoice_amount', '1,250.00'),
-            'company_name' => $request->input('company_name', $request->user()->company_name ?? $request->user()->name),
-            'user_name' => $request->input('user_name', $request->user()->name),
-            'days_overdue' => $request->input('days_overdue', '5'),
-        ];
+        // Build sample data with optional overrides from request
+        $overrides = $request->only([
+            'invoice_number', 'amount', 'currency', 'due_date',
+            'client_name', 'invoice_amount', 'company_name', 'user_name', 'days_overdue'
+        ]);
+        $sampleData = TemplateDataBuilder::buildSampleData($request->user(), $overrides);
 
-        $subject = $request->subject;
-        $body = $request->body;
-
-        // Replace placeholders
-        foreach ($sampleData as $key => $value) {
-            $placeholder = '{{' . $key . '}}';
-            $subject = str_replace($placeholder, $value, $subject);
-            $body = str_replace($placeholder, $value, $body);
-        }
+        // Render templates
+        $renderer = new TemplateRendererService();
+        $subject = $renderer->render($request->subject, $sampleData);
+        $body = $renderer->render($request->body, $sampleData);
 
         return response()->json([
             'subject' => $subject,
@@ -184,28 +167,13 @@ class EmailTemplateController extends Controller
             'body' => 'required|string',
         ]);
 
-        // Sample data for test email
-        $sampleData = [
-            'invoice_number' => 'INV-2024-001',
-            'amount' => '1,250.00',
-            'currency' => 'USD',
-            'due_date' => now()->addDays(7)->format('F j, Y'),
-            'client_name' => 'John Doe',
-            'invoice_amount' => '1,250.00',
-            'company_name' => $request->user()->company_name ?? $request->user()->name,
-            'user_name' => $request->user()->name,
-            'days_overdue' => '5',
-        ];
+        // Build test email sample data
+        $sampleData = TemplateDataBuilder::buildTestEmailData($request->user());
 
-        $subject = $request->subject;
-        $body = $request->body;
-
-        // Replace placeholders
-        foreach ($sampleData as $key => $value) {
-            $placeholder = '{{' . $key . '}}';
-            $subject = str_replace($placeholder, $value, $subject);
-            $body = str_replace($placeholder, $value, $body);
-        }
+        // Render templates
+        $renderer = new TemplateRendererService();
+        $subject = $renderer->render($request->subject, $sampleData);
+        $body = $renderer->render($request->body, $sampleData);
 
         // Send test email
         try {

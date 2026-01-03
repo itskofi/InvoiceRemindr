@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Client;
 use App\Models\AuditLog;
+use App\Utilities\ReminderHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -259,21 +260,7 @@ class DashboardController extends Controller
             'data' => $upcomingReminders
         ]);
     }
-    
-    /**
-     * Get template type based on day offset
-     */
-    private function getTemplateType(int $dayOffset): string
-    {
-        if ($dayOffset < 0) {
-            return 'before_due';
-        } elseif ($dayOffset === 0) {
-            return 'on_due';
-        } else {
-            return 'overdue';
-        }
-    }
-    
+
     /**
      * Get reminder effectiveness statistics
      */

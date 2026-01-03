@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Jobs\SendReminderEmailJob;
 use App\Models\Invoice;
 use App\Models\ReminderSchedule;
+use App\Utilities\ReminderHelper;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
@@ -57,7 +58,7 @@ class SendReminders extends Command
             $dayOffset = -$daysUntilDue; // Negate so negative = before, positive = after
             
             // Determine template type based on day offset
-            $templateType = $this->getTemplateType($dayOffset);
+            $templateType = ReminderHelper::getTemplateTypeFromOffset($dayOffset);
             
             // Check if reminder already sent for this offset
             $alreadySent = $invoice->remindersSent()
@@ -92,7 +93,7 @@ class SendReminders extends Command
                     // Check Saturday's offset
                     $scheduleOffset = $schedule->offsets()
                         ->where('day_offset', $saturdayOffset)
-                        ->where('template_type', $this->getTemplateType($saturdayOffset))
+                        ->where('template_type', ReminderHelper::getTemplateTypeFromOffset($saturdayOffset))
                         ->first();
                     
                     if ($scheduleOffset) {
@@ -109,9 +110,9 @@ class SendReminders extends Command
                             
                             if ($nowInUserTimezone->gte($sendTimeToday)) {
                                 // Send the Saturday reminder on Monday
-                                SendReminderEmailJob::dispatch($invoice, $saturdayOffset, $this->getTemplateType($saturdayOffset));
+                                SendReminderEmailJob::dispatch($invoice, $saturdayOffset, ReminderHelper::getTemplateTypeFromOffset($saturdayOffset));
                                 $sentCount++;
-                                $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$saturdayOffset}, type: {$this->getTemplateType($saturdayOffset)})");
+                                $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$saturdayOffset}, type: {ReminderHelper::getTemplateTypeFromOffset($saturdayOffset)})");
                             }
                         }
                     }
@@ -119,7 +120,7 @@ class SendReminders extends Command
                     // Check Sunday's offset
                     $scheduleOffset = $schedule->offsets()
                         ->where('day_offset', $sundayOffset)
-                        ->where('template_type', $this->getTemplateType($sundayOffset))
+                        ->where('template_type', ReminderHelper::getTemplateTypeFromOffset($sundayOffset))
                         ->first();
                     
                     if ($scheduleOffset) {
@@ -136,9 +137,9 @@ class SendReminders extends Command
                             
                             if ($nowInUserTimezone->gte($sendTimeToday)) {
                                 // Send the Sunday reminder on Monday
-                                SendReminderEmailJob::dispatch($invoice, $sundayOffset, $this->getTemplateType($sundayOffset));
+                                SendReminderEmailJob::dispatch($invoice, $sundayOffset, ReminderHelper::getTemplateTypeFromOffset($sundayOffset));
                                 $sentCount++;
-                                $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$sundayOffset}, type: {$this->getTemplateType($sundayOffset)})");
+                                $this->line("Queued weekend catch-up reminder for invoice {$invoice->invoice_number} (offset: {$sundayOffset}, type: {ReminderHelper::getTemplateTypeFromOffset($sundayOffset)})");
                             }
                         }
                     }
@@ -186,16 +187,5 @@ class SendReminders extends Command
             'processed_invoices' => $processedCount,
             'queued_reminders' => $sentCount,
         ]);
-    }
-
-    protected function getTemplateType(int $dayOffset): string
-    {
-        if ($dayOffset > 0) {
-            return 'overdue';
-        } elseif ($dayOffset === 0) {
-            return 'on_due';
-        } else {
-            return 'before_due';
-        }
     }
 }
