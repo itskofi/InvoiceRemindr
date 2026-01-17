@@ -63,3 +63,23 @@ feat: add coming soon mode with router guard and views
 Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
 EOF
 )"
+[2026-01-17 18:17:00] git add invoiceremindr/frontend/.env.example && git commit -m "$(cat <<'EOF'
+feat: add environment configuration files
+
+- Add .env.example with VITE_COMING_SOON_MODE variable
+- Document environment variables for API and Stripe
+- Default Coming Soon mode to false
+
+Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
+EOF
+)"
+[2026-01-17 18:17:21] git add -A && git commit -m "$(cat <<'EOF'
+feat: add dynamic route loading for Coming Soon mode
+
+- Landing route now loads ComingSoonView when VITE_COMING_SOON_MODE=true
+- Falls back to LandingView when Coming Soon mode is disabled
+- Enables seamless toggle between modes via environment variable
+
+Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
+EOF
+)"

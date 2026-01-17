@@ -7,7 +7,10 @@ const router = createRouter({
     {
       path: "/",
       name: "landing",
-      component: () => import("../views/LandingView.vue"),
+      component: () =>
+        import.meta.env.VITE_COMING_SOON_MODE === "true"
+          ? import("../views/ComingSoonView.vue")
+          : import("../views/LandingView.vue"),
       meta: { requiresGuest: true },
     },
     {
