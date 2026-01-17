@@ -32,4 +32,11 @@ class EarlyAccessController extends Controller
 
         return response()->json(['message' => 'Danke! Du bist auf der Liste.'], 201);
     }
+
+    public function count()
+    {
+        return response()->json([
+            'count' => EarlyAccessSignup::count()
+        ]);
+    }
 }

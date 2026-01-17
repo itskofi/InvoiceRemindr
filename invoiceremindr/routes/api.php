@@ -12,6 +12,7 @@ Route::get('/user', function (Request $request) {
 
 // Public endpoint for early access signups
 Route::post('/early-access', [EarlyAccessController::class, 'store']);
+Route::get('/early-access/count', [EarlyAccessController::class, 'count']);
 
 // Authentication routes
 Route::prefix('auth')->group(function () {
