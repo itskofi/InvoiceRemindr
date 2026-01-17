@@ -83,3 +83,19 @@ feat: add dynamic route loading for Coming Soon mode
 Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
 EOF
 )"
+[2026-01-17 18:18:07] cd /Users/kofi/Documents/invoiceremindr/InvoiceRemindr/invoiceremindr/frontend && npm run type-check 2>&1 | head -50
+[2026-01-17 18:18:12] cd /Users/kofi/Documents/invoiceremindr/InvoiceRemindr/invoiceremindr && ./vendor/bin/sail artisan route:list --path=early-access 2>&1
+[2026-01-17 18:18:18] php -l /Users/kofi/Documents/invoiceremindr/InvoiceRemindr/invoiceremindr/app/Http/Controllers/Api/EarlyAccessController.php
+[2026-01-17 18:18:29] php -l /Users/kofi/Documents/invoiceremindr/InvoiceRemindr/invoiceremindr/app/Models/EarlyAccessSignup.php
+[2026-01-17 18:18:35] php -l /Users/kofi/Documents/invoiceremindr/InvoiceRemindr/invoiceremindr/routes/api.php
+[2026-01-17 18:18:53] cd /Users/kofi/Documents/invoiceremindr/InvoiceRemindr/invoiceremindr/frontend && npm run lint -- --no-fix src/components/waitlist/*.vue src/views/ComingSoonView.vue 2>&1 | head -100
+[2026-01-17 18:20:34] git add -A && git commit -m "$(cat <<'EOF'
+fix: improve validation error response format
+
+- Return full errors object instead of first error only
+- Better frontend error handling with field-specific messages
+- Consistent with Laravel validation response pattern
+
+Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
+EOF
+)"
