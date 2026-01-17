@@ -38,3 +38,28 @@
 [2026-01-17 18:13:00] ls -la /Users/kofi/Documents/invoiceremindr/InvoiceRemindr/invoiceremindr/frontend/src/components/
 [2026-01-17 18:13:04] ls -la /Users/kofi/Documents/invoiceremindr/InvoiceRemindr/invoiceremindr/frontend/src/components/waitlist/
 [2026-01-17 18:14:15] git add -A && git status
+[2026-01-17 18:14:22] git commit -m "$(cat <<'EOF'
+feat: add waitlist components and backend counter endpoint
+
+- Add GET /api/early-access/count endpoint
+- Create WaitlistForm.vue with inline form and success state
+- Create WaitlistCounter.vue with animated counter
+- Create WaitlistFeatures.vue with 3 feature cards
+- All components support dark mode and responsive design
+
+Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
+EOF
+)"
+[2026-01-17 18:15:13] ls -la /Users/kofi/Documents/invoiceremindr/InvoiceRemindr/invoiceremindr/frontend/src/views/
+[2026-01-17 18:16:36] git add -A && git commit -m "$(cat <<'EOF'
+feat: add coming soon mode with router guard and views
+
+- Add Coming Soon Mode router guard with environment variable check
+- Create EarlyAccessBenefits.vue component with 4 benefits
+- Create ComingSoonView.vue main page assembling all waitlist components
+- Router guard blocks all routes except landing and legal pages
+- Auto-logout on blocked route access
+
+Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
+EOF
+)"
