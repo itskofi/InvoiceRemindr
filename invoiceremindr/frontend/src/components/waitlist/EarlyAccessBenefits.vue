@@ -13,7 +13,7 @@
 
       <!-- Benefits List -->
       <div class="space-y-6">
-        <!-- Benefit 1: 50% Rabatt (HAUPTVORTEIL - hervorgehoben) -->
+        <!-- Benefit 1: Founder Pricing (HAUPTVORTEIL - hervorgehoben) -->
         <div
           ref="benefit1"
           class="benefit-card group"
@@ -37,15 +37,15 @@
               <div class="flex-1">
                 <div class="flex items-center gap-3 mb-2">
                   <h3 class="text-2xl font-bold text-white">
-                    50% Rabatt für 6 Monate
+                    Exklusives Founder Pricing
                   </h3>
                   <!-- Highlight Badge -->
                   <span class="px-3 py-1 bg-white/20 backdrop-blur-sm text-white text-xs font-semibold rounded-full border border-white/30">
-                    EXKLUSIV
+                    BEGRENZT
                   </span>
                 </div>
                 <p class="text-white/90 text-lg leading-relaxed">
-                  Sparen Sie die Hälfte in den ersten 6 Monaten - nur für Early Adopters
+                  Sichern Sie sich dauerhaft guenstigere Konditionen als Gruendungsmitglied - dieses Angebot gibt es nur einmal
                 </p>
               </div>
             </div>

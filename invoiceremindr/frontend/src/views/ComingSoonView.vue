@@ -11,13 +11,12 @@
       <div class="relative max-w-4xl mx-auto">
         <div class="text-center animate-fade-in-up">
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-neutral-900 dark:text-neutral-50 mb-6 leading-tight">
-            Bald verfügbar: Die automatische<br />
             <span class="bg-gradient-to-r from-primary-600 via-primary-500 to-secondary-600 bg-clip-text text-transparent">
-              Rechnungs-Reminder Lösung
+              Nie wieder unbezahlten<br />Rechnungen hinterherrennen.
             </span>
           </h1>
           <p class="text-xl text-neutral-600 dark:text-neutral-400 mb-12 max-w-3xl mx-auto">
-            Nie wieder unbezahlte Rechnungen. Automatisieren Sie Ihre Zahlungserinnerungen.
+            Automatische Zahlungserinnerungen, die funktionieren. Mehr Zeit fuer Ihre Arbeit, weniger Stress mit saeumigen Zahlern.
           </p>
 
           <!-- Waitlist Form - Prominent -->
@@ -32,6 +31,32 @@
     <section class="py-12 px-4 sm:px-6 lg:px-8">
       <div class="max-w-4xl mx-auto">
         <WaitlistCounter />
+      </div>
+    </section>
+
+    <!-- Founder Story Section -->
+    <section class="py-12 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="bg-white dark:bg-dark-800 rounded-2xl p-8 shadow-soft-lg border border-neutral-200 dark:border-dark-700">
+          <div class="flex flex-col sm:flex-row items-start gap-6">
+            <!-- Founder Avatar Placeholder -->
+            <div class="flex-shrink-0">
+              <div class="w-16 h-16 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-lg">
+                K
+              </div>
+            </div>
+            <!-- Story Content -->
+            <div class="flex-1">
+              <blockquote class="text-lg text-neutral-700 dark:text-neutral-300 leading-relaxed italic mb-4">
+                "Als Freelancer habe ich selbst erlebt, wie frustrierend es ist, offenen Rechnungen hinterherzulaufen. Statt meine Zeit mit der Arbeit zu verbringen, die ich liebe, sass ich am Telefon und schrieb Erinnerungs-E-Mails. InvoiceRemindr ist die Loesung, die ich mir damals gewuenscht haette."
+              </blockquote>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-neutral-900 dark:text-neutral-50">Kofi</span>
+                <span class="text-neutral-500 dark:text-neutral-400">- Gruender von InvoiceRemindr</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

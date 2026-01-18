@@ -1,15 +1,37 @@
 <template>
   <div class="text-center py-8" data-counter>
-    <div v-if="loading" class="animate-pulse">
-      <div class="h-12 w-32 bg-neutral-200 dark:bg-dark-700 rounded mx-auto mb-3"></div>
-      <div class="h-4 w-48 bg-neutral-200 dark:bg-dark-700 rounded mx-auto"></div>
+    <div v-if="loading" class="text-center">
+      <div class="flex items-center justify-center gap-2 mb-3">
+        <svg class="w-6 h-6 text-primary-600 dark:text-primary-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <div class="text-4xl lg:text-5xl font-bold text-neutral-400 dark:text-neutral-500">
+          ---
+        </div>
+      </div>
+      <div class="text-base text-neutral-500 dark:text-neutral-400">
+        Warteliste wird geladen...
+      </div>
     </div>
 
-    <div v-else-if="error" class="text-neutral-500 dark:text-neutral-400">
-      <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-      </svg>
-      <p class="text-sm">Lade Warteliste...</p>
+    <div v-else-if="error" class="text-center">
+      <div class="flex items-center justify-center gap-2 mb-3">
+        <svg class="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <div class="text-4xl lg:text-5xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">
+          100+
+        </div>
+      </div>
+      <div class="text-base text-neutral-600 dark:text-neutral-400">
+        Freelancer warten bereits auf den Start
+      </div>
+      <div class="mt-2 inline-flex items-center gap-1 px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-full text-xs font-medium">
+        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        Frueher Zugang sichern
+      </div>
     </div>
 
     <div v-else class="group cursor-default" data-animate>

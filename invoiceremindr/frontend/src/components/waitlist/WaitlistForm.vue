@@ -37,39 +37,30 @@
     <!-- Form State -->
     <div v-else>
       <form @submit.prevent="handleSubmit" class="space-y-4">
-        <!-- First Name & Last Name (Grid) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormInput
-            v-model="formData.firstName"
-            type="text"
-            label="Vorname"
-            placeholder="Max"
-            :error="getFirstError('firstName')"
-            :disabled="isLoading"
-            required
-          />
-
-          <FormInput
-            v-model="formData.lastName"
-            type="text"
-            label="Nachname"
-            placeholder="Mustermann"
-            :error="getFirstError('lastName')"
-            :disabled="isLoading"
-            required
-          />
+        <!-- Email Input - Single Field for Maximum Conversion -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="flex-1">
+            <FormInput
+              v-model="formData.email"
+              type="email"
+              placeholder="Ihre E-Mail-Adresse"
+              :error="getFirstError('email')"
+              :disabled="isLoading"
+              required
+              class="!mb-0"
+            />
+          </div>
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            :loading="isLoading"
+            :disabled="isLoading || !formData.agreed"
+            class="!py-3 px-6 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 whitespace-nowrap"
+          >
+            {{ isLoading ? 'Wird gesendet...' : 'Jetzt sichern' }}
+          </Button>
         </div>
-
-        <!-- Email Input -->
-        <FormInput
-          v-model="formData.email"
-          type="email"
-          label="E-Mail"
-          placeholder="max@beispiel.de"
-          :error="getFirstError('email')"
-          :disabled="isLoading"
-          required
-        />
 
         <!-- Terms & Conditions Checkbox -->
         <FormCheckbox
@@ -126,18 +117,6 @@
           </div>
         </div>
 
-        <!-- Submit Button -->
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          :loading="isLoading"
-          :disabled="isLoading || !formData.agreed"
-          full-width
-          class="!py-3 font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
-        >
-          {{ isLoading ? 'Wird gesendet...' : 'Auf Waitlist eintragen' }}
-        </Button>
       </form>
     </div>
   </div>
@@ -152,10 +131,8 @@ import FormCheckbox from '@/components/ui/FormCheckbox.vue'
 import Button from '@/components/ui/Button.vue'
 import api from '@/services/api'
 
-// Form state
+// Form state - simplified to email only for better conversion
 const { formData, resetForm } = useForm({
-  firstName: '',
-  lastName: '',
   email: '',
   agreed: false,
 })
@@ -174,24 +151,14 @@ const handleSubmit = async () => {
   clearAllErrors()
   generalError.value = ''
 
-  // Basic client-side validation
-  if (!formData.value.firstName.trim()) {
-    setErrors({ firstName: 'Vorname ist erforderlich' })
-    return
-  }
-
-  if (!formData.value.lastName.trim()) {
-    setErrors({ lastName: 'Nachname ist erforderlich' })
-    return
-  }
-
+  // Basic client-side validation - only email required
   if (!formData.value.email.trim()) {
     setErrors({ email: 'E-Mail ist erforderlich' })
     return
   }
 
   if (!formData.value.agreed) {
-    setErrors({ agreed: 'Sie müssen die AGB akzeptieren' })
+    setErrors({ agreed: 'Sie muessen die AGB akzeptieren' })
     return
   }
 
@@ -200,8 +167,6 @@ const handleSubmit = async () => {
 
   try {
     await api.post('/early-access', {
-      first_name: formData.value.firstName,
-      last_name: formData.value.lastName,
       email: formData.value.email,
     })
 
@@ -215,12 +180,6 @@ const handleSubmit = async () => {
       const apiErrors = error.response.data.errors
 
       // Map server errors to form fields
-      if (apiErrors.first_name) {
-        serverErrors.firstName = apiErrors.first_name
-      }
-      if (apiErrors.last_name) {
-        serverErrors.lastName = apiErrors.last_name
-      }
       if (apiErrors.email) {
         serverErrors.email = apiErrors.email
       }
@@ -230,7 +189,7 @@ const handleSubmit = async () => {
       // General error
       generalError.value =
         error.response?.data?.message ||
-        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.'
+        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es spaeter erneut.'
     }
   } finally {
     isLoading.value = false
@@ -238,24 +197,6 @@ const handleSubmit = async () => {
 }
 
 // Watch for changes and clear errors on field update
-watch(
-  () => formData.value.firstName,
-  () => {
-    if (errors.value.firstName) {
-      clearAllErrors()
-    }
-  }
-)
-
-watch(
-  () => formData.value.lastName,
-  () => {
-    if (errors.value.lastName) {
-      clearAllErrors()
-    }
-  }
-)
-
 watch(
   () => formData.value.email,
   () => {
