@@ -18,7 +18,7 @@ onMounted(() => {
 
 <template>
   <div id="app" class="min-h-screen">
-    <GlobalBanner />
+    <!-- <GlobalBanner /> -->
     <RouterView />
     <ToastContainer />
     <ConfirmDialog />

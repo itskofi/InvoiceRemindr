@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-md mx-auto">
+  <div class="w-full max-w-md mx-auto" data-waitlist-form>
     <!-- Success State -->
     <div v-if="isSuccess" class="text-center py-8">
       <!-- Animated Checkmark -->
@@ -126,10 +126,13 @@
 import { ref, watch } from 'vue'
 import { useForm } from '@/composables/useForm'
 import { useFormValidation } from '@/composables/useFormValidation'
+import { useAnalytics } from '@/composables/useAnalytics'
 import FormInput from '@/components/ui/FormInput.vue'
 import FormCheckbox from '@/components/ui/FormCheckbox.vue'
 import Button from '@/components/ui/Button.vue'
 import api from '@/services/api'
+
+const { trackEvent } = useAnalytics()
 
 // Form state - simplified to email only for better conversion
 const { formData, resetForm } = useForm({
@@ -151,14 +154,19 @@ const handleSubmit = async () => {
   clearAllErrors()
   generalError.value = ''
 
+  // Track form start
+  trackEvent('Waitlist Form Started')
+
   // Basic client-side validation - only email required
   if (!formData.value.email.trim()) {
     setErrors({ email: 'E-Mail ist erforderlich' })
+    trackEvent('Waitlist Form Error', { error: 'Email Required' })
     return
   }
 
   if (!formData.value.agreed) {
-    setErrors({ agreed: 'Sie muessen die AGB akzeptieren' })
+    setErrors({ agreed: 'Sie müssen die AGB akzeptieren' })
+    trackEvent('Waitlist Form Error', { error: 'Terms Not Accepted' })
     return
   }
 
@@ -173,7 +181,18 @@ const handleSubmit = async () => {
     // Success - show success state
     isSuccess.value = true
     resetForm()
+
+    // Track successful signup
+    trackEvent('Waitlist Signup Success', {
+      email_domain: formData.value.email.split('@')[1]
+    })
   } catch (error) {
+    // Track error
+    trackEvent('Waitlist Signup Error', {
+      error_type: error.response?.status === 422 ? 'Validation Error' : 'Server Error',
+      status_code: error.response?.status
+    })
+
     // Handle validation errors from server
     if (error.response?.status === 422 && error.response?.data?.errors) {
       const serverErrors = {}
@@ -189,7 +208,7 @@ const handleSubmit = async () => {
       // General error
       generalError.value =
         error.response?.data?.message ||
-        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es spaeter erneut.'
+        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.'
     }
   } finally {
     isLoading.value = false

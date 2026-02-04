@@ -21,13 +21,13 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:80', // Laravel Docker Container
+        target: 'http://localhost:8080', // Laravel Docker Container
         changeOrigin: true,
         secure: false,
         rewrite: (path) => path,
       },
       '/sample-import-template.csv': {
-        target: 'http://localhost:80', // Laravel Docker Container
+        target: 'http://localhost:8080', // Laravel Docker Container
         changeOrigin: true,
         secure: false,
       }
